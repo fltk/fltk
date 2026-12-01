@@ -11,7 +11,7 @@ README.Unix.txt - Building FLTK on Unix/Linux Systems
     2.1   Debian, Ubuntu, Linux Mint, and more ...
     2.2   Fedora
     2.3   NetBSD
-    2.4   OpenSuSE [*]
+    2.4   openSUSE
     2.5   SunOS / Solaris
     2.6   SGI [*]
     2.7   HP-UX
@@ -192,12 +192,49 @@ environment as follows so that CMake can find them:
 
 
 
- 2.4  OpenSuSE
+ 2.4  openSUSE
 ---------------
 
-We still need to write this chapter.
+openSUSE can be downloaded from https://www.opensuse.org/
 
-OpenSUSE can be downloaded from https://www.opensuse.org/
+If you have not done so yet, download and install openSUSE.
+
+Open a shell and install some development software:
+
+  sudo zypper install gcc-c++
+  sudo zypper install gdb
+  sudo zypper install git
+  sudo zypper install make               # if used
+  sudo zypper install cmake
+  sudo zypper install libX11-devel
+  sudo zypper install glu-devel
+  sudo zypper install libXft-devel
+  sudo zypper install libXcursor-devel
+
+# These packages are optional but recommended:
+
+  sudo zypper install alsa-devel
+  sudo zypper install freeglut-devel
+  sudo zypper install cairo-devel
+  sudo zypper install fontconfig-devel
+  sudo zypper install glew-devel
+  sudo zypper install libjpeg8-devel
+  sudo zypper install libpng16-devel
+  sudo zypper install pango-devel
+  sudo zypper install libXinerama-devel
+
+If you want to build FLTK for Wayland (the supposed successor of X) you need
+some more packages. Please refer to README.Wayland.txt for more information.
+
+To install the latest FLTK development (master branch, currently 1.4.x):
+
+  git clone https://github.com/fltk/fltk.git
+  cd fltk
+  ...
+
+To update to the latest version, just `cd` into the fltk directory and type
+
+  git pull
 
 
  2.5  SunOS / Solaris

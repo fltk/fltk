@@ -14,6 +14,7 @@ README.Cairo.txt - Cairo Window Support for FLTK
    3.1    Linux
    3.1.1  Debian and Derivatives (like Ubuntu)
    3.1.2  CentOS from Greg (erco@seriss.com)
+   3.1.3  openSUSE
    3.2    Windows
    3.3    macOS
    3.3.1  Install Xcode Commandline Tools
@@ -149,6 +150,15 @@ on the various supported operating systems.
     CMake automatically using pkg-config.
 
     Note: builds with Cairo and/or Wayland *require* pkg-config.
+
+
+    3.1.3 openSUSE
+    --------------
+
+      Run from a terminal command line:
+        sudo zypper install cairo-devel
+
+    ..and then rebuild FLTK (see above for CMake command and options).
 
 
     3.2 Windows

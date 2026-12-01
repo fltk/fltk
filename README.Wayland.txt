@@ -16,6 +16,7 @@ Contents
    3.1    Debian and Derivatives (like Ubuntu, Mint, RaspberryPiOS)
    3.2    Fedora
    3.3    FreeBSD
+   3.4    openSUSE
 
 
 1 Introduction
@@ -245,3 +246,30 @@ These packages are necessary to build the FLTK library and use the Sway composit
   git autoconf pkgconf xorg urwfonts gnome glew seatd sway dmenu-wayland dmenu evdev-proto
 
 Package installation command: sudo pkg install <package-name ...>
+
+
+3.4 openSUSE
+------------
+
+The Wayland platform can be built with openSUSE Leap 16 and Tumbleweed.
+
+These packages are necessary to build the FLTK library, in addition to
+packages listed in section 2.4 of file README.Unix.txt :
+
+  sudo zypper install pango-devel
+  sudo zypper install wayland-devel
+  sudo zypper install wayland-protocols-devel
+  sudo zypper install libxkbcommon-devel
+  sudo zypper install libXinerama-devel  # except if option FLTK_BACKEND_X11=off is used
+  sudo zypper install dbus-1-devel       # recommended to query current cursor theme
+  sudo zypper install glew-devel         # necessary to use OpenGL version 3 or above
+  sudo zypper install libdecor-devel     # recommended, draws window titlebars
+  sudo zypper install gtk3-devel         # highly recommended if libdecor-devel is not installed
+
+These packages allow to run FLTK apps under the GNOME-Wayland desktop:
+
+  sudo zypper install -t pattern gnome
+
+These packages allow to run FLTK apps under the KDE/Plasma-Wayland desktop:
+
+  sudo zypper install -t pattern kde_plasma
