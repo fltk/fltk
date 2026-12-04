@@ -1402,6 +1402,8 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
     previous_floatingtitle = pWindow;
     return true;
   }
+  bool process_as_tooltip = pWindow->tooltip_window() ||
+                              pWindow->user_data() == &Fl_Screen_Driver::transient_scale_display;
   new_window->xdg_surface = xdg_wm_base_get_xdg_surface(scr_driver->xdg_wm_base,
                                                         new_window->wl_surface);
   xdg_surface_add_listener(new_window->xdg_surface, &xdg_surface_listener, new_window);
@@ -1468,13 +1470,13 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
                                           &popup_x, &offset_y);
       popup_y += offset_y;
     }
-    if (!pWindow->tooltip_window()) {
+    if (!process_as_tooltip) {
       xdg_positioner_set_anchor_rect(positioner, popup_x, 0, 1, 1);
       popup_y++;
     }
   }
   int positioner_H = pWindow->h();
-  if (!pWindow->tooltip_window() &&
+  if (!process_as_tooltip &&
       Fl_Wayland_Screen_Driver::compositor == Fl_Wayland_Screen_Driver::KWIN) {
     // Under KWIN, limiting the height of the positioner to the work area height
     // results in tall popup windows starting at the top of the screen, what we want.
@@ -1488,7 +1490,7 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
     if (positioner_H > work_area_H) positioner_H = work_area_H;
   }
   xdg_positioner_set_size(positioner, pWindow->w() * f , positioner_H * f );
-  if (!pWindow->tooltip_window())
+  if (!process_as_tooltip)
     xdg_positioner_set_anchor(positioner, XDG_POSITIONER_ANCHOR_BOTTOM_LEFT);
   xdg_positioner_set_gravity(positioner, XDG_POSITIONER_GRAVITY_BOTTOM_RIGHT);
   // prevent menuwindow from expanding beyond display limits
@@ -1496,7 +1498,7 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
   int top_menubar = pWindow->y() -
     (Fl_Window_Driver::menu_bartitle(pWindow) && Fl_Window_Driver::menu_title(pWindow) ?
                                     Fl_Window_Driver::menu_title(pWindow)->h() : 0);
-  if (!pWindow->tooltip_window() && !(parent_win->fullscreen_active() &&
+  if (!process_as_tooltip && !(parent_win->fullscreen_active() &&
         Fl_Wayland_Screen_Driver::compositor == Fl_Wayland_Screen_Driver::MUTTER &&
         ((!Fl_Window_Driver::menu_title(pWindow) && !Fl_Window_Driver::menu_leftorigin(pWindow)) ||
           Fl_Window_Driver::menu_bartitle(pWindow)) && top_menubar < 10 &&
@@ -1510,7 +1512,7 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
     }
     xdg_positioner_set_constraint_adjustment(positioner, constraint);
   }
-  if (pWindow->tooltip_window()) { // process tooltips and transient scale factor windows
+  if (process_as_tooltip) { // process tooltips and transient scale factor windows
     int delta = 1;
     // Exclude transient scale factor windows
     if (pWindow->user_data() != &Fl_Screen_Driver::transient_scale_display) {
@@ -1525,10 +1527,15 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
     xdg_positioner_set_anchor(positioner, XDG_POSITIONER_ANCHOR_BOTTOM_RIGHT);
     xdg_positioner_set_anchor_rect(positioner,
                                    popup_x - 1, popup_y - delta, 1, delta);
-    xdg_positioner_set_constraint_adjustment(positioner,
-      XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X |
-      XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_FLIP_Y |
-      XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_FLIP_X);
+    if (pWindow->user_data() == &Fl_Screen_Driver::transient_scale_display) {
+      xdg_positioner_set_constraint_adjustment(positioner,
+       XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X | XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_Y);
+    } else {
+      xdg_positioner_set_constraint_adjustment(positioner,
+                                               XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X |
+                                               XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_FLIP_Y |
+                                               XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_FLIP_X);
+    }
   } else if (!(Fl_Window_Driver::menu_title(pWindow) && Fl_Window_Driver::menu_bartitle(pWindow))) {
     xdg_positioner_set_offset(positioner, 0, popup_y);
   }
@@ -1584,13 +1591,10 @@ void Fl_Wayland_Window_Driver::makeWindow()
 
   if (pWindow->user_data() == &Fl_Screen_Driver::transient_scale_display &&
       Fl::first_window()) {
-  // put transient scale win at center of top window by making it a tooltip of top
+  // put transient scale win at center of display by making it a tooltip of first_window
     Fl_Screen_Driver::transient_scale_parent = Fl::first_window();
-    pWindow->set_tooltip_window();
     set_popup_window();
-    pWindow->position(
-              (Fl_Screen_Driver::transient_scale_parent->w() - pWindow->w())/2 ,
-              (Fl_Screen_Driver::transient_scale_parent->h() - pWindow->h())/2);
+    wl_surface_set_opaque_region(new_window->wl_surface, NULL);
   }
 
   if (popup_window()) { // a menu window or tooltip

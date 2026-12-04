@@ -253,6 +253,7 @@ public:
   virtual void set_status(int X, int Y, int W, int H);
   virtual float base_scale(int numscreen);
   virtual int cursor_size() { return 24; }
+  virtual Fl_Window *create_scale_window(int nscreen, float f);
 };
 
 #endif // !FL_SCREEN_DRIVER_H

@@ -27,6 +27,8 @@
 #include <FL/platform.H>
 #include <FL/fl_ask.H>
 #include <FL/filename.H>
+#include <FL/Fl_Box.H>
+#include <FL/Fl_Tooltip.H>
 #include <vector>
 #include "../../print_button.h"
 #include <dlfcn.h>
@@ -2324,4 +2326,37 @@ int Fl_Wayland_Screen_Driver::screen_count() {
   if (num_screens < 0)
     init();
   return num_screens;
+}
+
+
+class transparent_window : public Fl_Window {
+  Fl_Box *box;
+public:
+  transparent_window(int nscreen, int w, float f, float s, int W, int H) : Fl_Window(W, H, NULL) {
+    box = new Fl_Box(FL_RFLAT_BOX, W/2 - w/2, H/2 - w/4, w, w/2, NULL);
+    char str[10];
+    snprintf(str, 10, "%d %%", int(f * 100 + 0.5));
+    box->copy_label(str);
+    box->labelfont(FL_TIMES_BOLD);
+    box->labelsize(Fl_Fontsize(30 * s / Fl::screen_driver()->scale(nscreen)));
+    box->labelcolor(Fl_Tooltip::textcolor());
+    box->color(Fl_Tooltip::color());
+    end();
+  }
+  void draw() override { draw_child(*box); }
+};
+
+
+Fl_Window *Fl_Wayland_Screen_Driver::create_scale_window(int nscreen, float f) {
+  /* Create a window the size of the display that will be mostly transparent and contains
+   a centered rounded rectangle with the scale value. FLTK will create this window
+   as a popup with positioning constraint that result in the rounded rectangle being
+   centered on the display.*/
+  int w = 150; // rectangle with
+  float s = Fl::screen_driver()->scale(nscreen);
+  if (s > 3) s = 3; // limit the growth of the transient window
+  int X, Y, W, H;
+  Fl::screen_work_area(X, Y, W, H, nscreen);
+  w = int(w / (Fl::screen_driver()->scale(nscreen)/s));
+  return new transparent_window(nscreen, w, f, s, W, H);
 }

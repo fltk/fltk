@@ -427,9 +427,7 @@ void Fl_Screen_Driver::del_transient_window(void *) {
 }
 
 
-void Fl_Screen_Driver::transient_scale_display(float f, int nscreen)
-{
-  if (!Fl::option(Fl::OPTION_SHOW_SCALING)) return;
+Fl_Window *Fl_Screen_Driver::create_scale_window(int nscreen, float f) {
   // transiently show the new scaling value using a shaped window
   int w = 150;
   // draw a white rounded box on black background
@@ -462,16 +460,25 @@ void Fl_Screen_Driver::transient_scale_display(float f, int nscreen)
   b->color(Fl_Tooltip::color());
   win->end();
   win->shape(img);
-  win->user_data((void*)&transient_scale_display); // prevent this window from being rescaled later
-  win->set_output();
   win->set_non_modal();
-  Fl_Window_Driver::driver(win)->screen_num(nscreen);
-  Fl_Window_Driver::driver(win)->force_position(1);
+  return win;
+}
+
+
+void Fl_Screen_Driver::transient_scale_display(float f, int nscreen)
+{
+  if (!Fl::option(Fl::OPTION_SHOW_SCALING)) return;
   if (transient_scale_window) {
     Fl::remove_timeout(del_transient_window);
     del_transient_window(NULL);
   }
+  Fl_Window *win = Fl::screen_driver()->create_scale_window(nscreen, f);
   transient_scale_window = win;
+  // prevent this window from being rescaled later
+  win->user_data((void*)&Fl_Screen_Driver::transient_scale_display);
+  win->set_output();
+  Fl_Window_Driver::driver(win)->screen_num(nscreen);
+  Fl_Window_Driver::driver(win)->force_position(1);
   win->show();
   // delete transient win after 1 sec
   Fl::add_timeout(1, del_transient_window, NULL);
