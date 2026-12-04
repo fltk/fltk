@@ -583,11 +583,17 @@ static void wl_keyboard_keymap(void *data, struct wl_keyboard *wl_keyboard,
                uint32_t format, int32_t fd, uint32_t size) {
   struct Fl_Wayland_Screen_Driver::seat *seat =
     (struct Fl_Wayland_Screen_Driver::seat*)data;
-  assert(format == WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1);
-
+  if (format != WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1 || size == 0) {
+    // e.g. WL_KEYBOARD_KEYMAP_FORMAT_NO_KEYMAP: keep the keymap we have
+    close(fd);
+    return;
+  }
   char *map_shm = (char*)mmap(NULL, size, PROT_READ,
       wl_keyboard_get_version(wl_keyboard) >= 7 ? MAP_PRIVATE : MAP_SHARED, fd, 0);
-  assert(map_shm != MAP_FAILED);
+  if (map_shm == MAP_FAILED) {
+    close(fd);
+    return;
+  }
 
   struct xkb_keymap *xkb_keymap = xkb_keymap_new_from_string(seat->xkb_context, map_shm,
               XKB_KEYMAP_FORMAT_TEXT_V1, XKB_KEYMAP_COMPILE_NO_FLAGS);
@@ -648,14 +654,16 @@ static void wl_keyboard_enter(void *data, struct wl_keyboard *wl_keyboard,
     (struct Fl_Wayland_Screen_Driver::seat*)data;
 //fprintf(stderr, "keyboard enter fl_win=%p; keys pressed are: ", Fl_Wayland_Window_Driver::surface_to_window(surface));
   key_vector.clear();
-  // Replace wl_array_for_each(p, keys) rejected by C++
-  for (uint32_t *p = (uint32_t *)(keys)->data;
-      (const char *) p < ((const char *) (keys)->data + (keys)->size);
-      (p)++) {
-    int for_key_vector = process_wld_key(seat->xkb_state, *p, NULL, NULL);
-//fprintf(stderr, "%d ", for_key_vector);
-    if (search_int_vector(key_vector, for_key_vector) < 0) {
-      key_vector.push_back(for_key_vector);
+  if (seat->xkb_state) {
+    // Replace wl_array_for_each(p, keys) rejected by C++
+    for (uint32_t *p = (uint32_t *)(keys)->data;
+         (const char *) p < ((const char *) (keys)->data + (keys)->size);
+         (p)++) {
+      int for_key_vector = process_wld_key(seat->xkb_state, *p, NULL, NULL);
+      //fprintf(stderr, "%d ", for_key_vector);
+      if (search_int_vector(key_vector, for_key_vector) < 0) {
+        key_vector.push_back(for_key_vector);
+      }
     }
   }
 //fprintf(stderr, "\n");
@@ -826,6 +834,7 @@ static void wl_keyboard_key(void *data, struct wl_keyboard *wl_keyboard,
   struct Fl_Wayland_Screen_Driver::seat *seat =
     (struct Fl_Wayland_Screen_Driver::seat*)data;
   seat->serial = serial;
+  if (!seat->xkb_state) return; // no keymap received yet
   static char buf[128];
   uint32_t keycode;
   xkb_keysym_t sym;
@@ -953,6 +962,7 @@ static void wl_keyboard_modifiers(void *data, struct wl_keyboard *wl_keyboard,
                uint32_t group) {
   struct Fl_Wayland_Screen_Driver::seat *seat =
     (struct Fl_Wayland_Screen_Driver::seat*)data;
+  if (!seat->xkb_state) return; // no keymap received yet
   xkb_state_update_mask(seat->xkb_state, mods_depressed, mods_latched, mods_locked,
                         0, 0, group);
   Fl::e_state &= ~(FL_SHIFT+FL_CTRL+FL_ALT+FL_META+FL_CAPS_LOCK+FL_NUM_LOCK);
