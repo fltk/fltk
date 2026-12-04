@@ -2087,13 +2087,23 @@ void Fl_Wayland_Window_Driver::resize(int X, int Y, int W, int H) {
       fl_win->configured_height = H;
       if (!in_handle_configure && xdg_toplevel()) {
         if (Fl_Window::is_a_rescale()) size_range();
-        struct libdecor_state *state = libdecor_state_new(int(W * f), int(H * f));
+        int asked_W = int(W * f), asked_H = int(H * f);
+        struct libdecor_state *state = libdecor_state_new(asked_W, asked_H);
         // necessary only if resize is initiated by prog
         libdecor_frame_commit(fl_win->frame, state, NULL);
         libdecor_state_free(state);
+        // After libdecor_frame_commit, the window may have another size, e.g., because
+        // the asked size was too narrow. The decoration has the adequate size, but FLTK
+        // needs be informed of the size of the window client area.
+        if (libdecor_frame_get_content_width(fl_win->frame) != asked_W ||
+            libdecor_frame_get_content_height(fl_win->frame) != asked_H) {
+          asked_W = libdecor_frame_get_content_width(fl_win->frame);
+          asked_H = libdecor_frame_get_content_height(fl_win->frame);
+          pWindow->Fl_Group::resize(0, 0, asked_W/f, asked_H/f);
+        }
         if (libdecor_frame_is_floating(fl_win->frame)) {
-          fl_win->floating_width = int(W*f);
-          fl_win->floating_height = int(H*f);
+          fl_win->floating_width = asked_W;
+          fl_win->floating_height = asked_H;
         }
       }
     } else if (fl_win->kind == SUBWINDOW && fl_win->subsurface) { // a subwindow
