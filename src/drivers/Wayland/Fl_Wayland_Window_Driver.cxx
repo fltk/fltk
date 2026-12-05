@@ -2103,7 +2103,7 @@ void Fl_Wayland_Window_Driver::resize(int X, int Y, int W, int H) {
             libdecor_frame_get_content_height(fl_win->frame) != asked_H) {
           asked_W = libdecor_frame_get_content_width(fl_win->frame);
           asked_H = libdecor_frame_get_content_height(fl_win->frame);
-          pWindow->Fl_Group::resize(0, 0, asked_W/f, asked_H/f);
+          pWindow->Fl_Group::resize(0, 0, ceil(asked_W/f), ceil(asked_H/f));
         }
         if (libdecor_frame_is_floating(fl_win->frame)) {
           fl_win->floating_width = asked_W;
