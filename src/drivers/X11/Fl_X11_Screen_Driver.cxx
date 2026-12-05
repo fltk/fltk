@@ -208,7 +208,7 @@ static int fl_workarea_xywh[4] = { -1, -1, -1, -1 };
 void Fl_X11_Screen_Driver::init_workarea()
 {
   Atom actual;
-  unsigned long count, remaining;
+  unsigned long count = 0, remaining;
   int format;
   long *xywh = 0;
 
@@ -221,7 +221,7 @@ void Fl_X11_Screen_Driver::init_workarea()
                          fl_NET_WORKAREA, 0, 4, False,
                          XA_CARDINAL, &actual, &format, &count, &remaining,
                          (unsigned char **)&xywh) || !xywh || !xywh[2] ||
-                         !xywh[3])
+                         !xywh[3] || !count)
   {
     fl_workarea_xywh[0] = screens[0].x_org;
     fl_workarea_xywh[1] = screens[0].y_org;
