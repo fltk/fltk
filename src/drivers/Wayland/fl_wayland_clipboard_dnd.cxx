@@ -659,7 +659,7 @@ static void read_fd_cb(FL_SOCKET fd, bool *p_finished) {
 
 static void paste_primary_selection_offer() {
   int fds[2];
-  pipe(fds);
+  if (pipe(fds)) return;
   zwp_primary_selection_offer_v1_receive(primary_selection_offer, wld_plain_text_clipboard, fds[1]);
   close(fds[1]);
   tmp_selection_string.clear();
