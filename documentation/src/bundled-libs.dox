@@ -198,7 +198,7 @@ Previous versions of bundled libraries (FLTK 1.3.x):
 \n  Download:   See website and follow links.
 \n  Repository: N/A
 
-  Download the latest jpeg-xy sources on a Linux (or Unix) system,
+  Download the latest jpeg-xy sources on a Linux (or Unix or macOS) system,
   `cd' to /path-to/jpeg-xy and run
 \code
     $ ./configure
@@ -210,7 +210,7 @@ Previous versions of bundled libraries (FLTK 1.3.x):
   Execute the following command to extract the libjpeg symbol names
   used to build the 'prefixed' libfltk_jpeg library:
 \code
-  $ nm --extern-only --defined-only .libs/libjpeg.a | awk '{print $3}' \
+  $ nm --extern-only --defined-only .libs/libjpeg.a | awk '{print $3}' | sed 's/^_//' \
     | sed '/^$/d' | sort -u | awk '{print "#define "$1" fltk_"$1}' \
     > fltk_jpeg_prefix.h
 \endcode
