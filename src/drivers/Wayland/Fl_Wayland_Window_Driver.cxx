@@ -1516,7 +1516,13 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
     int delta = 1;
     // Exclude transient scale factor windows
     if (pWindow->user_data() != &Fl_Screen_Driver::transient_scale_display) {
-      popup_y = (Fl::event_y_root() + 5) * f + offset_y;
+      popup_y = (Fl::event_y_root() + 13) * f + offset_y;
+      int c_size = Fl::screen_driver()->cursor_size();
+      popup_y += (c_size - Fl::screen_driver()->Fl_Screen_Driver::cursor_size()) / f;
+      Fl_Window *target_win = (Fl_Tooltip::current()->as_window() ?
+                               Fl_Tooltip::current()->as_window() : Fl_Tooltip::current()->window());
+      Fl_Cursor c = Fl_Window_Driver::driver(target_win)->current_cursor();
+      if (c != FL_CURSOR_ARROW && c != FL_CURSOR_DEFAULT) popup_y -= c_size / 2;
       // Prevent top of popup window from laying below bottom of parent window
       popup_y = fl_min(popup_y, parent_win->h() * f + offset_y);
       // Compute offset between mouse and top of popup window to prevent
@@ -1533,6 +1539,7 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
        XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X | XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_Y);
     } else {
       xdg_positioner_set_constraint_adjustment(positioner,
+                                               XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X |
                                                XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_FLIP_Y |
                                                XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_FLIP_X);
     }
