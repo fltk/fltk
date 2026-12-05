@@ -720,7 +720,7 @@ static NSMutableArray *dim_subwins(NSWindow *key) {
     dark = [name isEqualToString:NSAppearanceNameDarkAqua];
   }
 #endif
-  for (int i = 0; i < [array count]; i++) {
+  for (size_t i = 0; i < [array count]; i++) {
     NSWindow *child = (NSWindow*)[array objectAtIndex:i];
     NSView *dimview = [[NSView alloc] initWithFrame:[[child contentView] frame]];
     [dim_array addObject:dimview];
@@ -736,7 +736,7 @@ static NSMutableArray *dim_subwins(NSWindow *key) {
 
 
 static void undim_subwins(NSMutableArray *dim_array) {
-  for (int i = 0; i < [dim_array count]; i++) {
+  for (size_t i = 0; i < [dim_array count]; i++) {
     NSView *dim_view = (NSView*)[dim_array objectAtIndex:i];
     [dim_view superview].alphaValue = 1;
     [dim_view removeFromSuperview];

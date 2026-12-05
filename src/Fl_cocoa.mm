@@ -2626,7 +2626,7 @@ static void cocoaKeyboardHandler(NSEvent *theEvent)
   if (p == nullptr) p = "";
   received_string = p;
   Fl::e_text = (char*)received_string.c_str();
-  Fl::e_length = received_string.length();
+  Fl::e_length = (int)received_string.length();
 }
 
 + (void)concatEtext:(NSString*)aString {
@@ -3657,7 +3657,7 @@ void Fl_Cocoa_Screen_Driver::paste(Fl_Widget &receiver, int clipboard, const cha
     else
       selection_string[1].clear();
   }
-  Fl::e_length = selection_string[clipboard].length();
+  Fl::e_length = (int)selection_string[clipboard].length();
   if (!Fl::e_length) Fl::e_text = (char *)"";
   else Fl::e_text = (char*)selection_string[clipboard].c_str();
   receiver.handle(FL_PASTE);

@@ -174,7 +174,7 @@ public:
   void remove(int index);
   void remove_all(fluid::Tool_Store storage);
   Layout_Preset *at(int);
-  int size() { return list_.size(); }
+  int size() { return (int)list_.size(); }
   const std::string &filename() const { return filename_; }
   void filename(const std::string &in_filename) { filename_ = in_filename; }
 };
