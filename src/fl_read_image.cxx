@@ -100,6 +100,11 @@ uchar *fl_read_image(uchar *p, int X, int Y, int w, int h, int alpha) {
  \return The captured pixels as an Fl_RGB_Image. The raw and
  drawing sizes of the image can differ. Returns NULL when capture was not successful.
  The image depth may differ between platforms.
+ The raw size of the captured image is that FLTK drew and sent to the display.
+ Under Wayland and when the desktop scale has a fractional value (say, 150%), this size
+ can differ from the pixel size of the corresponding display area because FLTK drew at the next
+ scale value a multiple of 100% (here 200%) and the Wayland compositor downsized the
+ received image to 150% at the compositing stage.
  \version 1.4
 */
 Fl_RGB_Image *fl_capture_window(Fl_Window *win, int x, int y, int w, int h)
