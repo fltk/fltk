@@ -128,7 +128,7 @@ protected:
   const char* get_font_name(Fl_Font fnum, int* ap) FL_OVERRIDE;
   int get_font_sizes(Fl_Font fnum, int*& sizep) FL_OVERRIDE;
   const char *font_name(int num) FL_OVERRIDE;
-  void font_name(int num, const char *name) FL_OVERRIDE;
+  void font_name(int num, const char *name, int weight, int style, bool by_family) FL_OVERRIDE;
   Fl_Fontdesc* calc_fl_fonts(void) FL_OVERRIDE;
 
   void text_extents(const char*, int n, int& dx, int& dy, int& w, int& h) FL_OVERRIDE;
@@ -136,7 +136,7 @@ protected:
   void set_fontname_in_fontdesc(Fl_Fontdesc *f);
   void uncache_pixmap(fl_uintptr_t p) FL_OVERRIDE;
 
-  void descriptor_init(const char* name, Fl_Fontsize Size, Fl_Quartz_Font_Descriptor *d);
+  void descriptor_init(const char* name, Fl_Fontsize Size, Fl_Quartz_Font_Descriptor *d, int weight, int style, bool by_family);
   void overlay_rect(int x, int y, int w , int h) FL_OVERRIDE;
   float override_scale() FL_OVERRIDE;
   void restore_scale(float) FL_OVERRIDE;
