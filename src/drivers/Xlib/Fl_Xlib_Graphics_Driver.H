@@ -213,9 +213,12 @@ protected:
 #if !USE_XFT
   unsigned font_desc_size() FL_OVERRIDE;
   float scale_bitmap_for_PostScript() FL_OVERRIDE;
+  // the core X11 font table is an Fl_Xlib_Fontdesc array, not an Fl_Fontdesc one
+  const char* get_font_family(Fl_Font fnum, int* weight, int* style) FL_OVERRIDE;
+  bool font_by_family(int num) FL_OVERRIDE;
 #endif
   const char *font_name(int num) FL_OVERRIDE;
-  void font_name(int num, const char *name) FL_OVERRIDE;
+  void font_name(int num, const char *name, int weight, int style, bool by_family) FL_OVERRIDE;
   Fl_Font set_fonts(const char* xstarname) FL_OVERRIDE;
 };
 

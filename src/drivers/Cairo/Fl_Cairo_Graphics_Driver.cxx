@@ -1005,7 +1005,7 @@ void Fl_Cairo_Graphics_Driver::init_built_in_fonts() {
   if (!i) {
     while (i < FL_FREE_FONT) {
       i++;
-      Fl::set_font((Fl_Font)i-1, fl_fonts[i-1].name);
+      Fl::set_font((Fl_Font)(i-1), (Fl_Font)(i-1));
     }
   }
 }
@@ -1096,10 +1096,13 @@ const char *Fl_Cairo_Graphics_Driver::font_name(int num) {
 }
 
 
-void Fl_Cairo_Graphics_Driver::font_name(int num, const char *name) {
+void Fl_Cairo_Graphics_Driver::font_name(int num, const char *name, int weight, int style, bool by_family) {
   Fl_Fontdesc *s = fl_fonts + num;
   if (s->name) {
-    if (!strcmp(s->name, name)) {s->name = name; return;}
+    if (!strcmp(s->name, name) && s->weight == weight && s->style == style && s->by_family == by_family) {
+      s->name = name;
+      return;
+    }
     for (Fl_Font_Descriptor* f = s->first; f;) {
       Fl_Font_Descriptor* n = f->next; delete f; f = n;
     }
@@ -1107,19 +1110,25 @@ void Fl_Cairo_Graphics_Driver::font_name(int num, const char *name) {
   }
   s->name = name;
   s->fontname[0] = 0;
+  s->weight = weight;
+  s->style = style;
+  s->by_family = by_family;
   s->first = 0;
 }
-
 
 // turn a stored font name into a pretty name:
 #define ENDOFBUFFER  sizeof(fl_fonts->fontname)-1
 
 const char* Fl_Cairo_Graphics_Driver::get_font_name(Fl_Font fnum, int* ap) {
   Fl_Fontdesc *f = fl_fonts + fnum;
+  if (f->by_family) {
+    if (ap) *ap = fl_font_attributes(f->weight, f->style);
+    return f->name;
+  }
   if (!f->fontname[0]) {
-    strcpy(f->fontname, f->name); // to check
     const char* thisFont = f->name;
     if (!thisFont || !*thisFont) {if (ap) *ap = 0; return "";}
+    strlcpy(f->fontname, thisFont, ENDOFBUFFER);
     int type = 0;
     if (strstr(f->name, "Bold")) type |= FL_BOLD;
     if (strstr(f->name, "Italic") || strstr(f->name, "Oblique")) type |= FL_ITALIC;
@@ -1146,14 +1155,24 @@ int Fl_Cairo_Graphics_Driver::get_font_sizes(Fl_Font fnum, int*& sizep) {
 
 
 Fl_Cairo_Font_Descriptor::Fl_Cairo_Font_Descriptor(const char* name, Fl_Fontsize size,
-                                                   PangoContext *context) :
+                                                   PangoContext *context, int weight, int style,
+                                                   bool by_family) :
                                                       Fl_Font_Descriptor(name, size) {
-  char *string = new char[strlen(name) + 10];
-  strcpy(string, name);
-  snprintf(string + strlen(string), 10, " %dpx", size);
   //A PangoFontDescription describes a font in an implementation-independent manner.
-  fontref = pango_font_description_from_string(string);
-  delete[] string;
+  if (by_family) {
+    // set the family directly: parsing it as a string would eat trailing words like "1" or "Condensed"
+    fontref = pango_font_description_new();
+    pango_font_description_set_family(fontref, name);
+    pango_font_description_set_weight(fontref, (PangoWeight)weight);
+    pango_font_description_set_style(fontref, (PangoStyle)style);
+    pango_font_description_set_absolute_size(fontref, size * PANGO_SCALE);
+  } else { // legacy names already contain weight and style
+    char *string = new char[strlen(name) + 10];
+    strcpy(string, name);
+    snprintf(string + strlen(string), 10, " %dpx", size);
+    fontref = pango_font_description_from_string(string);
+    delete[] string;
+  }
   width = NULL;
   //A PangoFontset represents a set of PangoFont to use when rendering text.
   PangoFontset *fontset = pango_font_map_load_fontset(
@@ -1190,7 +1209,7 @@ static Fl_Font_Descriptor* find(Fl_Font fnum, Fl_Fontsize size, PangoContext *co
   Fl_Font_Descriptor* f;
   for (f = s->first; f; f = f->next)
     if (f->size == size) return f;
-  f = new Fl_Cairo_Font_Descriptor(s->name, size, context);
+  f = new Fl_Cairo_Font_Descriptor(s->name, size, context, s->weight, s->style, s->by_family);
   f->next = s->first;
   s->first = f;
   return f;

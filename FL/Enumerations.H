@@ -1006,6 +1006,32 @@ const Fl_Font FL_BOLD                   = 1;    ///< add this to Helvetica, Cour
 const Fl_Font FL_ITALIC                 = 2;    ///< add this to Helvetica, Courier, or Times
 const Fl_Font FL_BOLD_ITALIC            = 3;    ///< add this to Helvetica, Courier, or Times
 
+// The weight and style values are the same as PangoWeight and PangoStyle,
+// so that the Pango drivers can pass them on unchanged.
+
+/** OpenType font weights for Fl::set_font_by_family(). Any value from 100 to 1000 is allowed. */
+enum Fl_Font_Weight {
+  FL_WEIGHT_THIN = 100,         ///< thin
+  FL_WEIGHT_EXTRALIGHT = 200,   ///< extra light
+  FL_WEIGHT_LIGHT = 300,        ///< light
+  FL_WEIGHT_SEMILIGHT = 350,    ///< semi light
+  FL_WEIGHT_BOOK = 380,         ///< book
+  FL_WEIGHT_NORMAL = 400,       ///< normal (regular)
+  FL_WEIGHT_MEDIUM = 500,       ///< medium
+  FL_WEIGHT_SEMIBOLD = 600,     ///< semi bold
+  FL_WEIGHT_BOLD = 700,         ///< bold
+  FL_WEIGHT_EXTRABOLD = 800,    ///< extra bold
+  FL_WEIGHT_HEAVY = 900,        ///< heavy (black)
+  FL_WEIGHT_ULTRAHEAVY = 1000   ///< ultra heavy
+};
+
+/** Font styles for Fl::set_font_by_family(). */
+enum Fl_Font_Style {
+  FL_STYLE_NORMAL = 0,          ///< upright
+  FL_STYLE_OBLIQUE = 1,         ///< slanted upright glyphs
+  FL_STYLE_ITALIC = 2           ///< italic glyphs
+};
+
 /**@}*/
 
 /** Size of a font in pixels.

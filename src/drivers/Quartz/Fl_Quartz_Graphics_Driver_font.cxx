@@ -65,6 +65,10 @@ static Fl_Fontdesc built_in_table_PS[] = { // PostScript font names preferred wh
 const char* Fl_Quartz_Graphics_Driver::get_font_name(Fl_Font fnum, int* ap) {
   if (!fl_fonts) fl_fonts = calc_fl_fonts();
   Fl_Fontdesc *f = fl_fonts + fnum;
+  if (f->by_family) {
+    if (ap) *ap = fl_font_attributes(f->weight, f->style);
+    return f->name;
+  }
   if (!f->fontname[0]) {
     this->set_fontname_in_fontdesc(f);
     const char* thisFont = f->name;
@@ -94,10 +98,10 @@ int Fl_Quartz_Graphics_Driver::get_font_sizes(Fl_Font fnum, int*& sizep) {
   return cnt;
 }
 
-Fl_Quartz_Font_Descriptor::Fl_Quartz_Font_Descriptor(const char* name, Fl_Fontsize Size) : Fl_Font_Descriptor(name, Size) {
+Fl_Quartz_Font_Descriptor::Fl_Quartz_Font_Descriptor(const char* name, Fl_Fontsize Size, int weight, int style, bool by_family) : Fl_Font_Descriptor(name, Size) {
   fontref = NULL;
   Fl_Quartz_Graphics_Driver *driver = (Fl_Quartz_Graphics_Driver*)&Fl_Graphics_Driver::default_driver();
-  driver->descriptor_init(name, size, this);
+  driver->descriptor_init(name, size, this, weight, style, by_family);
 }
 
 
@@ -145,7 +149,7 @@ static Fl_Font_Descriptor* find(Fl_Font fnum, Fl_Fontsize size) {
   Fl_Font_Descriptor* f;
   for (f = s->first; f; f = f->next)
     if (f->size == size) return f;
-  f = new Fl_Quartz_Font_Descriptor(s->name, size);
+  f = new Fl_Quartz_Font_Descriptor(s->name, size, s->weight, s->style, s->by_family);
   f->next = s->first;
   s->first = f;
   return f;
@@ -230,6 +234,54 @@ double Fl_Quartz_Graphics_Driver::width(unsigned int wc) {
   return width(utf16, l);
 }
 
+static CGFloat ct_weight_from_opentype(int weight)
+{
+  // OpenType weight -> CoreText weight trait
+  if (weight <= 100) return -0.8;
+  if (weight <= 200) return -0.6;
+  if (weight <= 300) return -0.4;
+  if (weight <= 400) return  0.0;
+  if (weight <= 500) return  0.23;
+  if (weight <= 600) return  0.30;
+  if (weight <= 700) return  0.40;
+  if (weight <= 800) return  0.56;
+  return 0.62;
+}
+
+// Fonts set by Fl::set_font() are looked up by name, like before.
+// Fonts set by Fl::set_font_by_family() are looked up by family, weight and slant.
+static CTFontRef create_font(CFStringRef name, bool by_family, int weight, int style, CGFloat size)
+{
+  if (!by_family) return CTFontCreateWithName(name, size, NULL);
+
+  CGFloat ctWeight = ct_weight_from_opentype(weight);
+  CGFloat ctSlant = style != FL_STYLE_NORMAL ? 1.0 : 0.0;
+  CFNumberRef weightNumber = CFNumberCreate(kCFAllocatorDefault, kCFNumberCGFloatType, &ctWeight);
+  CFNumberRef slantNumber = CFNumberCreate(kCFAllocatorDefault, kCFNumberCGFloatType, &ctSlant);
+
+  const void* traitKeys[] = { kCTFontWeightTrait, kCTFontSlantTrait };
+  const void* traitValues[] = { weightNumber, slantNumber };
+  CFDictionaryRef traits = CFDictionaryCreate(kCFAllocatorDefault, traitKeys, traitValues, 2,
+                                              &kCFTypeDictionaryKeyCallBacks,
+                                              &kCFTypeDictionaryValueCallBacks);
+
+  const void* attrKeys[] = { kCTFontFamilyNameAttribute, kCTFontTraitsAttribute };
+  const void* attrValues[] = { name, traits };
+  CFDictionaryRef attrs = CFDictionaryCreate(kCFAllocatorDefault, attrKeys, attrValues, 2,
+                                             &kCFTypeDictionaryKeyCallBacks,
+                                             &kCFTypeDictionaryValueCallBacks);
+
+  CTFontDescriptorRef descriptor = CTFontDescriptorCreateWithAttributes(attrs);
+  CTFontRef font = CTFontCreateWithFontDescriptor(descriptor, size, NULL);
+
+  CFRelease(descriptor);
+  CFRelease(attrs);
+  CFRelease(traits);
+  CFRelease(weightNumber);
+  CFRelease(slantNumber);
+  return font;
+}
+
 void Fl_Quartz_Graphics_Driver::set_fontname_in_fontdesc(Fl_Fontdesc *f) {
   CFStringRef cfname = CFStringCreateWithCString(NULL, f->name, kCFStringEncodingUTF8);
   CTFontRef ctfont = cfname ? CTFontCreateWithName(cfname, 0, NULL) : NULL;
@@ -250,10 +302,13 @@ const char *Fl_Quartz_Graphics_Driver::font_name(int num) {
   return fl_fonts[num].name;
 }
 
-void Fl_Quartz_Graphics_Driver::font_name(int num, const char *name) {
+void Fl_Quartz_Graphics_Driver::font_name(int num, const char *name, int weight, int style, bool by_family) {
   Fl_Fontdesc *s = fl_fonts + num;
   if (s->name) {
-    if (!strcmp(s->name, name)) {s->name = name; return;}
+    if (!strcmp(s->name, name) && s->weight == weight && s->style == style && s->by_family == by_family) {
+      s->name = name;
+      return;
+    }
     for (Fl_Font_Descriptor* f = s->first; f;) {
       Fl_Font_Descriptor* n = f->next; delete f; f = n;
     }
@@ -261,6 +316,9 @@ void Fl_Quartz_Graphics_Driver::font_name(int num, const char *name) {
   }
   s->name = name;
   s->fontname[0] = 0;
+  s->weight = weight;
+  s->style = style;
+  s->by_family = by_family;
   s->first = 0;
 }
 
@@ -272,10 +330,11 @@ Fl_Fontdesc* Fl_Quartz_Graphics_Driver::calc_fl_fonts(void)
 
 
 void Fl_Quartz_Graphics_Driver::descriptor_init(const char* name,
-                                                      Fl_Fontsize size, Fl_Quartz_Font_Descriptor *d)
+                                                      Fl_Fontsize size, Fl_Quartz_Font_Descriptor *d,
+                                                      int weight, int style, bool by_family)
 {
   CFStringRef str = CFStringCreateWithCString(NULL, name, kCFStringEncodingUTF8);
-  d->fontref = CTFontCreateWithName(str, size, NULL);
+  d->fontref = create_font(str, by_family, weight, style, size);
   CGGlyph glyph[2];
   const UniChar A[2]={'W','.'};
   CTFontGetGlyphsForCharacters(d->fontref, A, glyph, 2);
@@ -287,7 +346,7 @@ void Fl_Quartz_Graphics_Driver::descriptor_init(const char* name,
     // slightly rescale fixed-width fonts so the character width has an integral value
     CFRelease(d->fontref);
     CGFloat fsize = size / ( w/floor(w + 0.5) );
-    d->fontref = CTFontCreateWithName(str, fsize, NULL);
+    d->fontref = create_font(str, by_family, weight, style, fsize);
     w = CTFontGetAdvancesForGlyphs(d->fontref, kCTFontOrientationHorizontal, glyph, NULL, 1);
   }
   CFRelease(str);
