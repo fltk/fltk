@@ -546,7 +546,7 @@ by installing package libglew-dev.
 <br>For the Windows platform :
 <ul>
 <li> the header and a Visual Studio static library (glew32.lib) can
-be downloaded from http://glew.sourceforge.net/ ;
+be downloaded from https://glew.sourceforge.net/ ;
 <li> a MinGW-style static library (libglew32.a)
 can be built from source (same web site) with the make command.
 Alternatively, pre-built files are available for these architectures :

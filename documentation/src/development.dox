@@ -161,7 +161,7 @@ This will appear in the document:
   &quot;, &uuml;, &ccedil;, &Ccedil;, but not all HTML quoting characters.
 
 For further informations about HTML quoting characters see
-    <br> \b http://www.doxygen.org/manual/htmlcmds.html
+    <br> \b https://www.doxygen.org/manual/htmlcmds.html
 
 Alternatively you can use \b UTF-8 encoding within Doxygen comments.
 
