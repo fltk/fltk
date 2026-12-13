@@ -298,7 +298,7 @@ static int find_slot(void) { // return an available slot to memorize an Fl_Image
  fl_rescale_offscreen() can ensure the offscreen buffer follows these changes.
  Function \p oscr_box::draw() of test program \p offscreen gives an example of how to use these two functions.
  \note Work with the fl_XXX_offscreen() functions is equivalent to work with
- an Fl_Image_Surface object, as follows :
+ an Fl_Image_Surface object, as follows:
  <table>
  <tr> <th>Fl_Offscreen-based approach</th><th>Fl_Image_Surface-based approach</th> </tr>
  <tr> <td>Fl_Offscreen off = fl_create_offscreen(w, h)</td><td>Fl_Image_Surface *surface = new Fl_Image_Surface(w, h, 1)</td> </tr>

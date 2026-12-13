@@ -163,13 +163,13 @@ int fl_ask(const char *fmt, ...) {
   This dialog features up to 3 customizable choice buttons
   which are specified in order of *right-to-left* in the dialog, e.g.
   \image html  fl_choice_left_middle_right.png
-  \image latex fl_choice_left_middle_right.png  "fl_choice() button ordering" width=4cm
+  \image latex fl_choice_left_middle_right.png  "fl_choice() button ordering" width=9cm
 
   \code #include <FL/fl_ask.H> \endcode
 
   Three choices with printf() style formatting:
   \image html  fl_choice_three_fmt.png
-  \image latex fl_choice_three_fmt.png  "fl_choice() three choices with printf formatting" width=4cm
+  \image latex fl_choice_three_fmt.png  "fl_choice() three choices with printf formatting" width=7.5cm
   \code
     int num_msgs = GetNumberOfMessages();
     switch ( fl_choice("What to do with %d messages?", "Send", "Save", "Delete", num_msgs) ) {
@@ -182,7 +182,7 @@ int fl_ask(const char *fmt, ...) {
 
   Three choice example:
   \image html  fl_choice_three.png
-  \image latex fl_choice_three.png  "fl_choice() three choices" width=4cm
+  \image latex fl_choice_three.png  "fl_choice() three choices" width=7.5cm
   \code
   switch ( fl_choice("How many bedrooms?", "Zero", "One", "Two") ) {
     case 0: .. // "Zero"
@@ -193,7 +193,7 @@ int fl_ask(const char *fmt, ...) {
 
   Two choice example:
   \image html  fl_choice_two.png
-  \image latex fl_choice_two.png  "fl_choice() two choices" width=4cm
+  \image latex fl_choice_two.png  "fl_choice() two choices" width=7.5cm
   \code
     switch ( fl_choice("Empty trash?", "Yes", "No", 0) ) {
       case 0: .. // Yes
@@ -203,7 +203,7 @@ int fl_ask(const char *fmt, ...) {
 
   One choice example:
   \image html  fl_choice_one.png
-  \image latex fl_choice_one.png  "fl_choice() one choice" width=4cm
+  \image latex fl_choice_one.png  "fl_choice() one choice" width=7.5cm
   \code
     fl_choice("All hope is lost.", "OK", 0, 0);   // "OK" default
   \endcode
