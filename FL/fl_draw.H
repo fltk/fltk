@@ -252,6 +252,7 @@ inline void fl_line_style(int style, int width = 0, char *dashes = 0) {
   fl_graphics_driver->line_style(style, width, dashes);
 }
 
+/// \details
 /// \anchor LineStyles
 ///
 ///  \image html  fl_line_style.png "fl_line_style() styles"
