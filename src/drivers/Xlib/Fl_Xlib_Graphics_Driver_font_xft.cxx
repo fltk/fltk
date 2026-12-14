@@ -482,7 +482,7 @@ void Fl_Xlib_Graphics_Driver::font_unscaled(Fl_Font fnum, Fl_Fontsize size) {
   fl_xft_font(this, fnum, size, 0);
 }
 
-static XftFont* fontopen(const char* name, /*Fl_Fontsize*/double size, bool core, int angle) {
+static XftFont* fontopen(const char* name, /*Fl_Fontsize*/double size, bool core, int angle, int ot_weight, int style, bool by_family) {
   static bool fc_init_done = false;
   if (!fc_init_done) fc_init_done = FcInit();
   // Check: does it look like we have been passed an old-school XLFD fontname?
@@ -502,26 +502,33 @@ static XftFont* fontopen(const char* name, /*Fl_Fontsize*/double size, bool core
   if(!is_xlfd) { // Not an XLFD - open as a XFT style name
     XftFont *the_font = NULL; // the font we will return;
     XftPattern *fnt_pat = XftPatternCreate(); // the pattern we will use for matching
+
     int slant = XFT_SLANT_ROMAN;
     int weight = XFT_WEIGHT_MEDIUM;
 
-    /* This "converts" FLTK-style font names back into "regular" names, extracting
-     * the BOLD and ITALIC codes as it does so - all FLTK font names are prefixed
-     * by 'I' (italic) 'B' (bold) 'P' (bold italic) or ' ' (regular) modifiers.
-     * This gives a fairly limited font selection ability, but is retained for
-     * compatibility reasons. If you really need a more complex choice, you are best
-     * calling Fl::set_fonts(*) then selecting the font by font-index rather than by
-     * name anyway. Probably.
-     * If you want to load a font who's name does actually begin with I, B or P, you
-     * MUST use a leading space OR simply use lowercase for the name...
-     */
-    /* This may be efficient, but it is non-obvious. */
-    switch (*name++) {
-    case 'I': slant = XFT_SLANT_ITALIC; break; // italic
-    case 'P': slant = XFT_SLANT_ITALIC;        // bold-italic (falls-through)
-    case 'B': weight = XFT_WEIGHT_BOLD; break; // bold
-    case ' ': break;                           // regular
-    default: name--;                           // no prefix, restore name
+    if (by_family) {
+      if (style == FL_STYLE_ITALIC) slant = XFT_SLANT_ITALIC;
+      else if (style == FL_STYLE_OBLIQUE) slant = XFT_SLANT_OBLIQUE;
+      weight = FcWeightFromOpenType(ot_weight);
+    } else {
+      /* This "converts" FLTK-style font names back into "regular" names, extracting
+       * the BOLD and ITALIC codes as it does so - all FLTK font names are prefixed
+       * by 'I' (italic) 'B' (bold) 'P' (bold italic) or ' ' (regular) modifiers.
+       * This gives a fairly limited font selection ability, but is retained for
+       * compatibility reasons. If you really need a more complex choice, you are best
+       * calling Fl::set_fonts(*) then selecting the font by font-index rather than by
+       * name anyway. Probably.
+       * If you want to load a font who's name does actually begin with I, B or P, you
+       * MUST use a leading space OR simply use lowercase for the name...
+       */
+      /* This may be efficient, but it is non-obvious. */
+      switch (*name++) {
+      case 'I': slant = XFT_SLANT_ITALIC; break; // italic
+      case 'P': slant = XFT_SLANT_ITALIC;        // bold-italic (falls-through)
+      case 'B': weight = XFT_WEIGHT_BOLD; break; // bold
+      case ' ': break;                           // regular
+      default: name--;                           // no prefix, restore name
+      }
     }
 
     if(comma_count) { // multiple comma-separated names were passed
@@ -542,12 +549,14 @@ static XftFont* fontopen(const char* name, /*Fl_Fontsize*/double size, bool core
         // Now do a cut-down version of the FLTK name conversion.
         // NOTE: we only use the slant and weight of the first name,
         // subsequent names we ignore this for... But we still need to do the check.
-        switch (*curr++) {
-        case 'I': break; // italic
-        case 'P':        // bold-italic (falls-through)
-        case 'B': break; // bold
-        case ' ': break; // regular
-        default: curr--; // no prefix, restore name
+        if (!by_family) {
+          switch (*curr++) {
+          case 'I': break; // italic
+          case 'P':        // bold-italic (falls-through)
+          case 'B': break; // bold
+          case ' ': break; // regular
+          default: curr--; // no prefix, restore name
+          }
         }
 
         comma_count--; // decrement name sections count
@@ -671,10 +680,10 @@ puts("Font Opened"); fflush(stdout);
   }
 } // end of fontopen
 
-Fl_Xlib_Font_Descriptor::Fl_Xlib_Font_Descriptor(const char* name, Fl_Fontsize fsize, int fangle) : Fl_Font_Descriptor(name, fsize) {
+Fl_Xlib_Font_Descriptor::Fl_Xlib_Font_Descriptor(const char* name, Fl_Fontsize fsize, int fangle, int weight, int style, bool by_family) : Fl_Font_Descriptor(name, fsize) {
 //  encoding = fl_encoding_;
   angle = fangle;
-  font = fontopen(name, fsize, false, angle);
+  font = fontopen(name, fsize, false, angle, weight, style, by_family);
 }
 
 
@@ -887,8 +896,18 @@ int Fl_Xlib_Graphics_Driver::get_font_sizes(Fl_Font fnum, int*& sizep) {
   if (!s->name) s = fl_fonts; // empty slot in table, use entry 0
 
   fl_open_display();
+  const char* p = s->name;
+  if (!s->by_family) {
+    switch (*p) {
+      case 'B':
+      case 'I':
+      case 'P':
+      case ' ':
+        p++;
+    }
+  }
   XftFontSet* fs = XftListFonts(fl_display, fl_screen,
-                                XFT_FAMILY, XftTypeString, s->name+1,
+                                XFT_FAMILY, XftTypeString, p,
                                 (void *)0,
                                 XFT_PIXEL_SIZE,
                                 (void *)0);
@@ -931,8 +950,13 @@ float Fl_Xlib_Graphics_Driver::scale_font_for_PostScript(Fl_Font_Descriptor *des
 // turn a stored font name in "fltk format" into a pretty name:
 const char* Fl_Xlib_Graphics_Driver::get_font_name(Fl_Font fnum, int* ap) {
   Fl_Fontdesc *f = fl_fonts + fnum;
+  if (f->by_family) {
+    if (ap) *ap = fl_font_attributes(f->weight, f->style);
+    return f->name;
+  }
   if (!f->fontname[0]) {
     const char* p = f->name;
+    if (!p || !*p) {if (ap) *ap = 0; return "";}
     int type;
 #if USE_PANGO
     type = 0;
@@ -948,7 +972,8 @@ const char* Fl_Xlib_Graphics_Driver::get_font_name(Fl_Font fnum, int* ap) {
     }
   // NOTE: This can cause duplications in fonts that already have Bold or Italic in
   // their "name". Maybe we need to find a cleverer way?
-    strlcpy(f->fontname, p+1, ENDOFBUFFER);
+    // only strip the first character if it really is a prefix
+    strlcpy(f->fontname, (type || p[0] == ' ') ? p+1 : p, ENDOFBUFFER);
     if (type & FL_BOLD) strlcat(f->fontname, " bold", ENDOFBUFFER);
     if (type & FL_ITALIC) strlcat(f->fontname, " italic", ENDOFBUFFER);
 #endif // USE_PANGO
@@ -990,7 +1015,7 @@ static void fl_xft_font(Fl_Xlib_Graphics_Driver *driver, Fl_Font fnum, Fl_Fontsi
       break;
   }
   if (!f) {
-    f = new Fl_Xlib_Font_Descriptor(font->name, size, angle);
+    f = new Fl_Xlib_Font_Descriptor(font->name, size, angle, font->weight, font->style, font->by_family);
     f->next = font->first;
     font->first = f;
   }
@@ -1042,13 +1067,18 @@ static XFontStruct* load_xfont_for_xft2(Fl_Graphics_Driver *driver) {
   while (*p) { *p = fl_ascii_tolower(*p); p++; }
 #endif // USE_PANGO
   const char *name = pc;    // keep a handle to the original name for freeing later
-  // Parse the "fltk-name" of the font
-  switch (*name++) {
-    case 'I': slant = 'i'; break;       // italic
-    case 'P': slant = 'i';              // bold-italic (falls-through)
-    case 'B': weight = wt_bold; break;  // bold
-    case ' ': break;                    // regular
-    default: name--;                    // no prefix, restore name
+  if (fl_fonts[fnum].by_family) {
+    if (fl_fonts[fnum].style != FL_STYLE_NORMAL) slant = 'i';
+    if (fl_fonts[fnum].weight >= FL_WEIGHT_SEMIBOLD) weight = wt_bold;
+  } else {
+    // Parse the "fltk-name" of the font
+    switch (*name++) {
+      case 'I': slant = 'i'; break;       // italic
+      case 'P': slant = 'i';              // bold-italic (falls-through)
+      case 'B': weight = wt_bold; break;  // bold
+      case ' ': break;                    // regular
+      default: name--;                    // no prefix, restore name
+    }
   }
 
   // first, we do a query with no prefered size, to see if the font exists at all
@@ -1127,7 +1157,8 @@ static XFontStruct* fl_xxfont(Fl_Graphics_Driver *driver) {
   }
   static XftFont* xftfont;
   if (xftfont) XftFontClose (fl_display, xftfont);
-  xftfont = fontopen(fl_fonts[driver->font()].name, ((Fl_Xlib_Graphics_Driver*)driver)->size_unscaled(), true, 0); // else request XFT to load a suitable "core" font instead.
+  Fl_Fontdesc *fd = fl_fonts + driver->font();
+  xftfont = fontopen(fd->name, ((Fl_Xlib_Graphics_Driver*)driver)->size_unscaled(), true, 0, fd->weight, fd->style, fd->by_family); // else request XFT to load a suitable "core" font instead.
   return xftfont->u.core.font;
 #  endif // XFT_MAJOR > 1
 }
@@ -1185,7 +1216,16 @@ void Fl_Xlib_Graphics_Driver::font_unscaled(Fl_Font fnum, Fl_Fontsize size) {
     pfd_array_length = new_length;
   }
   if (!pfd_array[fnum]) {
-    pfd_array[fnum] = pango_font_description_from_string(Fl::get_font_name(fnum));
+    const Fl_Fontdesc *fd = fl_fonts + fnum;
+    if (fd->by_family) {
+      // set the family directly: parsing it as a string would eat trailing words like "1" or "Condensed"
+      pfd_array[fnum] = pango_font_description_new();
+      pango_font_description_set_family(pfd_array[fnum], fd->name);
+      pango_font_description_set_weight(pfd_array[fnum], (PangoWeight)fd->weight);
+      pango_font_description_set_style(pfd_array[fnum], (PangoStyle)fd->style);
+    } else {
+      pfd_array[fnum] = pango_font_description_from_string(Fl::get_font_name(fnum));
+    }
   }
   pango_font_description_set_absolute_size(pfd_array[fnum], size*PANGO_SCALE); // 1.8
   if (!pctxt_) context();
@@ -1467,7 +1507,7 @@ int Fl_Xlib_Graphics_Driver::get_font_sizes(Fl_Font fnum, int*& sizep) {
   return 1;
 }
 
-Fl_Xlib_Font_Descriptor::Fl_Xlib_Font_Descriptor(const char* name, Fl_Fontsize fsize, int fangle) : Fl_Font_Descriptor(name, fsize) {
+Fl_Xlib_Font_Descriptor::Fl_Xlib_Font_Descriptor(const char* name, Fl_Fontsize fsize, int fangle, int, int, bool) : Fl_Font_Descriptor(name, fsize) {
   fl_open_display();
   angle = fangle;
   height_ = 0;

@@ -50,6 +50,54 @@ TEST(Fl_Preferences, Strings) {
   return true;
 }
 
+/* Test fonts that are set by family, weight and style. */
+TEST(Fl, set_font_by_family) {
+  // Pick slots far away from the fonts that other tests may register.
+  const Fl_Font fnt = FL_FREE_FONT + 100;
+  const Fl_Font cpy = FL_FREE_FONT + 101;
+  int weight = 0, style = 0, attr = 0;
+
+  Fl::set_font_by_family(fnt, "Inter", FL_WEIGHT_BOLD, FL_STYLE_ITALIC);
+  EXPECT_STREQ(Fl::get_font_family(fnt, &weight, &style), "Inter");
+  EXPECT_EQ(weight, FL_WEIGHT_BOLD);
+  EXPECT_EQ(style, FL_STYLE_ITALIC);
+  // The name is returned as it was passed (not even a leading 'I' is stripped),
+  // and weight and style are reported as attributes.
+  EXPECT_STREQ(Fl::get_font_name(fnt, &attr), "Inter");
+  EXPECT_EQ(attr, FL_BOLD | FL_ITALIC);
+
+  // Copying a font must keep family, weight and style.
+  Fl::set_font(cpy, fnt);
+  EXPECT_STREQ(Fl::get_font_family(cpy, &weight, &style), "Inter");
+  EXPECT_EQ(weight, FL_WEIGHT_BOLD);
+  EXPECT_EQ(style, FL_STYLE_ITALIC);
+  EXPECT_STREQ(Fl::get_font_name(cpy, &attr), "Inter");
+
+  // Changing only weight and style of the same family must take effect.
+  Fl::set_font_by_family(fnt, "Inter", FL_WEIGHT_NORMAL, FL_STYLE_NORMAL);
+  EXPECT_STREQ(Fl::get_font_family(fnt, &weight, &style), "Inter");
+  EXPECT_EQ(weight, FL_WEIGHT_NORMAL);
+  EXPECT_EQ(style, FL_STYLE_NORMAL);
+  Fl::get_font_name(fnt, &attr);
+  EXPECT_EQ(attr, 0);
+
+  // Built-in / legacy fonts report their raw name and zero weight and style.
+  weight = -1;
+  style = -1;
+  EXPECT_STREQ(Fl::get_font_family(FL_HELVETICA, &weight, &style), Fl::get_font(FL_HELVETICA));
+  EXPECT_EQ(weight, 0);
+  EXPECT_EQ(style, 0);
+
+  // Switching a slot back to Fl::set_font() with the same name must clear by_family, weight and style.
+  Fl::set_font(fnt, "Inter");
+  weight = -1;
+  style = -1;
+  EXPECT_STREQ(Fl::get_font_family(fnt, &weight, &style), "Inter");
+  EXPECT_EQ(weight, 0);
+  EXPECT_EQ(style, 0);
+  return true;
+}
+
 #if 0
 
 TEST(fl_filename, ext) {

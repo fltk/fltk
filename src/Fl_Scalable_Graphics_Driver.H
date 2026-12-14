@@ -149,8 +149,16 @@ public:
 struct Fl_Fontdesc {
   const char *name;
   char fontname[128];  // "Pretty" font name
+  int weight;          // only used if by_family
+  int style;           // only used if by_family
   Fl_Font_Descriptor *first;  // linked list of sizes of this style
+  bool by_family;      // set by Fl::set_font_by_family(); false for Fl::set_font() and the built-in tables
 };
+
+// The Fl::get_font_name() attribute bits of a font that was set by family.
+static inline int fl_font_attributes(int weight, int style) {
+  return (weight >= FL_WEIGHT_SEMIBOLD ? FL_BOLD : 0) | (style != FL_STYLE_NORMAL ? FL_ITALIC : 0);
+}
 
 #endif // FL_DOXYGEN
 

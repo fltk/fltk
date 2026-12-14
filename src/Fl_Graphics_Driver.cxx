@@ -740,6 +740,18 @@ float Fl_Graphics_Driver::scale_bitmap_for_PostScript() { return 2; }
 /** Support for Fl::get_font_name() */
 const char* Fl_Graphics_Driver::get_font_name(Fl_Font fnum, int* ap) {return NULL;}
 
+extern FL_EXPORT Fl_Fontdesc *fl_fonts; // the table
+
+/** Support for Fl::get_font_family() */
+const char* Fl_Graphics_Driver::get_font_family(Fl_Font fnum, int* weight, int* style) {
+  if (!fl_fonts) fl_fonts = calc_fl_fonts();
+  const Fl_Fontdesc *f = fl_fonts + fnum;
+  const bool empty = !f->name || !*f->name;
+  if (weight) *weight = empty ? 0 : f->weight;
+  if (style) *style = empty ? 0 : f->style;
+  return empty ? "" : f->name;
+}
+
 /** Support for Fl::get_font_sizes() */
 int Fl_Graphics_Driver::get_font_sizes(Fl_Font fnum, int*& sizep) {return 0;}
 
@@ -753,7 +765,13 @@ Fl_Fontdesc* Fl_Graphics_Driver::calc_fl_fonts(void) {return NULL;}
 const char *Fl_Graphics_Driver::font_name(int num) {return NULL;}
 
 /** Support for Fl::set_font() */
-void Fl_Graphics_Driver::font_name(int num, const char *name) {}
+void Fl_Graphics_Driver::font_name(int num, const char *name, int weight, int style, bool by_family) {}
+
+/** Support for Fl::set_font(Fl_Font, Fl_Font) */
+bool Fl_Graphics_Driver::font_by_family(int num) {
+  if (!fl_fonts) fl_fonts = calc_fl_fonts();
+  return fl_fonts[num].by_family;
+}
 
 /** Support function for fl_overlay_rect() and scaled GUI.*/
 void Fl_Graphics_Driver::overlay_rect(int x, int y, int w , int h) {

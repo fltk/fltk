@@ -42,7 +42,7 @@ public:
         XftFont* font;
 #    endif
   int angle;
-  FL_EXPORT Fl_Xlib_Font_Descriptor(const char* xfontname, Fl_Fontsize size, int angle);
+  FL_EXPORT Fl_Xlib_Font_Descriptor(const char* xfontname, Fl_Fontsize size, int angle, int weight, int style, bool by_family);
 #  else
   XUtf8FontStruct* font;        // X UTF-8 font information
   FL_EXPORT Fl_Xlib_Font_Descriptor(const char* xfontname);
@@ -62,6 +62,9 @@ struct Fl_Xlib_Fontdesc { // replaces Fl_Fontdesc
   Fl_Font_Descriptor *first;    // linked list of sizes of this style
   char **xlist;         // matched X font names
   int n;                // size of xlist, negative = don't free xlist!
+  int weight;           // only used if by_family
+  int style;            // only used if by_family
+  bool by_family;       // set by Fl::set_font_by_family()
 };
 #endif
 

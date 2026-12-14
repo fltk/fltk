@@ -55,6 +55,10 @@
 // turn a stored font name into a pretty name:
 const char* Fl_GDI_Graphics_Driver::get_font_name(Fl_Font fnum, int* ap) {
   Fl_Fontdesc *f = fl_fonts + fnum;
+  if (f->by_family) {
+    if (ap) *ap = fl_font_attributes(f->weight, f->style);
+    return f->name;
+  }
   if (!f->fontname[0]) {
     const char* p = f->name;
     if (!p || !*p) {if (ap) *ap = 0; return "";}
@@ -65,7 +69,8 @@ const char* Fl_GDI_Graphics_Driver::get_font_name(Fl_Font fnum, int* ap) {
     case 'P': type = FL_BOLD | FL_ITALIC; break;
     default:  type = 0; break;
     }
-    strlcpy(f->fontname, p+1, ENDOFBUFFER);
+    // only strip the first character if it really is a prefix
+    strlcpy(f->fontname, (type || *p == ' ') ? p+1 : p, ENDOFBUFFER);
     if (type & FL_BOLD) strlcat(f->fontname, " bold", ENDOFBUFFER);
     if (type & FL_ITALIC) strlcat(f->fontname, " italic", ENDOFBUFFER);
     f->fontname[ENDOFBUFFER] = (char)type;
@@ -184,8 +189,20 @@ int Fl_GDI_Graphics_Driver::get_font_sizes(Fl_Font fnum, int*& sizep) {
 //  int l = fl_utf_nb_char((unsigned char*)s->name+1, strlen(s->name+1));
 //  unsigned short *b = (unsigned short*) malloc((l + 1) * sizeof(short));
 //  fl_utf2unicode((unsigned char*)s->name+1, l, (wchar_t*)b);
-  const char *nm = (const char*)s->name+1;
-  size_t len = strlen(s->name+1);
+  const char *nm = s->name;
+
+  if (!s->by_family) {
+    switch (*nm) {
+    case 'B':
+    case 'I':
+    case 'P':
+    case ' ':
+      nm++;
+      break;
+    }
+  }
+
+  size_t len = strlen(nm);
   unsigned l = fl_utf8toUtf16(nm, (unsigned) len, NULL, 0); // Pass NULL to query length required
   unsigned short *b = (unsigned short*) malloc((l + 1) * sizeof(short));
   l = fl_utf8toUtf16(nm, (unsigned) len, b, (l+1)); // Now do the conversion
@@ -201,10 +218,13 @@ const char *Fl_GDI_Graphics_Driver::font_name(int num) {
   return fl_fonts[num].name;
 }
 
-void Fl_GDI_Graphics_Driver::font_name(int num, const char *name) {
+void Fl_GDI_Graphics_Driver::font_name(int num, const char *name, int weight, int style, bool by_family) {
   Fl_Fontdesc *s = fl_fonts + num;
   if (s->name) {
-    if (!strcmp(s->name, name)) {s->name = name; return;}
+    if (!strcmp(s->name, name) && s->weight == weight && s->style == style && s->by_family == by_family) {
+      s->name = name;
+      return;
+    }
     for (Fl_Font_Descriptor* f = s->first; f;) {
       Fl_Font_Descriptor* n = f->next; delete f; f = n;
     }
@@ -212,6 +232,9 @@ void Fl_GDI_Graphics_Driver::font_name(int num, const char *name) {
   }
   s->name = name;
   s->fontname[0] = 0;
+  s->weight = weight;
+  s->style = style;
+  s->by_family = by_family;
   s->first = 0;
 }
 
@@ -222,15 +245,20 @@ static unsigned short *wstr = NULL;
 static int wstr_len    = 0;
 
 #ifndef FL_DOXYGEN
-Fl_GDI_Font_Descriptor::Fl_GDI_Font_Descriptor(const char* name, Fl_Fontsize fsize) : Fl_Font_Descriptor(name,fsize) {
+Fl_GDI_Font_Descriptor::Fl_GDI_Font_Descriptor(const char* name, Fl_Fontsize fsize, int fweight, int fstyle, bool by_family) : Fl_Font_Descriptor(name,fsize) {
   int weight = FW_NORMAL;
   int italic = 0;
-  switch (*name++) {
-  case 'I': italic = 1; break;
-  case 'P': italic = 1;
-  case 'B': weight = FW_BOLD; break;
-  case ' ': break;
-  default: name--;
+  if (by_family) {
+    weight = fweight; // OpenType weights are the same as Windows weights
+    italic = fstyle != FL_STYLE_NORMAL;
+  } else {
+    switch (*name++) {
+    case 'I': italic = 1; break;
+    case 'P': italic = 1;
+    case 'B': weight = FW_BOLD; break;
+    case ' ': break;
+    default: name--;
+    }
   }
   int wn = fl_utf8toUtf16(name, (unsigned int)strlen(name), wstr, wstr_len);
   if (wn >= wstr_len) {
@@ -315,7 +343,7 @@ static Fl_GDI_Font_Descriptor* find(Fl_Font fnum, Fl_Fontsize size, int angle) {
   Fl_GDI_Font_Descriptor* f;
   for (f = (Fl_GDI_Font_Descriptor*)s->first; f; f = (Fl_GDI_Font_Descriptor*)f->next)
     if (f->size == size && f->angle == angle) return f;
-  f = new Fl_GDI_Font_Descriptor(s->name, size);
+  f = new Fl_GDI_Font_Descriptor(s->name, size, s->weight, s->style, s->by_family);
   f->next = s->first;
   s->first = f;
   return f;

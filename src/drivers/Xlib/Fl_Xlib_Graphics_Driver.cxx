@@ -110,7 +110,7 @@ const char *Fl_Xlib_Graphics_Driver::font_name(int num) {
 #endif
 }
 
-void Fl_Xlib_Graphics_Driver::font_name(int num, const char *name) {
+void Fl_Xlib_Graphics_Driver::font_name(int num, const char *name, int weight, int style, bool by_family) {
 #if USE_XFT
 #  if USE_PANGO
   init_built_in_fonts();
@@ -124,7 +124,10 @@ void Fl_Xlib_Graphics_Driver::font_name(int num, const char *name) {
     Fl_Xlib_Fontdesc *s = ((Fl_Xlib_Fontdesc*)fl_fonts) + num;
 #endif
   if (s->name) {
-    if (!strcmp(s->name, name)) {s->name = name; return;}
+    if (!strcmp(s->name, name) && s->weight == weight && s->style == style && s->by_family == by_family) {
+      s->name = name;
+      return;
+    }
 #if !USE_XFT
     if (s->xlist && s->n >= 0) XFreeFontNames(s->xlist);
 #endif
@@ -138,6 +141,9 @@ void Fl_Xlib_Graphics_Driver::font_name(int num, const char *name) {
 #if !USE_XFT
   s->xlist = 0;
 #endif
+  s->weight = weight;
+  s->style = style;
+  s->by_family = by_family;
   s->first = 0;
 }
 

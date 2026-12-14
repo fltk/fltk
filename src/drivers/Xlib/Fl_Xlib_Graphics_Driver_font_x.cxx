@@ -118,6 +118,10 @@ static int use_registry(const char *p) {
 // turn a stored (with *'s) X font name into a pretty name:
 const char* Fl_Xlib_Graphics_Driver::get_font_name(Fl_Font fnum, int* ap) {
   Fl_Xlib_Fontdesc *f = ((Fl_Xlib_Fontdesc*)fl_fonts) + fnum;
+  if (f->by_family) {
+    if (ap) *ap = fl_font_attributes(f->weight, f->style);
+    return f->name;
+  }
   if (!f->fontname[0]) {
     int type = 0;
     const char* p = f->name;
@@ -190,6 +194,18 @@ const char* Fl_Xlib_Graphics_Driver::get_font_name(Fl_Font fnum, int* ap) {
   }
   if (ap) *ap = f->fontname[ENDOFBUFFER];
   return f->fontname;
+}
+
+const char* Fl_Xlib_Graphics_Driver::get_font_family(Fl_Font fnum, int* weight, int* style) {
+  const Fl_Xlib_Fontdesc *f = ((Fl_Xlib_Fontdesc*)fl_fonts) + fnum;
+  const bool empty = !f->name || !*f->name;
+  if (weight) *weight = empty ? 0 : f->weight;
+  if (style) *style = empty ? 0 : f->style;
+  return empty ? "" : f->name;
+}
+
+bool Fl_Xlib_Graphics_Driver::font_by_family(int num) {
+  return ((Fl_Xlib_Fontdesc*)fl_fonts)[num].by_family;
 }
 
 extern "C" {
