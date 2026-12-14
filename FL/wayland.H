@@ -19,7 +19,7 @@
 #endif // !FL_PLATFORM_H
 
 /** \file
- \anchor wayland_H Definitions of functions specific to the Wayland platform.
+ Definitions of functions specific to the Wayland platform.
 */
 
 // ***********  for Wayland component ***********
