@@ -23,6 +23,7 @@
 #include <FL/fl_draw.H>
 #include <FL/forms.H>
 #include "Fl_System_Driver.H"
+#include <math.h>
 #include <stdio.h>
 
 #define FL_TIMER_BLINKRATE      0.2
@@ -36,7 +37,6 @@ void fl_gettime(long* sec, long* usec) {
 }
 
 void Fl_Timer::draw() {
-  int tt;
   Fl_Color col;
   char str[32];
   if (!on || delay>0.0)
@@ -48,12 +48,12 @@ void Fl_Timer::draw() {
   draw_box(box(), col);
   if (type() == FL_VALUE_TIMER && delay>0.0) {
     double d = direction_ ? total-delay : delay;
-    if (d < 60.0)
+    // round once to the shown tenths so the seconds carry into the minutes
+    long tenths = (long) floor(d * 10.0 + 0.5);
+    if (tenths < 600)
       snprintf(str, 32, "%.1f", d);
-    else {
-      tt = (int) ((d+0.05) / 60.0);
-      snprintf(str, 32, "%d:%04.1f", tt, d - 60.0 * tt);
-    }
+    else
+      snprintf(str, 32, "%ld:%04.1f", tenths / 600, (tenths % 600) / 10.0);
     fl_font(labelfont(), labelsize());
     fl_color(labelcolor());
     fl_draw(str, x(), y(), w(), h(), FL_ALIGN_CENTER);
