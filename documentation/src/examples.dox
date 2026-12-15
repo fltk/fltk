@@ -313,7 +313,7 @@ buffered window, which may flicker during a slow redraw, and a
 double buffered window, which never flickers, but uses twice the
 amount of RAM. Some modern OS's double buffer all windows automatically
 to allow transparency and shadows on the desktop. FLTK is smart enough
-to not tripple buffer a window in that case.
+to not triple buffer a window in that case.
 
 
 \subsection examples_editor editor
@@ -665,7 +665,7 @@ how to deal with OS specifics, and how to generate sound.
 \subsection examples_symbols symbols
 
 \par
-\c symbols are a speciality of FLTK. These little vector
+\c symbols are a specialty of FLTK. These little vector
 drawings can be integrated into labels. They scale and rotate,
 and with a little patience, you can define your own. The rotation
 number refers to 45 degree rotations if you were looking at a

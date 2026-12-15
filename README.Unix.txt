@@ -243,7 +243,7 @@ To update to the latest version, just `cd` into the fltk directory and type
 SunOS is a commercial operating system from Sun Microsystems (in 2009 the
 company was sold to Oracle). SunOS is also called Solaris since version 5.
 There was an open source derivative called OpenSolaris (based on Solaris 10)
-that was cancelled by Oracle. The successor in spirit is called OpenIndiana
+that was canceled by Oracle. The successor in spirit is called OpenIndiana
 and can be downloaded from:
 
   https://www.openindiana.org/

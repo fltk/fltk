@@ -121,7 +121,7 @@ Building and Installing FLTK With CMake (Commandline)
 Building and Installing FLTK With CMake (GUI)
 
     On most systems CMake comes with a GUI program called `cmake-gui`, on
-    Unix/Linux like systems also a "TUI" called `ccmake` (a "grapical" utility
+    Unix/Linux like systems also a "TUI" called `ccmake` (a "graphical" utility
     for a terminal). The latter is out of scope for this README file.
 
     If you want to use CMake's GUI program, execute it by running `cmake-gui`

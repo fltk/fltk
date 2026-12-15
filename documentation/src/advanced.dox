@@ -222,7 +222,7 @@ results, locking and unlocking as they do so.
 
 But when this program runs, it is much slower than expected
 and the developer finds that only
-one of the eight CPU cores seems to be utilised, despite
+one of the eight CPU cores seems to be utilized, despite
 there being 8 threads in the program. What happened?
 
 The threads in the program all run as expected, but they end up
@@ -298,7 +298,7 @@ begin to scratch the surface of this huge topic here!
 And of course occasional, sparse, use of the FLTK lock from
 worker threads will do no harm; it is "excessive"
 locking (whatever that might be) that triggers the
-failing behaviour.
+failing behavior.
 
 It is always a Good Idea to update the GUI at the
 lowest rate that is acceptable when processing bulk

@@ -413,7 +413,7 @@ FLTK recognizes 4 mutually exclusive kinds of surfaces :
 Function \c Fl_Wayland_Window_Driver::makeWindow() creates all these surfaces, creates for each
 a record of type <tt>struct wld_window</tt> (see \ref wld_window), and stores the window kind in
 member variable \c kind of this record. Member variable \c xid of the window's \c Fl_X record stores
-the adress of this record.
+the address of this record.
 
 Except for SUBWINDOW's, each surface needs a Wayland object of type <tt>struct xdg_surface</tt>
 used to make it become a mapped window and stored in member \c xdg_surface of the window's
@@ -1034,7 +1034,7 @@ This Wayland function selects a cursor shape based on the current \c wl_cursor_t
 and a cursor name and returns a pointer to a <tt>struct wl_cursor</tt>.
 Under the gnome desktop, cursor names are the files of directory \c /usr/share/icons/XXXX/cursors/
 where \c XXXX is the 'gnome cursor theme' (default= Adwaita). For example, what FLTK calls
-\c FL_CURSOR_INSERT corresponds to file \c xterm therein. The full correspondance between
+\c FL_CURSOR_INSERT corresponds to file \c xterm therein. The full correspondence between
 \c Fl_Cursor values and names of files therein is found in function
 \c Fl_Wayland_Window_Driver::set_cursor(Fl_Cursor). FLTK stores in member variable
 \c default_cursor of the \ref wayland-seat "Fl_Wayland_Screen_Driver::seat" record a pointer

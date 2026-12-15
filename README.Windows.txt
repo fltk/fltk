@@ -352,9 +352,9 @@ a version that is supported by the version of CMake you are using to generate
 the project files. You should make sure that all available service packs are
 installed or building FLTK may fail.
 
-As of Juli 2017 the FLTK team recommend at least Visual Studio 2008 with
+As of July 2017 the FLTK team recommend at least Visual Studio 2008 with
 current service packs. Visual Studio 2008, 2010, 2013, 2015, and 2017 are
-known to work with FLTK 1.4.0 (Git master, as of Juli 2017).
+known to work with FLTK 1.4.0 (Git master, as of July 2017).
 
 For development of FLTK 1.4 or higher Visual Studio 2019 Community or later
 versions are highly recommended.

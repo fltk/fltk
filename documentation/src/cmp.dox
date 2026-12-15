@@ -27,7 +27,7 @@ All major design changes must be discussed prior to implementation.
 We use GitHub Issues to manage bugs.
 Please see the CMP section on Managing GitHub Issues for how developers should manage GitHub issues.
 
-It is wise for all developers to monitor these github related mailing list/newsgroups for bug and commit acitivity:
+It is wise for all developers to monitor these github related mailing list/newsgroups for bug and commit activity:
 
  - fltk.commit — (nntp/web) All fltk developer commits on GitHub commit. Includes old pre-Oct 2018 SVN commits
  - fltk.issues — (nntp/web) All new/current fltk bugs as GitHub Issues. See "Managing GitHub Issues"
@@ -285,7 +285,7 @@ the code is implemented.
     Space immediately after comment characters
   \endverbatim
 
-  Note: Several characters are 'special' within doxygen commments, and must be escaped
+  Note: Several characters are 'special' within doxygen comments, and must be escaped
     with a backslash to appear in the docs correctly. Some of these are:
 
   \verbatim
@@ -893,7 +893,7 @@ IDE/compiler support source files (project files, workspaces, makefiles, etc.)
 shall have extensions as required by the IDE/compiler tool.
 \todo remove this paragraph in FLTK 1.5, remove this 'todo' in 1.4.
 
-Header files must utilitize so-called "guard" definitions to prevent multiple
+Header files must utilize so-called "guard" definitions to prevent multiple
 inclusion. The guard definitions are named using the full path in the FLTK
 source tree, e.g.:
 

@@ -36,7 +36,7 @@ backends. Cairo is designed to use hardware acceleration when available.
 
 Since FLTK 1.3 we provide minimum support for Cairo. User programs can
 use the class Fl_Cairo_Window which sets up a Cairo context so the user
-progam can call Cairo drawing calls in their own drawing callback.
+program can call Cairo drawing calls in their own drawing callback.
 
     CMake option name: FLTK_OPTION_CAIRO_WINDOW
 

@@ -752,9 +752,9 @@ version of FLTK:
         while menus are popped up.
 
 \li     Compilation with <tt>gcc 3.4.4</tt> and <tt>-Os</tt> exposes an
-        optimisation bug in gcc. The symptom is that when drawing
+        optimization bug in gcc. The symptom is that when drawing
         filled circles only the perimeter is drawn. This can for instance
-        be seen in the symbols demo. Other optimisation options such
+        be seen in the symbols demo. Other optimization options such
         as -O2 and -O3 seem to work OK. More details can be found
         in STR#1656
 

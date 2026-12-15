@@ -23,7 +23,7 @@ Using CMake to generate IDE project files
 
 IDE files can easily be created using CMake and the provided CMake files.
 
-For more informations about using CMake to build FLTK please read the file
+For more information about using CMake to build FLTK please read the file
 README.CMake.txt in the root directory of the FLTK distribution.
 
 

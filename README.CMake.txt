@@ -944,7 +944,7 @@ files from fluid (.fl) files.
 
 Another target fltk::fltk-config can be used to set (e.g.) system or user
 specific FLTK options. This would usually be executed in the installation
-process of a user project but should rarely be needed and is beyound the
+process of a user project but should rarely be needed and is beyond the
 scope of this documentation.
 
 
@@ -982,7 +982,7 @@ contains the file FLTKConfig.cmake.
 
 You can omit this statement if CMake finds the required FLTK version
 without it. This variable is stored in the CMake Cache so users can change
-it with the ususal CMake GUI interfaces (ccmake, cmake-gui) or on the
+it with the usual CMake GUI interfaces (ccmake, cmake-gui) or on the
 CMake commandline (-D FLTK_DIR=...).
 
 The find_package command tells CMake to find the package FLTK, '1.4' says
@@ -1001,7 +1001,7 @@ on Windows.
 
 Once the package is found (in CONFIG mode, as described above) all built
 FLTK libraries are "imported" as CMake "targets" or aliases and can be used
-directly. These CMake library targets contain all necessary informations to
+directly. These CMake library targets contain all necessary information to
 be used without having to know about additional include directories or
 other library dependencies. This is what is called "Modern CMake".
 
