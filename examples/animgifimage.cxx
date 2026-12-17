@@ -289,7 +289,7 @@ int main(int argc, char *argv[]) {
       // NOTE: it is essential that *before* doing this also the
       //       animated image is destroyed, otherwise it will crash
       //       because it's canvas will be gone.
-      //       In order to keep this demo simple, the adress of the
+      //       In order to keep this demo simple, the address of the
       //       Fl_Anim_GIF_Image has been stored in the window's user_data.
       //       In a real-life application you will probably store
       //       it somewhere in the window's or canvas' object and destroy

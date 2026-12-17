@@ -119,7 +119,7 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Usage: %s fileName [-b]ilinear [-o]ptimize [-g]rid [-u]ncache\n", argv[0]);
     exit(0);
   }
-  Fl_Anim_GIF_Image::min_delay = 0.1; // set a minumum delay for playback
+  Fl_Anim_GIF_Image::min_delay = 0.1; // set a minimum delay for playback
 
   Fl_Double_Window win(640, 480);
 

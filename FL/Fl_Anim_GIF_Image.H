@@ -66,12 +66,12 @@ public:
      */
     OPTIMIZE_MEMORY = 8,
     /**
-     This flag can be used to print informations about the
+     This flag can be used to print information about the
      decoding process to the console.
      */
     LOG_FLAG = 64,
     /**
-     This flag can be used to print even more informations about
+     This flag can be used to print even more information about
      the decoding process to the console.
      */
     DEBUG_FLAG = 128

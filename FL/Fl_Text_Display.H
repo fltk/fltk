@@ -471,7 +471,7 @@ public:
 protected:
   // Most (all?) of this stuff should only be called from resize() or
   // draw().
-  // Anything with "vline" indicates thats it deals with currently
+  // Anything with "vline" indicates that it deals with currently
   // visible lines.
 
   void draw() override;

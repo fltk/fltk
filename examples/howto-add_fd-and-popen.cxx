@@ -3,7 +3,7 @@
 //     Originally from erco's cheat sheet, permission by author.
 //
 //     Shows how the interface can remain "alive" while external
-//     command is running and outputing occassional data. For instance,
+//     command is running and outputting occasional data. For instance,
 //     while the command is running, keyboard navigation works,
 //     text can be highlighted, and the interface can be resized.
 //

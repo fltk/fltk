@@ -239,7 +239,7 @@ inline void fl_insert_object(Fl_Widget* o, Fl_Widget* b) {b->parent()->insert(*o
 inline Fl_Window* FL_ObjWin(Fl_Widget* o) {return o->window();}
 
 ////////////////////////////////////////////////////////////////
-// things that appered in the demos a lot that I don't emulate, but
+// things that appeared in the demos a lot that I don't emulate, but
 // I did not want to edit out of all the demos...
 
 inline int fl_get_border_width() {return 3;}

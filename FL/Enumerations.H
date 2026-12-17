@@ -28,7 +28,7 @@
  * Since FLTK 1.5.0 all version checks of FL_ABI_VERSION are done by CMake
  * in CMake/gen_config.cmake.
  ******************************************************************************
- * For more informations on FL_ABI_VERSION see README.abi-version.txt.
+ * For more information on FL_ABI_VERSION see README.abi-version.txt.
  ******************************************************************************
  */
 
@@ -516,7 +516,7 @@ enum Fl_Callback_Reason {
 #define FL_SCROLL_LOCK  0x00800000      ///< The scroll lock is on
                                         // correct for XFree86
 
-// To allow compile time initialisation of menus, this must not be moved into the System Driver.
+// To allow compile time initialization of menus, this must not be moved into the System Driver.
 #if defined(__APPLE__) &&!defined(FLTK_USE_X11)
 #define FL_COMMAND FL_META
 #define FL_CONTROL FL_CTRL
@@ -648,7 +648,7 @@ enum Fl_Boxtype { // boxtypes (if you change these you must also change fl_boxty
   FL_MAX_BOXTYPE = 255,          ///< highest legal index for a box type
 
   // To reduce size at link time, FLTK used a trick to remove rarely used box
-  // types from the main library. FLTK no offers Schems at runtime, so all
+  // types from the main library. FLTK now offers Schems at runtime, so all
   // box types are now included in the main library. The following symbols
   // are provided for backward compatibility, but they are not documented and
   // should not be used in new code.

@@ -66,7 +66,7 @@ FL_EXPORT unsigned fl_utf8decode(const char* p, const char* end, int* len);
 /* F2: Encode a Unicode value into a UTF-8 sequence, return the number of bytes used */
 FL_EXPORT int fl_utf8encode(unsigned ucs, char* buf);
 
-/* F2: Move forward to the next valid UTF-8 sequence start betwen start and end */
+/* F2: Move forward to the next valid UTF-8 sequence start between start and end */
 FL_EXPORT const char* fl_utf8fwd(const char* p, const char* start, const char* end);
 
 /* F2: Move backward to the previous valid UTF-8 sequence start */

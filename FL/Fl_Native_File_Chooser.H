@@ -153,7 +153,7 @@ public:
    Optional \p val presets the type of browser this will be,
    which can also be changed with type().
    */
-  Fl_Native_File_Chooser(int val = BROWSE_FILE); // each platorm implements it
+  Fl_Native_File_Chooser(int val = BROWSE_FILE); // each platform implements it
   ~Fl_Native_File_Chooser();
   void type(int t);
   int type() const ;

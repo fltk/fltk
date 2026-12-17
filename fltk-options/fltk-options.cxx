@@ -133,7 +133,7 @@ Fo_Option_Descr g_option_list[] = {
     "Use GTK file chooser instead of FLTK if available.",
     "If 'Native File Chooser uses GTK' is enabled, the Fl_Native_File_Chooser "
     "class calls the GTK open/save file dialogs when they are available on the "
-    "platfom. If disabled, the Fl_Native_File_Chooser class always uses FLTK's "
+    "platform. If disabled, the Fl_Native_File_Chooser class always uses FLTK's "
     "own file dialog (i.e., Fl_File_Chooser) even if GTK is available." },
   { FO_OPTION_BOOL, "Native File Chooser uses Zenity:",
     Fl::OPTION_FNFC_USES_ZENITY, "OPTION_FNFC_USES_ZENITY", "UseZenity", false,
@@ -152,7 +152,7 @@ Fo_Option_Descr g_option_list[] = {
     Fl::OPTION_PRINTER_USES_GTK, "OPTION_PRINTER_USES_GTK", "PrintUsesGTK", true,
     "Use GTK printer dialog instead of FLTK if available.",
     "If 'Print dialog uses GTK' is enabled, the Fl_Printer class calls the "
-    "GTK print dialog when it's available on the platfom. If disabled, the "
+    "GTK print dialog when it's available on the platform. If disabled, the "
     "Fl_Printer class always uses FLTK's own print dialog even "
     "if GTK is available." },
   { FO_HEADLINE, "Scaling Factor Options" },
@@ -305,7 +305,7 @@ void list_options(char cmd) {
   }
 }
 
-/** Handle a commmand line argument for system or user options.
+/** Handle a command line argument for system or user options.
  \param[in] ctx settings context
  \param[in] name the name of the option
  \param[in] ival 0 or 1 to set, -1 to reset to default, and FO_PRINT_VALUE to
