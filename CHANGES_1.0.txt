@@ -291,7 +291,7 @@ CHANGES IN FLTK 1.0.10
     deleting items from the browser.
 
   - Replaced the -$(MAKEFLAGS) with $(MFLAGS) as per the
-    gmake documentation.  Apperntly this works with other
+    gmake documentation.  Apparently this works with other
     make programs and MAKEFLAGS is passed invisibly by
     gmake, though the documentation is not too clear...
 
