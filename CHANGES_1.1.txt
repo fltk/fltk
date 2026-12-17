@@ -33,7 +33,7 @@ CHANGES IN FLTK 1.1.10                           RELEASED: Dec 27, 2009
   - Avoiding crashes for recursive common dialogs (this does not
     fix the issue at hand yet) (STR 2150)
   - Fluid printing used wrong colors under Windows (STR #2195)
-  - Fixed bad system menu hadling in OS X (STR #2153)
+  - Fixed bad system menu handling in OS X (STR #2153)
   - Fixed File Input mouse pointer dragging (STR #2181)
   - Added Fl_Scroll::bbox() documentation (STR #1893)
   - Fixed static linking of image libraries (STR #1962)
@@ -99,9 +99,9 @@ CHANGES IN FLTK 1.1.8                            RELEASED: Mar 27 2008
     in Fl_Preferences (STR #1853)
   - Fixed method attributes in consecutive class
     declarations in FLUID (STR #1741)
-  - FLUID checks for seperately declared callbacks to
+  - FLUID checks for separately declared callbacks to
     avoid a bogus "extern" declaration (STR #1776)
-  - Added "protected" class memebrs in FLUID
+  - Added "protected" class members in FLUID
   - Double-clicking a widget in a FLUID layout will show
     the item in the widget browser
   - Fixed color highlighting in Text_Display
@@ -146,7 +146,7 @@ CHANGES IN FLTK 1.1.8                            RELEASED: Mar 27 2008
   - Made -O3 the default optimization on Cygwin/Mingw since
     -Os currently creates bad code (STR #1656)
   - OSF/Tru64 now uses 'install-sh' instead of 'install' to
-    accomodate for a missing '-d' option (STR #1632)
+    accommodate for a missing '-d' option (STR #1632)
   - New option in Fluid project settings to translate all
     shortcut modifiers from FL_META or FL_CTRL to FL_COMMAND
   - Made icon size fixed (50x50) in fl_message etc. (STR #1626)
@@ -375,8 +375,8 @@ CHANGES IN FLTK 1.1.8                            RELEASED: Mar 27 2008
     (STR #1162)
   - Calling fl_font(0, 0) under Xft would access a NULL
     pointer (STR #1205)
-  - Setting a new value in Fl_Input_ wil now actually move
-    cursor to the end of the input field as documented
+  - Setting a new value in Fl_Input_ will now actually move
+    the cursor to the end of the input field as documented
     (STR #1161)
   - FLUID crashed on WIN32 with international characters
     (STR #1176)
@@ -396,7 +396,7 @@ CHANGES IN FLTK 1.1.8                            RELEASED: Mar 27 2008
   - Fl_Spinner's minimum() and maximum() "get" methods were
     misspelled (STR #1146)
   - The largefile support changes in 1.1.7 broke binary
-    compability for fl_filename_list(); you must now use
+    compatibility for fl_filename_list(); you must now use
     "--enable-largefile" when configuring to get large file
     support, and the large file support definitions are
     added to the output of "fltk-config --cflags" (STR
@@ -461,7 +461,7 @@ CHANGES IN FLTK 1.1.7                            RELEASED: Jan 17 2006
   - FLUID group labels redraw correctly (STR #959)
   - FLUID now updates color of Fl_Tabs children (STR #979)
   - FLUID now supports 'size_range()' (STR #851)
-  - FLUID selection boxes now synchronised (STR #964)
+  - FLUID selection boxes now synchronized (STR #964)
   - fl_filename_list() now recognizes pathnames without
     trailing  slash as directions (STR #854)
   - Fl_Text_Display now auto-scrolls in all
@@ -513,10 +513,10 @@ CHANGES IN FLTK 1.1.7                            RELEASED: Jan 17 2006
   - FLUID Code Editor would occasionally not draw the last
     character in the buffer (STR #798)
   - FLUID Declaration private flag fixed (STR #799)
-  - FLUID overlay now shows a seperate bounding box of
+  - FLUID overlay now shows a separate bounding box of
     selected items with correct handles and a dotted
-    boundig box for all  labels (STR #790)
-  - Fixed left overhang of large chracters in Fl_Input_
+    bounding box for all labels (STR #790)
+  - Fixed left overhang of large characters in Fl_Input_
     (STR #941)
   - Fixed button resizing in File Chooser (STR #884)
   - Fixed FLUID redraw issue (STR #912)
@@ -542,7 +542,7 @@ CHANGES IN FLTK 1.1.7                            RELEASED: Jan 17 2006
   - Fixed focus loss on Fl_Window:resize()
   - Fl::delete_widget would hang fl_wait after deleting the
     window (STR #679)
-  - Fl::paste would sometimes not recoginze external
+  - Fl::paste would sometimes not recognize external
     changes of the clipboard (STR #722)
   - Clipping fixes for OSX
   - Removed attempt to find items via
@@ -663,7 +663,7 @@ CHANGES IN FLTK 1.1.7                            RELEASED: Jan 17 2006
   - Fixed Quickdraw drawing of 3 and 4 sided polygons (STR
     #765)
   - Fixed fl_message() code so that it does not get
-    accidentaly addded to the current group (STR #253)
+    accidentally added to the current group (STR #253)
   - FLUID now highlights code in the widget callback and
     code editors.
   - FLUID now supports printing of windows.
@@ -1024,7 +1024,7 @@ CHANGES IN FLTK 1.1.5rc1
     background (STR #204)
   - Fl_Scroll now shows the background image when a framed
     box type is used and the Fl_Scroll is a direct
-    decendent of a window (STR #205)
+    descendant of a window (STR #205)
   - Added a new_directory_tooltip string pointer to allow
     localization of the file chooser's new directory
     button (STR #340)
@@ -1176,7 +1176,7 @@ CHANGES IN FLTK 1.1.4rc2
     (STR #115)
   - The 'Enter' key event on OS X would not set
     Fl::e_text.
-  - Changed behaviour of FLUID to always paste into
+  - Changed behavior of FLUID to always paste into
     a selected group (STR #88)
   - Menuitem now changes font, even if fontsize
     is not set (STR #110)
@@ -1363,7 +1363,7 @@ CHANGES IN FLTK 1.1.3                            RELEASED: Feb 13 2003
     of fprintf()...
   - Fl_Text_Buffer and Fl_Text_Display used free to free
     memory that was allocated using the new operator.
-  - Tweeked the plastic scheme under MacOSX to better
+  - Tweaked the plastic scheme under MacOSX to better
     match the colors.
   - The Fl_Image.H always included the x.H header file,
     which included many system headers that could
@@ -1582,7 +1582,7 @@ CHANGES IN FLTK 1.1.0rc7                         CANDIDATE: ??? ?? 2002
   - FLTK convenience dialogs put the buttons in the wrong
     order.
   - Fl_BMP_Image didn't load 4-bit BMP files properly.
-  - Minor tweeks to the WIN32 DLL support.
+  - Minor tweaks to the WIN32 DLL support.
   - Fl_Text_Display::resize() could go into an infinite
     loop if the buffer is emptied.
   - Fl::handle() didn't pass FL_RELEASE events to the
@@ -1657,7 +1657,7 @@ CHANGES IN FLTK 1.1.0rc6                         CANDIDATE: ??? ?? 2002
     due to a bug in the Cygwin JPEG library headers.
   - Fl_BMP_Image still didn't work with some old BMP files.
   - "make distclean" didn't really clean out everything.
-  - Tweeked the look of the check button with a patch from
+  - Tweaked the look of the check button with a patch from
     Albrecht Schlosser.
 
 
@@ -1739,7 +1739,7 @@ CHANGES IN FLTK 1.1.0rc4                         CANDIDATE: Jul 02 2002
   - Fl_Browser_ cleared the click count unnecessarily.
   - MacOS: Pixmap draw fix, gl_font implemented
     FL_FOCUS fix, window type fix for modal and nonmodal
-    windows, glut uninitialised 'display' proc fix
+    windows, glut uninitialized 'display' proc fix
   - Now support FLTK_1_0_COMPAT symbol to define
     compatibility macros for the old FLTK 1.0.x function
     names to the 1.1.x names.
@@ -1805,7 +1805,7 @@ CHANGES IN FLTK 1.1.0rc3                         CANDIDATE: ??? ?? ????
   - The file chooser limited the resizing of the chooser
     window unnecessarily.
   - Fixed WM_PAINT handling under WIN32.
-  - Minor tweeks to MingW and OS/2 config headers.
+  - Minor tweaks to MingW and OS/2 config headers.
   - Fl_Value_Input now correctly determines if step()
     specifies an integer value.
   - Fl_Help_View didn't add links inside PRE elements.
@@ -2192,7 +2192,7 @@ CHANGES IN FLTK 1.1.0b8                                 BETA: ??? ?? ????
     navigation.
   - Fixed button and valuator widgets to call Fl::focus()
     instead of take_focus().
-  - Tweeked the radio button drawing code for better
+  - Tweaked the radio button drawing code for better
     circles with different boxtypes.
   - The Fl_File_Chooser widget did not provide a shown()
     method, and fl_file_chooser() and fl_dir_chooser() did
@@ -2253,7 +2253,7 @@ CHANGES IN FLTK 1.1.0b7                                 BETA: ??? ?? ????
   - Fl_Check_Button and Fl_Round_Button now use the
     FL_NO_BOX box type to show the background of the
     parent widget.
-  - Tweeked the plastic boxtype code to draw with the
+  - Tweaked the plastic boxtype code to draw with the
     right shading for narrow, but horizontal buttons.
   - Fl_Progress now shades the bounding box instead of
     drawing a polygon inside it.
@@ -2645,7 +2645,7 @@ CHANGES IN FLTK 1.1.0b1
     a submenu called "submenu" with an item "/foo/bar".
     Menu items starting with "\_" will insert an item
     starting with '_' rather than a divider line. These
-    changes make the menus compatable with fltk 2.0.
+    changes make the menus compatible with fltk 2.0.
 
   - Another little fix for the BoXX OpenGL overlays.
 

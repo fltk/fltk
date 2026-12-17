@@ -128,7 +128,7 @@ Previous versions of bundled libraries (FLTK 1.3.x):
 
 <h2>Upgrade notes for specific libraries:</h2>
 
-  The following chapters contain informations about specific files and
+  The following chapters contain information about specific files and
   how they are upgraded. Since the changes in all bundled libraries are
   not known in advance this information may change in the future. Please
   verify that no other changes are necessary.

@@ -180,7 +180,7 @@ each subgroup's \p resizable to the input field, as shown below.
 Tada!
 
 \image html resize-example4b.png "Resizing input fields example (b)"
-\image latex resize-example4b.png "Resizing inut fields example (b)" width=12cm
+\image latex resize-example4b.png "Resizing input fields example (b)" width=12cm
 
 In FLTK it is possible to solve almost any layout and resizing
 problem by introducing an invisible box into a group, or an extra

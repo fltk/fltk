@@ -225,7 +225,7 @@ else() # use system libpng and zlib
   # Note: we do not check for <libpng/png.h> explicitly.
   # This is assumed to exist if we have PNG_FOUND and don't find <png.h>
 
-  # FIXME - Force search by unsetting the chache variable. Maybe use
+  # FIXME - Force search by unsetting the cache variable. Maybe use
   # FIXME - another cache variable to check for option changes?
   # unset(HAVE_PNG_H CACHE) # force search
 

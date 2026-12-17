@@ -308,7 +308,7 @@ extracted the FLTK tarball and type:
 \endcode
 
 This will build the FLTK libraries and they can then be
-utilised directly from the build location.
+utilized directly from the build location.
 NOTE: this may be simpler than "installing" them in
 many cases as different tool chains on Windows have
 different ideas about where the files should be "installed" to.

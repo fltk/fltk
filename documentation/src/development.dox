@@ -124,7 +124,7 @@ will be shown as:
 \note Since an unknown Doxygen version indentation by four or more bytes
   is automatically displayed as if it was framed by \\code and \\endcode.
   You need to take care that "normal" text is not indented that much to
-  avoid mis-interpretation and formatting as code.
+  avoid misinterpretation and formatting as code.
 
 
 <H3>Different Headlines</H3>
@@ -160,7 +160,7 @@ This will appear in the document:
   Doxygen understands many HTML quoting characters like
   &quot;, &uuml;, &ccedil;, &Ccedil;, but not all HTML quoting characters.
 
-For further informations about HTML quoting characters see
+For further information about HTML quoting characters see
     <br> \b https://www.doxygen.org/manual/htmlcmds.html
 
 Alternatively you can use \b UTF-8 encoding within Doxygen comments.
@@ -225,7 +225,7 @@ Links to other documents and external links can be embedded with
 -   see chapter \ref unicode creates a link to the named chapter
     unicode that has been created with a \\page statement.
 
--   For further informations about quoting see
+-   For further information about quoting see
     http://www.doxygen.org/manual/htmlcmds.html
 
 -   see <a href="https://www.fltk.org/">FLTK Library</a> creates
@@ -238,7 +238,7 @@ appears as:
 -   see chapter \ref unicode creates a link to the named chapter
     unicode that has been created with a \\page statement.
 
--   For further informations about quoting see
+-   For further information about quoting see
     http://www.doxygen.org/manual/htmlcmds.html
 
 -   see <a href="https://www.fltk.org/">FLTK Library</a> creates

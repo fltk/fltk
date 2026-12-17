@@ -107,7 +107,7 @@ int bytes_needed = fl_utf8bytes(unicode_char);  // Returns 3
 
 fl_nonspacing() - Check if codepoint is non-spacing (combining character)
 
-Non-spacing codepoints typically combine this codepoint with the folowing
+Non-spacing codepoints typically combine this codepoint with the following
 codepoint into a single glyph. Don't line-break after a nonspacing codepoint.
 A more detailed description and links to the Unicode standard can be found
 in the fl_nonspacing() docs.

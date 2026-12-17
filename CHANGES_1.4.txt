@@ -155,7 +155,7 @@ Changes in FLTK 1.4.0                                   Released: Nov 17 2024
   - Windows: Fix "fullscreen_off does not correctly preserve window size" (#1116)
   - Fix rounding issues with Fl_RGB_Image::draw() + Fl_Copy_Surface (#1120, #1124)
   - Windows: Fix "Keyboard shortcut (alt+letter) does not work in input widget" (#1122)
-  - macOS: Fix Alt-modifier handling in Fl_Shorcut_Button
+  - macOS: Fix Alt-modifier handling in Fl_Shortcut_Button
   - Windows: Fix flicker/animation when transitioning from fullscreen to maximized
   - Wayland: protect against rounding errors in copy_region()
 

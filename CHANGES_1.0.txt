@@ -104,7 +104,7 @@ CHANGES IN FLTK 1.0.11
   - Fl::flush() now calls GdiFlush() under WIN32 to
     ensure that all graphics are drawn.
 
-  - fl_curve() now uses a much better algorithim to figure
+  - fl_curve() now uses a much better algorithm to figure
     out how many pieces to cut the curve into.
 
   - FLUID now uses GetTempPath() under WIN32 to determine
@@ -139,7 +139,7 @@ CHANGES IN FLTK 1.0.10
     through...
 
   - No longer clear Fl::keysym on every event, this makes
-    better back compatability and fixes Win2000
+    better back compatibility and fixes Win2000
 
   - FLUID now restores which tab in an Fl_Tabs was
     selected when loads .fl files.
@@ -280,7 +280,7 @@ CHANGES IN FLTK 1.0.10
     index != 0. Tested on the brand new HP Linux
     Workstations, this is the only bug encountered.  Both
     X and OpenGL hardware overlay works perfectly on
-    these, though configue may not enable it by
+    these, though configure may not enable it by
     default...)
 
   - Fl_Choice and all other Fl_Menu_ subclasses draw the
@@ -291,9 +291,9 @@ CHANGES IN FLTK 1.0.10
     deleting items from the browser.
 
   - Replaced the -$(MAKEFLAGS) with $(MFLAGS) as per the
-    gmake documenation.  Apperntly this works with other
+    gmake documentation.  Apparently this works with other
     make programs and MAKEFLAGS is passed invisibly by
-    gmake, though the documenation is not too clear...
+    gmake, though the documentation is not too clear...
 
 
 CHANGES IN FLTK 1.0.9
@@ -322,12 +322,12 @@ CHANGES IN FLTK 1.0.9
     Beels. This will not affect things much because
     word-wrap is normally disabled.
   - Patch from Stuart Levy so the *last* widget in an
-    Fl_Pack may be resizable.  This should be compatable
+    Fl_Pack may be resizable.  This should be compatible
     because resizable didn't do anything before so there
     was no reason to set it.
   - Cleaned up the timeout and Fl::wait() code.  The new
     code calls the clock function less than half as much,
-    which results in a noticable performance improvement
+    which results in a noticeable performance improvement
     in some apps.
   - Fl::wait(time) with a time greater than the system can
     handle (24.855 days on NT, the same on some Unix
@@ -396,7 +396,7 @@ CHANGES IN FLTK 1.0.9
     enable this in our general release.  Hardware overlay still
     only works on SGI Irix.
   - Some patches to turn off the MSVC++ -Oa (assume no aliasing)
-    optimization flag.  Suprisingly this only broke a few parts
+    optimization flag.  Surprisingly this only broke a few parts
     of fltk, or at least these are the only ones I found.
   - Does not unmap child windows when the main window is
     iconized.  This reduces flashing when the window is deiconized.
