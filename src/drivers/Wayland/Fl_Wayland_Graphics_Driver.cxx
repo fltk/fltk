@@ -203,12 +203,13 @@ void Fl_Wayland_Graphics_Driver::cairo_init(struct Fl_Wayland_Graphics_Driver::d
   buffer->width = width;
   cairo_surface_t *surf = cairo_image_surface_create_for_data(buffer->buffer, format,
                                                         width, height, stride);
-  if (cairo_surface_status(surf) != CAIRO_STATUS_SUCCESS) {
-    Fl::fatal("Can't create Cairo surface with cairo_image_surface_create_for_data()\n");
+  cairo_status_t err;
+  if ((err = cairo_surface_status(surf)) != CAIRO_STATUS_SUCCESS) {
+    Fl::fatal("Cairo error while attempting to create image surface:\n  %s\n"
+              "Requested stride=%d, height=%d.\n", cairo_status_to_string(err), stride, height);
     return;
   }
   buffer->cairo_ = cairo_create(surf);
-  cairo_status_t err;
   if ((err = cairo_status(buffer->cairo_)) != CAIRO_STATUS_SUCCESS) {
     Fl::fatal("Cairo error during cairo_create() %s\n", cairo_status_to_string(err));
     return;
