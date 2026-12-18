@@ -68,7 +68,7 @@ public:
 };
 
 //
-//------- test the compelx shape drawing capabilities of this implementation ----------
+//------- test the complex shape drawing capabilities of this implementation ----------
 //
 class Ut_Complex_Shapes_Test : public Fl_Group {
   Ut_Native_Complex_Shapes_Test* native_test_window;
@@ -120,7 +120,7 @@ public:
     t->tooltip(// Title:
                "Testing complex polygons.\n\n"
                // Description:
-               "Draw polygons at different leves of complexity. "
+               "Draw polygons at different levels of complexity. "
                "All polygons should be within the blue boundaries\n\n"
                // Things to look out for:
                "1: a convex polygon\n"
@@ -163,7 +163,7 @@ public:
     t->tooltip(// Title:
                "Testing complex polygons.\n\n"
                // Description:
-               "Draw polygons at different leves of complexity. "
+               "Draw polygons at different levels of complexity. "
                "All polygons should be within the blue boundaries\n\n"
                // Things to look out for:
                "1: a convex polygon\n"

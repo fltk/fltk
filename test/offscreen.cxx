@@ -75,7 +75,7 @@ oscr_box::oscr_box(int x, int y, int w, int h) :
   Fl_Box(x, y, w, h), // base box
   oscr(0), // offscreen is not set at start
   x1(0), y1(0), drag_state(0), // not dragging view
-  page_x((offscreen_size - win_size) / 2), // roughly centred in view
+  page_x((offscreen_size - win_size) / 2), // roughly centered in view
   page_y((offscreen_size - win_size) / 2),
   offsc_w(0), offsc_h(0), // offscreen size - initially none
   iters(num_iterations + 1)

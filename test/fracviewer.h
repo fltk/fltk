@@ -31,7 +31,7 @@
   * will remember that window for possible later use (see below) and
   * registers mouse, motion, and keyboard handlers for that window (see below).
   *
-  * allowidle is 1 or 0 depnding on whether you will let AGV install
+  * allowidle is 1 or 0 depending on whether you will let AGV install
   * and uninstall an idle function.  0 means you will not let it (because
   * you will be having your own idle function). In this case it is your
   * responsibility to put a statement like:

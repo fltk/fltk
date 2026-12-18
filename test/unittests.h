@@ -49,7 +49,7 @@ enum {
   UT_TEST_COMPLEX_SHAPES,
   UT_TEST_TEXT,
   UT_TEST_UNICODE,
-  UT_TEST_SYBOL,
+  UT_TEST_SYMBOL,
   UT_TEST_IMAGES,
   UT_TEST_VIEWPORT,
   UT_TEST_SCROLLBARSIZE,
@@ -82,7 +82,7 @@ private:
 // The following classes and macros implement a subset of the Google Test API
 // without creating any external dependencies.
 //
-// There is nothing to initialise or set up. Just by including these classes,
+// There is nothing to initialize or set up. Just by including these classes,
 // we can create tests anywhere inside the app by simply writing:
 //
 // TEST(Math, Addition) {

@@ -360,7 +360,7 @@ void makeform(const char *name) {
   size  = new Fl_Slider(FL_VERT_SLIDER, 0, 0,  40, 90, "Size");
   stats_button = new Fl_Button(         0, 0, 100, 25, "Statistics");
   stats_button->callback(stats_cb);
-  stats_button->tooltip("Display a dialog box with soem statistics (fps)\n");
+  stats_button->tooltip("Display a dialog box with some statistics (fps)\n");
   exit_button = new Fl_Button(          0, 0, 100, 25, "E&xit");
   exit_button->callback(exit_cb);
 

@@ -60,7 +60,7 @@ const char* copyright =
 #endif
 
 ////////////////////////////////////////////////////////////////
-// The algorithim:
+// The algorithm:
 
 int maxevaluate=2500;           // max number of moves to examine on a turn
 int maxnodes = 2500;            // maximum number of nodes in search tree
@@ -964,7 +964,7 @@ void Board::draw() {
     if (!((x^y)&1)) fl_rectf(BORDER+x*BOXSIZE, BORDER+y*BOXSIZE,
                              BOXSIZE-BORDER, BOXSIZE-BORDER);
   }
-  // -- draw outlines around the fileds
+  // -- draw outlines around the fields
   fl_color(FL_DARK3);
   for (x=0; x<9; x++) {
     fl_rectf(x*BOXSIZE,0,BORDER,h());

@@ -17,7 +17,7 @@ settings between app launches. Fl_Preferences can store
 small amounts of arbitrary data in an .ini file format
 which can be retrieved again at the next app launch.
 
-The FLUID setup uses GNU gettext for internationalisation
+The FLUID setup uses GNU gettext for internationalization
 (i18n). FLUID finds the texts that need to be translated
 and writes them into .po files that can be processed by
 the GNU gettext tools. FLUID produces source code that

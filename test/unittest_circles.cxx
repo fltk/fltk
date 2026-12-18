@@ -161,7 +161,7 @@ public:
                "This draws a black circle and a black disc, surrounded by a green frame.\n\n"
                // Things to look out for:
                "If green pixels are missing, circle drawing must be adjusted (see fl_arc, fl_pie).\n\n"
-               "If red pixels are showing, line width or aligment may be off."
+               "If red pixels are showing, line width or alignment may be off."
                );
     b+=44;
     t = new Fl_Box(a, b, 18, 18, "2");
@@ -171,7 +171,7 @@ public:
                // Description:
                "This draws a black frame, surrounded on the inside and outside by a green frame.\n\n"
                // Things to look out for:
-               "If green pixels are missing or red pixels are showing, rectangular frame drawing schould be adjusted (see fl_rect).\n\n"
+               "If green pixels are missing or red pixels are showing, rectangular frame drawing should be adjusted (see fl_rect).\n\n"
                "If red pixels show in the corners of the frame in hidpi mode, line endings should be adjusted."
                );
 
@@ -191,7 +191,7 @@ public:
                "This draws a black circle and a black disc, surrounded by a green frame.\n\n"
                // Things to look out for:
                "If green pixels are missing, circle drawing must be adjusted (see fl_arc, fl_pie).\n\n"
-               "If red pixels are showing, line width or aligment may be off."
+               "If red pixels are showing, line width or alignment may be off."
                );
     b+=44;
     t = new Fl_Box(a, b, 26, 18, "2a");
@@ -201,7 +201,7 @@ public:
                // Description:
                "This draws a black frame, surrounded on the inside and outside by a green frame.\n\n"
                // Things to look out for:
-               "If green pixels are missing or red pixels are showing, rectangular frame drawing schould be adjusted (see fl_rect).\n\n"
+               "If green pixels are missing or red pixels are showing, rectangular frame drawing should be adjusted (see fl_rect).\n\n"
                "If red pixels show in the corners of the frame in hidpi mode, line endings should be adjusted."
                );
 #endif

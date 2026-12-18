@@ -59,7 +59,7 @@ int main(int, char**) {
 #include <stdlib.h>
 #include <math.h>
 #include <limits.h>           /* ULONG_MAX is defined here */
-#include <float.h>            /* FLT_MAX is atleast defined here */
+#include <float.h>            /* FLT_MAX is at least defined here */
 
 #include <time.h>  /* for random seed */
 
