@@ -69,7 +69,7 @@ Resizables::Resizables(int X, int Y, int W, int H, const char *T)
   TL = new Complex(X + TLx, Y + TLy, TLw, TLh, "Original");
   TL->align(FL_ALIGN_TOP_LEFT);
 
-  TR = new Complex(X + TRx, Y + TLy, TLw, TLh, "Horizonally Resized");
+  TR = new Complex(X + TRx, Y + TLy, TLw, TLh, "Horizontally Resized");
   TR->align(FL_ALIGN_TOP_LEFT);
 
   Fl_Group *LG = new Fl_Group(X + TLx, Y + LGy, TLw, LGh);

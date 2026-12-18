@@ -173,8 +173,8 @@ TEST(Fl_Callback_Macros, FL_INLINE_CALLBACK) {
 
 /*
  Create a tab with only a terminal window in it. When shown for the first time,
- unittest will visualize progress by runing all regsitered tests one-by-one
- every few miliseconds.
+ unittest will visualize progress by running all registered tests one-by-one
+ every few milliseconds.
 
  When run in command line mode (option `--core`), all tests are executed
  at full speed.

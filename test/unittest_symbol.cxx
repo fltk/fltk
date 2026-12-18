@@ -90,4 +90,4 @@ public:
   }
 };
 
-UnitTest symbolExtents(UT_TEST_SYBOL, "Symbol Text", Ut_Symbol_Test::create);
+UnitTest symbolExtents(UT_TEST_SYMBOL, "Symbol Text", Ut_Symbol_Test::create);

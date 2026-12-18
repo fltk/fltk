@@ -19,7 +19,7 @@
 // v0.2 - Ian's 02/12/09 fixes applied
 // v0.3 - Fixes to circle desc, augmented extent tests, fixed indents, added show(argc,argv)
 // v1.0 - Submit for svn
-// v1.1 - Matthias seperated all tests into multiple source files for hopefully easier handling
+// v1.1 - Matthias separated all tests into multiple source files for hopefully easier handling
 
 // NOTE: See README-unittests.txt for how to add new tests.
 
@@ -185,7 +185,7 @@ const char *Ut_Suite::green = "\033[32m";
 const char *Ut_Suite::normal = "\033[0m";
 Fl_Terminal *Ut_Suite::tty = NULL;
 
-/** Switch the user of color escape sequnces in the log text. */
+/** Switch the user of color escape sequences in the log text. */
 void Ut_Suite::color(int v) {
   if (v) {
     red = "\033[31m";
@@ -312,8 +312,8 @@ int Ut_Suite::run_all_tests() {
 
 /** Static method to run all test, one-by-one, until done.
  Run all tests by calling `while (Ut_Suite::run_next_test()) { }`.
- This is used to visualise test progress with the terminal window by runnig test
- asynchronously and adding a noticable delay between calls.
+ This is used to visualize test progress with the terminal window by running test
+ asynchronously and adding a noticeable delay between calls.
  */
 bool Ut_Suite::run_next_test() {
   // if all suites are done, print the ending text and return

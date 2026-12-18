@@ -137,7 +137,7 @@ const char *browserlines[] = {
   "using the buttons at the top", "of the form. Note that some",
   "combinations might not",       "look too good. Also realize",
   "that for all object classes",  "many different types are",
-  "available with different",     "behaviour.", " ",
+  "available with different",     "behavior.", " ",
   "With this demo you can also",  "see the effect of the drawing",
   "mode on the appearance of",    "the objects.",
   0

@@ -159,7 +159,7 @@ static void font_cb(Fl_Widget *, long) {
   if (!size_count) {
     // no preferred sizes - probably TT fonts etc...
   } else if (size_array[0] == 0) {
-    // many sizes, probably a scaleable font with preferred sizes
+    // many sizes, probably a scalable font with preferred sizes
     int j = 1;
     for (int i = 1; i <= 64 || i < size_array[size_count - 1]; i++) {
       char buf[16];

@@ -1245,7 +1245,7 @@ const char *test[] = {
   "---> Hit 'e' for next test: \\033[K",
   "\\033[2J\\033[HESC TEST 0092: Cursor Save/Restore Test\\n",
   "\\n",
-  "     Cursor positon at 'A' was saved with ESC[s.\\n",
+  "     Cursor position at 'A' was saved with ESC[s.\\n",
   "\\033[12;39H>\\033[1;31m\\033[s""A""\\033[0m<\\033[20H",
   "---> Hit 'e' to recall cursor position and change 'A' to 'B': \\033[K",
   "\\033[u\\033[1;32m""B\\033[0m\\033[20H",

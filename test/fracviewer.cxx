@@ -118,7 +118,7 @@ int AllowIdle, RedisplayWindow;
    /* If AllowIdle is 1 it means AGV will install its own idle which
     * will update the viewpoint as needed and send glutPostRedisplay() to the
     * window RedisplayWindow which was set in agvInit().  AllowIdle of 0
-    * means AGV won't install an idle funciton, and something like
+    * means AGV won't install an idle function, and something like
     * "if (agvMoving) agvMove()" should exist at the end of the running
     * idle function.
     */
