@@ -154,7 +154,7 @@ CMAKE_WARNINGS=""
    BUILD_FLUID="-D FLTK_BUILD_FLUID=OFF"
  BUILD_OPTIONS="-D FLTK_BUILD_FLTK_OPTIONS=OFF"
 
-# Version dependent options are set or overriden here:
+# Version dependent options are set or overridden here:
 
 if test v$BASE_VERSION = v1.5; then
     BASE_BRANCH="master"

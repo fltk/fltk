@@ -362,7 +362,7 @@ public:
   virtual unsigned font_desc_size();
   virtual const char *font_name(int num);
   virtual void font_name(int num, const char *name);
-  // Defaut implementation may be enough
+  // Default implementation may be enough
   virtual void overlay_rect(int x, int y, int w , int h);
   virtual float override_scale();
   virtual void restore_scale(float);

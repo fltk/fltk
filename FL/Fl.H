@@ -725,7 +725,7 @@ FL_EXPORT inline void grab(Fl_Window& win) {grab(&win);}
 // Thread locking:
 FL_EXPORT extern int lock();
 FL_EXPORT extern void unlock();
-// Thread wakup and defered calls:
+// Thread wakeup and deferred calls:
 FL_EXPORT extern void awake();
 FL_DEPRECATED("since 1.5.0 - use Fl::awake() or Fl::awake(handler, user_data) instead",
 FL_EXPORT extern void awake(void* message));

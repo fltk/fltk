@@ -43,7 +43,7 @@
   In the above diagram each box surrounds an actual subclass.  These
   are further differentiated by setting the type() of the widget to
   the symbolic value labeling the widget.
-  The ones labelled "0" are the default versions with a type(0).
+  The ones labeled "0" are the default versions with a type(0).
   For consistency the symbol FL_VERTICAL is defined as zero.
 */
 class FL_EXPORT Fl_Valuator : public Fl_Widget {

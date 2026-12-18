@@ -1044,7 +1044,7 @@ FL_EXPORT void fl_measure(const char *str, int &x, int &y, int draw_symbols = 1)
  \param[in] x,y,w,h bounding box
  \param[in] align label and image alignment in bounding box
  \param[in] img pointer to image
- \param[in] draw_symbols if true, interprete leading and trailing '\@sym'
+ \param[in] draw_symbols if true, interpret leading and trailing '\@sym'
             as graphical symbols
  \param[in] spacing spacing between text and image
  */
@@ -1062,7 +1062,7 @@ FL_EXPORT void fl_draw(const char *str, int x, int y, int w, int h,
  \param[in] align label and image alignment in bounding box
  \param[in] callthis pointer to text drawing function
  \param[in] img pointer to image
- \param[in] draw_symbols if true, interprete leading and trailing '\@sym'
+ \param[in] draw_symbols if true, interpret leading and trailing '\@sym'
  as graphical symbols
  \param[in] spacing spacing between text and image
  */

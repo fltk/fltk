@@ -28,7 +28,7 @@
 #define FL_SLEEPING_FREE        2 /**< deactivate event handling */
 #define FL_INPUT_FREE           3 /**< accepts FL_FOCUS events */
 #define FL_CONTINUOUS_FREE      4 /**< repeated timeout handling */
-#define FL_ALL_FREE             5 /**< FL_INPUT_FREE and FL_CONTINOUS_FREE */
+#define FL_ALL_FREE             5 /**< FL_INPUT_FREE and FL_CONTINUOUS_FREE */
 
 /** appropriate signature for handle function */
 typedef int (*FL_HANDLEPTR)(Fl_Widget *, int , float, float, char);

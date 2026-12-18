@@ -8,7 +8,7 @@ Developer files for testing UTF-8 character sets and functions:
 Open these files in test/editor and compare the contents.
 
 Test scrolling, move the cursor over the "special" characters (> U+007F),
-watch cursor movement, drawing artefacts, etc..
+watch cursor movement, drawing artifacts, etc..
 
 CAUTION: Do not 'cat' these files unless you know what you're doing.
 Especially the cp1252* files can contain control characters that may freeze
@@ -30,7 +30,7 @@ characters would be. They should look identical as the image file (cp1252.png)
 or MacRoman_utf-8.png, resp., on all UTF-8 capable systems.
 
 The files with names iso-8859-1_* contain only the ISO-8859-1 subset, i.e.
-the colums with character codes 0x80 - 0x9F (U+0080 - U+009F) are empty.
+the columns with character codes 0x80 - 0x9F (U+0080 - U+009F) are empty.
 
 Mac OS Roman is the Apple Mac native character set before it became Unicode
 by default (OS X). The corresponding files are ordered as they would appear
@@ -55,7 +55,7 @@ Special Notes:
   Mac OS Roman: 0xF0 (U+F8FF: "Apple logo") may not be printable, depending
   on installed fonts on other systems.
 
-  There may currently be drawing artefacts when moving the cursor forwards
+  There may currently be drawing artifacts when moving the cursor forwards
   and/or backwards over some "special" characters.
 
 References:
