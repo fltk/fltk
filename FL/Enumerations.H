@@ -648,7 +648,7 @@ enum Fl_Boxtype { // boxtypes (if you change these you must also change fl_boxty
   FL_MAX_BOXTYPE = 255,          ///< highest legal index for a box type
 
   // To reduce size at link time, FLTK used a trick to remove rarely used box
-  // types from the main library. FLTK now offers Schems at runtime, so all
+  // types from the main library. FLTK now offers Schemes at runtime, so all
   // box types are now included in the main library. The following symbols
   // are provided for backward compatibility, but they are not documented and
   // should not be used in new code.
