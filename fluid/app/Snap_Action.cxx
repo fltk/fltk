@@ -1047,7 +1047,7 @@ static Fl_Group *parent(Snap_Data &d) {
  \param[inout] d current event data
  \param[in] x_ref position of moving point
  \param[in] x_snap position of target point
- \return 1 if the points are not within range and won;t be considered
+ \return 1 if the points are not within range and won't be considered
  \return 0 if the point is as close as another in a previous action
  \return -1 if this point is closer than any previous check, and this is the
     new distance to beat.

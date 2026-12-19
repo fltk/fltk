@@ -130,7 +130,7 @@ public:
 
 /**
  \brief User closes the window, so we mark the .fl file as changed.
- Mark the .fl file a changed, but don;t mark the source files as changed.
+ Mark the .fl file a changed, but don't mark the source files as changed.
  \param self pointer to this window
  */
 void Overlay_Window::close_cb(Overlay_Window *self, void*) {
