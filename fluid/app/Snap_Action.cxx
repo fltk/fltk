@@ -326,7 +326,7 @@ int Layout_Preset::textsize_not_null() {
 /**
  Construct an empty, uninitialized suite; equivalent to calling init().
  */
-Layout_Suite::Layout_Suite() 
+Layout_Suite::Layout_Suite()
 : name_(),
   menu_label_(nullptr),
   layout_{nullptr, nullptr, nullptr},
@@ -395,7 +395,7 @@ Layout_Suite& Layout_Suite::operator=(const Layout_Suite& other) noexcept {
 }
 
 /**
- Move-construct from \p other, taking over its owned menu_label and its owned 
+ Move-construct from \p other, taking over its owned menu_label and its owned
  Layout_Presets. \p other is left in an empty, safely-destructible state.
  */
 Layout_Suite::Layout_Suite(Layout_Suite&& other) noexcept
@@ -409,7 +409,7 @@ Layout_Suite::Layout_Suite(Layout_Suite&& other) noexcept
 
 /**
  Move-assign from \p other: release whatever *this currently owns, then
- take over other's owned menu_label and its owned Layout_Presets. 
+ take over other's owned menu_label and its owned Layout_Presets.
  \p other is left in an empty, safely-destructible state.
  */
 Layout_Suite& Layout_Suite::operator=(Layout_Suite&& other) noexcept {

@@ -336,7 +336,7 @@ Previous versions of bundled libraries (FLTK 1.3.x):
   \e libdecor when FLTK apps run as Wayland clients. It allows FLTK to detect whether
   the Wayland compositor in use requires client-side window decoration
   and to decorate windows if it does.
-  
+
   In recent Linux distributions, FLTK is linked with the \e libdecor-0.so
   system library installed from software package \e libdecor-0-dev.
   FLTK bundles a copy of the libdecor source code to

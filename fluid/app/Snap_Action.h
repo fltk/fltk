@@ -94,7 +94,7 @@ extern Layout_Preset *default_layout_preset;
  There are three Presets available in one Suite, marked "application",
  "dialog", and "toolbox".
  */
-class Layout_Suite 
+class Layout_Suite
 {
 private:
   Layout_Suite(const std::string& name, const char* menu_label,
@@ -138,7 +138,7 @@ public:
  as a user preference, as part of an .fl project file, or in a separate file
  for import/export and sharing.
  */
-class Layout_List 
+class Layout_List
 {
 private:
   Fl_Menu_Item *main_menu_;

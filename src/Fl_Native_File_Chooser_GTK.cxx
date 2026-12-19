@@ -654,7 +654,7 @@ void Fl_GTK_Native_File_Chooser_Driver::preset_for_loading() {
     }
   }
   if (_preset_file) {
-    // if a file is set as well, append it to the directory. 
+    // if a file is set as well, append it to the directory.
     strncat(preset, _preset_file, sizeof(preset)-1);
     // set directory and file name in the GTK chooser
     fl_gtk_file_chooser_set_filename ((GtkFileChooser *)gtkw_ptr, preset);
@@ -680,12 +680,12 @@ void Fl_GTK_Native_File_Chooser_Driver::preset_for_saving() {
     }
   }
   if (_preset_file) {
-    // if a file is set as well, append it to the directory. 
+    // if a file is set as well, append it to the directory.
     strncat(preset, _preset_file, sizeof(preset)-1);
     // set directory and file name in the GTK chooser
     std::string base = fl_filename_path_str(preset);
     fl_gtk_file_chooser_set_current_folder((GtkFileChooser *)gtkw_ptr, base.c_str());
-    // This does not slect the file, so we comment it out: 
+    // This does not slect the file, so we comment it out:
     // fl_gtk_file_chooser_set_filename ((GtkFileChooser *)gtkw_ptr, preset);
     fl_gtk_file_chooser_set_current_name ((GtkFileChooser *)gtkw_ptr, fl_filename_name(_preset_file));
   } else if (preset[0]) {
@@ -791,7 +791,7 @@ int Fl_GTK_Native_File_Chooser_Driver::fl_gtk_chooser_wrapper()
 
   GtkFileFilter **filter_tab = NULL;
 
-  if (_parsedfilt 
+  if (_parsedfilt
       && (_btype != Fl_Native_File_Chooser::BROWSE_DIRECTORY)
       && (_btype != Fl_Native_File_Chooser::BROWSE_SAVE_DIRECTORY)
       && (_btype != Fl_Native_File_Chooser::BROWSE_MULTI_DIRECTORY))

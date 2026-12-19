@@ -243,7 +243,7 @@ void MyTable::load_command(const char *cmd) {
             // DIR: Some systems show meridiem field, some don't (24hr time)
             if (t==2 && (strcmp(ss,"AM")==0 || strcmp(ss,"PM")==0)) {
                 rc.back() = rc.back() + std::string(" ") + std::string(ss);
-		continue;
+                continue;
             }
 #endif
             rc.push_back(ss);  // char* -> std::string

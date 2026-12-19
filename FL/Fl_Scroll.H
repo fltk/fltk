@@ -95,7 +95,7 @@
   clipping is not conveyed to it when drawn, and it will draw over the
   scrollbars and neighboring objects.</I>
 
-  <I>Widget overlap may result in scroll tearing, see Fl_Tabs for fuller 
+  <I>Widget overlap may result in scroll tearing, see Fl_Tabs for fuller
   explanation.</I>
   <!-- See GitHub issue #1175. -->
 */

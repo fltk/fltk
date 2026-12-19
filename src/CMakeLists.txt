@@ -352,12 +352,12 @@ elseif(FLTK_USE_WAYLAND)
 
   if(UNIX AND FLTK_USE_WAYLAND)
     if(FLTK_HAVE_PEN_SUPPORT)
-	    list(APPEND DRIVER_FILES
-	      drivers/Wayland/Fl_Wayland_Pen_Driver.cxx
-	    )
-	    list(APPEND DRIVER_HEADER_FILES
-	      drivers/Wayland/Fl_Wayland_Pen_Driver.H
-	    )
+            list(APPEND DRIVER_FILES
+              drivers/Wayland/Fl_Wayland_Pen_Driver.cxx
+            )
+            list(APPEND DRIVER_HEADER_FILES
+              drivers/Wayland/Fl_Wayland_Pen_Driver.H
+            )
     endif(FLTK_HAVE_PEN_SUPPORT)
   endif(UNIX AND FLTK_USE_WAYLAND)
 

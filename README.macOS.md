@@ -231,7 +231,7 @@ cmake -B build/Makefile -G "Unix Makefiles" -D CMAKE_BUILD_TYPE=Debug .
 
 Replace 'Debug' with 'Release' if you want to build a release version.
 
-A number of configuration options listed in file `README.CMake.txt` can be added 
+A number of configuration options listed in file `README.CMake.txt` can be added
 to this command line if desired. For example, add `-D FLTK_BUILD_SHARED_LIBS=1`
 to build also the FLTK libraries as shared `.dylib` files.
 
@@ -319,8 +319,8 @@ declare several extensions.
 what function will be called when a file is dropped on the application icon.
 
 - In Xcode, set the `Info.plist File` build setting of your target application
-to the *Info.plist* file you have prepared. Alternatively, use CMake's 
-`set_target_properties` function and `MACOSX_BUNDLE_INFO_PLIST` property 
+to the *Info.plist* file you have prepared. Alternatively, use CMake's
+`set_target_properties` function and `MACOSX_BUNDLE_INFO_PLIST` property
 to have CMake put your *Info.plist* file in the resulting macOS application bundle.
 
 - Rebuild your application.

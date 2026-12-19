@@ -491,7 +491,7 @@ forms_constructor(Fl_Round_Button, fl_add_round3dbutton)
 forms_constructor(Fl_Check_Button, fl_add_checkbutton)
 
 inline Fl_Widget* fl_add_bitmapbutton(int t,int x,int y,int w,int h,const char* l) {
-    Fl_Widget* o = fl_add_button((uchar)t,x,y,w,h,l); 
+    Fl_Widget* o = fl_add_button((uchar)t,x,y,w,h,l);
     return o;
 }
 
@@ -500,7 +500,7 @@ inline void fl_set_bitmapbutton_data(Fl_Widget *o, int a, int b, uchar *c) {
 }
 
 inline Fl_Widget* fl_add_pixmapbutton(int t,int x,int y,int w,int h,const char* l) {
-    Fl_Widget* o = fl_add_button((uchar)t,x,y,w,h,l); 
+    Fl_Widget* o = fl_add_button((uchar)t,x,y,w,h,l);
     return o;
 }
 
