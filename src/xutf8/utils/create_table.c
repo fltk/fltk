@@ -17,7 +17,7 @@
 #include <stdio.h>
 char buffer[1000000];
 
-/*** you can try to modifie this value to have better performences **/
+/*** you can try to modify this value to have better performance **/
 #define MAX_DELTA 0x80
 
 int main(int argc, char **argv) {

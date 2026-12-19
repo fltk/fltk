@@ -290,8 +290,8 @@ load_fonts(Display         *dpy,
 }
 
 /*********************************************************************/
-/** Creates an array of XFontStruct acording to the comma separated **/
-/** list of fonts. XLoad all fonts.                                 **/
+/** Creates an array of XFontStruct according to the comma          **/
+/** separated list of fonts. XLoad all fonts.                       **/
 /*********************************************************************/
 XUtf8FontStruct *
 XCreateUtf8FontStruct(Display    *dpy,
@@ -555,7 +555,7 @@ XUtf8DrawString(Display         *display,
 
 /*****************************************************************************/
 /** Measure the inked extents of a UTF-8 string using multiple fonts as     **/
-/** needed. Tries to mirror the behaviour of the draw function              **/
+/** needed. Tries to mirror the behavior of the draw function               **/
 /** XUtf8DrawString() as closely as possible to get consistent sizes.       **/
 /*****************************************************************************/
 void
