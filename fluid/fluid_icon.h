@@ -14,4 +14,4 @@
 #include <FL/Fl_Window.H>
 #include <FL/Fl_PNG_Image.H>
 void make_fluid_icon(Fl_Window *win);
-#endif
+#endif // fluid_icon_h

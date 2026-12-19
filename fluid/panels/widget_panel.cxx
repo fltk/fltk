@@ -771,7 +771,7 @@ static void cb_Browse1(Fl_Button* o, void* v) {
 
 Fl_Group* wp_gui_alignment = (Fl_Group*)nullptr;
 
-Fl_Menu_Item menu_[] = {
+Fl_Menu_Item menu_[7] = {
   { "   Image Alignment   ", 0, nullptr, (void*)((fl_intptr_t)-1), 0, (uchar)FL_NORMAL_LABEL, 1, 10, 0 },
   { "image over text", 0, nullptr, (void*)((fl_intptr_t)FL_ALIGN_IMAGE_OVER_TEXT), 0, (uchar)FL_NORMAL_LABEL, 0, 9, 0 },
   { "text over image", 0, nullptr, (void*)((fl_intptr_t)FL_ALIGN_TEXT_OVER_IMAGE), 0, (uchar)FL_NORMAL_LABEL, 0, 9, 0 },
@@ -781,7 +781,7 @@ Fl_Menu_Item menu_[] = {
   { nullptr, 0, nullptr, nullptr, 0, 0, 0, 0, 0 }
 };
 
-Fl_Menu_Item menu_1[] = {
+Fl_Menu_Item menu_1[16] = {
   { "   Inside && Outside   ", 0, nullptr, (void*)((fl_intptr_t)-1), 0, (uchar)FL_NORMAL_LABEL, 1, 10, 0 },
   { "top left", 0, nullptr, (void*)((fl_intptr_t)FL_ALIGN_TOP_LEFT), 0, (uchar)FL_NORMAL_LABEL, 0, 9, 0 },
   { "top", 0, nullptr, (void*)((fl_intptr_t)FL_ALIGN_TOP), 0, (uchar)FL_NORMAL_LABEL, 0, 9, 0 },
@@ -803,7 +803,7 @@ Fl_Menu_Item menu_1[] = {
 fluid::widget::Formula_Input* widget_x_input = (fluid::widget::Formula_Input*)nullptr;
 
 static void cb_widget_x_input(fluid::widget::Formula_Input* o, void* v) {
-//ﬂ ▼ ---------------------- callback ---=~-=~-----=-~-~~~-= ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback -~-~=~~=-==--~=~~=~=-~ ▼ ﬂ//
   if (v == LOAD) {
     if (current_widget->is_true_widget()) {
       o->value(((Widget_Node *)current_widget)->o->x());
@@ -957,7 +957,7 @@ static void cb_Children(Fl_Choice* o, void* v) {
 //ﬂ ▲ ----------=~-=~~~~---=----------~-~-~~=-=~~=--~~=--~=- ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_Children[] = {
+Fl_Menu_Item menu_Children[4] = {
   { "Fixed", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "Reposition", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "Resize", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
@@ -967,7 +967,7 @@ Fl_Menu_Item menu_Children[] = {
 Fl_Group* wp_gui_flexp = (Fl_Group*)nullptr;
 
 static void cb_wp_gui_flexp(Fl_Group* o, void* v) {
-//ﬂ ▼ ---------------------- callback --~=~==~=~-~~-=-=~=~~- ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback --~~-~=~-=-==~~--==~=~ ▼ ﬂ//
   if (v == LOAD) {
     if (Flex_Node::parent_is_flex(current_widget)) {
       o->show();
@@ -2342,21 +2342,21 @@ static void cb_11(Fl_Choice* o, void* v) {
 //ﬂ ▲ ----------=~-~---=-~~-----------~--==~~-~-=~~~~-=--~=- ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_2[] = {
+Fl_Menu_Item menu_2[4] = {
   { "private", 0, nullptr, (void*)(0), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "public", 0, nullptr, (void*)(1), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "protected", 0, nullptr, (void*)(2), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { nullptr, 0, nullptr, nullptr, 0, 0, 0, 0, 0 }
 };
 
-Fl_Menu_Item menu_3[] = {
+Fl_Menu_Item menu_3[3] = {
   { "local", 0, nullptr, (void*)(0), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "global", 0, nullptr, (void*)(1), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { nullptr, 0, nullptr, nullptr, 0, 0, 0, 0, 0 }
 };
 
 static void cb_code_choice(Fl_Button*, void* v) {
-//ﬂ ▼ ---------------------- callback ~-~-=--~~-~-~=--=-~~~- ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback --=-~------=-=-~-~=-~- ▼ ﬂ//
   int ix = fl_int(v);
   w_cpp_code_wiz->value(ix);
   if (w_cpp_code_act[ix])
@@ -2599,7 +2599,7 @@ static void cb_13(Fl_Input_Choice* o, void* v) {
 //ﬂ ▲ ----------~=-=~-=-=~=------------~=-~--~=~-=--=~---~~= ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_4[] = {
+Fl_Menu_Item menu_4[3] = {
   { "void*", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 4, 11, 0 },
   { "long", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 4, 11, 0 },
   { nullptr, 0, nullptr, nullptr, 0, 0, 0, 0, 0 }
@@ -2610,7 +2610,7 @@ Fl_Box* w_when_box = (Fl_Box*)nullptr;
 Grid_Tab* widget_tab_grid = (Grid_Tab*)nullptr;
 
 static void cb_widget_tab_grid(Grid_Tab* o, void*) {
-//ﬂ ▼ ---------------------- callback -~-~-=~-=~~-=-~--~-=~= ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback ----~~-=~--~~~-==~=~=- ▼ ﬂ//
   o->callback((Fl_Callback*)propagate_load);
 //ﬂ ▲ ----------=~-=~-=---~=------------=-~=--=~~=--=~~--=~- ▲ ﬂ//
 }
@@ -2658,7 +2658,7 @@ static void cb_14(Fl_Choice* o, void* v) {
 //ﬂ ▲ ----------~==--==-~==~-----------~-~=--=~--~-=-==----~ ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_5[] = {
+Fl_Menu_Item menu_5[5] = {
   { "in source file only", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "in header file only", 0, nullptr, nullptr, 16, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "\"static\" in source file", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
@@ -2667,7 +2667,7 @@ Fl_Menu_Item menu_5[] = {
 };
 
 static void cb_15(Fl_Choice* o, void* v) {
-//ﬂ ▼ ---------------------- callback ~~-~=--=~=----=--~~-=~ ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback -~=-=-=-~-~--~~--==~-~ ▼ ﬂ//
   if (!current_node || !dynamic_cast<Data_Node*>(current_node)) return;
   Data_Node* nd = (Data_Node*)current_node;
 
@@ -2690,7 +2690,7 @@ static void cb_15(Fl_Choice* o, void* v) {
 //ﬂ ▲ ----------=~~=~=~--~=-------------=--~-~=~~-~=-=~-~~~= ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_6[] = {
+Fl_Menu_Item menu_6[4] = {
   { "private", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "public", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "protected", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
@@ -2698,7 +2698,7 @@ Fl_Menu_Item menu_6[] = {
 };
 
 static void cb_16(Fl_Choice* o, void* v) {
-//ﬂ ▼ ---------------------- callback -~=-=-----~=~~~-=~=--= ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback ~-=-~--~--~=-~=--=--~= ▼ ﬂ//
   if (!current_node || !dynamic_cast<Data_Node*>(current_node)) return;
   Data_Node* nd = (Data_Node*)current_node;
 
@@ -2713,7 +2713,7 @@ static void cb_16(Fl_Choice* o, void* v) {
 //ﬂ ▲ ----------~==~=---~~-------------~=~-~-=-~=--~~~-~=--- ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_7[] = {
+Fl_Menu_Item menu_7[7] = {
   { "binary: unsigned char[]", 0, nullptr, (void*)(0), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "text: const char*", 0, nullptr, (void*)(1), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "compressed: unsigned char[]", 0, nullptr, (void*)(2), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
@@ -2724,7 +2724,7 @@ Fl_Menu_Item menu_7[] = {
 };
 
 static void cb_Name(Fl_Input* o, void* v) {
-//ﬂ ▼ ---------------------- callback -~-~-~=~~=-~----=~~-~~ ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback -~=~=-=-=~~=~~-~--=~-= ▼ ﬂ//
   if (!current_node || !dynamic_cast<Data_Node*>(current_node)) return;
   Data_Node* nd = (Data_Node*)current_node;
    if (v == LOAD) {
@@ -3024,7 +3024,7 @@ static void cb_17(Fl_Choice* o, void* v) {
 //ﬂ ▲ ----------~=-=~==~~~~-------------~~=~-~-==~-~~~-==-~~ ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_8[] = {
+Fl_Menu_Item menu_8[4] = {
   { "private", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "public", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "protected", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
@@ -3032,7 +3032,7 @@ Fl_Menu_Item menu_8[] = {
 };
 
 static void cb_Attribute(Fl_Input* o, void* v) {
-//ﬂ ▼ ---------------------- callback ~-=-~==--~-=~~~--==-~- ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback ~--~-=~=~-~~~-~-=~=--- ▼ ﬂ//
   if (!current_node || !dynamic_cast<Class_Node*>(current_node)) return;
   Class_Node* nd = (Class_Node*)current_node;
 
@@ -3288,7 +3288,7 @@ static void cb_Type(Fl_Choice* o, void* v) {
 //ﬂ ▲ ----------=~--~~-~=--=--------------~==~~----~=-~-~~=- ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_Type[] = {
+Fl_Menu_Item menu_Type[6] = {
   { "Start of condition (#if, #ifdef)", 0, nullptr, (void*)(Preprocessor_Node::Use::IFDEF), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "Inside condition block (#elif, #else)", 0, nullptr, (void*)(Preprocessor_Node::Use::ELSE), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "End of condition (#endif)", 0, nullptr, (void*)(Preprocessor_Node::Use::ENDIF), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
@@ -3298,7 +3298,7 @@ Fl_Menu_Item menu_Type[] = {
 };
 
 static void cb_Directive(Fl_Input* o, void* v) {
-//ﬂ ▼ ---------------------- callback ~-~~~=--~~-==~-~~=~=-= ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback ~~-=-=~~=-=~-~-==-=~-= ▼ ﬂ//
   if (!current_node || !dynamic_cast<Preprocessor_Node*>(current_node)) return;
   Preprocessor_Node* nd = (Preprocessor_Node*)current_node;
    if (v == LOAD) {
@@ -3370,7 +3370,7 @@ static void cb_18(Fl_Choice* o, void* v) {
 //ﬂ ▲ ----------~=--=-=-~--~-----------~~--~~~-~=~--=-=-=-~~ ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_9[] = {
+Fl_Menu_Item menu_9[5] = {
   { "in source file only", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "in header file only", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "\"static\" in source file", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
@@ -3379,7 +3379,7 @@ Fl_Menu_Item menu_9[] = {
 };
 
 static void cb_19(Fl_Choice* o, void* v) {
-//ﬂ ▼ ---------------------- callback ~~-=~==---=~---~-==~~= ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback ~---~-~=-~~=-~---~-==~ ▼ ﬂ//
   if (!current_node || !dynamic_cast<Decl_Node*>(current_node)) return;
   Decl_Node* nd = (Decl_Node*)current_node;
 
@@ -3402,7 +3402,7 @@ static void cb_19(Fl_Choice* o, void* v) {
 //ﬂ ▲ ----------=~~=~~-=--=-----------~--~---=~~~=~--=~==~-- ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_a[] = {
+Fl_Menu_Item menu_a[4] = {
   { "private", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "public", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "protected", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
@@ -3410,7 +3410,7 @@ Fl_Menu_Item menu_a[] = {
 };
 
 static void cb_1a(Fl_Tile* o, void* v) {
-//ﬂ ▼ ---------------------- callback --~-~=~~-~=~~~=--~=~-- ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback ~~~=--~=~=-==~=---=~=- ▼ ﬂ//
   propagate_load(o, v);
 //ﬂ ▲ ----------=~~~-=~==~-=----------~--~~~-~~=-~=~=-=~~-~- ▲ ﬂ//
 }
@@ -3583,7 +3583,7 @@ static void cb_1c(Fl_Choice* o, void* v) {
 //ﬂ ▲ ----------~=~~~-=~~~~-------------=~~-=~~~~~=-=-~--=-~ ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_b[] = {
+Fl_Menu_Item menu_b[4] = {
   { "static", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "global", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "local", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
@@ -3591,7 +3591,7 @@ Fl_Menu_Item menu_b[] = {
 };
 
 static void cb_1d(Fl_Choice* o, void* v) {
-//ﬂ ▼ ---------------------- callback ~~~-=~~=-~=-~=-=--=~-= ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback ~--~~==-=~--~=--~=-~-~ ▼ ﬂ//
   if (!current_node || !dynamic_cast<Function_Node*>(current_node)) return;
   Function_Node* nd = (Function_Node*)current_node;
 
@@ -3614,7 +3614,7 @@ static void cb_1d(Fl_Choice* o, void* v) {
 //ﬂ ▲ ----------~=~=-~~=-~-=-----------~=~-=~--~~~-~~~=~-~-~ ▲ ﬂ//
 }
 
-Fl_Menu_Item menu_c[] = {
+Fl_Menu_Item menu_c[4] = {
   { "private", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "public", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "protected", 0, nullptr, nullptr, 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
@@ -3622,7 +3622,7 @@ Fl_Menu_Item menu_c[] = {
 };
 
 static void cb_declare(Fl_Check_Button* o, void* v) {
-//ﬂ ▼ ---------------------- callback ---=-==-=----==~~--~-= ▼ ﬂ//
+//ﬂ ▼ ---------------------- callback ~~-~-~~=~~-~~-~--~~~-~ ▼ ﬂ//
   if (!current_node || !dynamic_cast<Function_Node*>(current_node)) return;
   Function_Node* nd = (Function_Node*)current_node;
 
@@ -5238,7 +5238,7 @@ Fl_Double_Window* make_widget_panel() {
             o->callback((Fl_Callback*)cb_Comment1);
             o->align(Fl_Align(FL_ALIGN_LEFT));
             Fl_Group::current()->resizable(o);
-//ﬂ ▼ ---------------------- finalize ~~-=-~=~~~~~~-=~~=---= ▼ ﬂ//
+//ﬂ ▼ ---------------------- finalize ~-=-~=-==~-~~~---~~=-~ ▼ ﬂ//
             o->buffer(new Fl_Text_Buffer());
             o->add_key_binding(FL_Tab, 0, use_tab_navigation);
 //ﬂ ▲ ---------~~==-=-~--~~=------------~=~----~~=~=-~-~=-=~ ▲ ﬂ//

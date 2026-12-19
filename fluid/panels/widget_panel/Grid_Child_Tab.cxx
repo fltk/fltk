@@ -119,7 +119,7 @@ void Grid_Child_Tab::cb_Horizontal(Fl_Choice* o, void* v) {
   ((Grid_Child_Tab*)(o->parent()->parent()))->cb_Horizontal_i(o,v);
 }
 
-Fl_Menu_Item Grid_Child_Tab::menu_Horizontal[] = {
+Fl_Menu_Item Grid_Child_Tab::menu_Horizontal[5] = {
   { "GRID_LEFT", 0, nullptr, (void*)((fl_intptr_t)FL_GRID_LEFT), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "GRID_CENTER", 0, nullptr, (void*)((fl_intptr_t)FL_GRID_CENTER), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "GRID_RIGHT", 0, nullptr, (void*)((fl_intptr_t)FL_GRID_RIGHT), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
@@ -166,7 +166,7 @@ void Grid_Child_Tab::cb_Vertical(Fl_Choice* o, void* v) {
   ((Grid_Child_Tab*)(o->parent()->parent()))->cb_Vertical_i(o,v);
 }
 
-Fl_Menu_Item Grid_Child_Tab::menu_Vertical[] = {
+Fl_Menu_Item Grid_Child_Tab::menu_Vertical[5] = {
   { "GRID_TOP", 0, nullptr, (void*)((fl_intptr_t)FL_GRID_TOP), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "GRID_CENTER", 0, nullptr, (void*)((fl_intptr_t)FL_GRID_CENTER), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },
   { "GRID_BOTTOM", 0, nullptr, (void*)((fl_intptr_t)FL_GRID_BOTTOM), 0, (uchar)FL_NORMAL_LABEL, 0, 11, 0 },

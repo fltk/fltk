@@ -41,13 +41,13 @@ public:
 private:
   inline void cb_Horizontal_i(Fl_Choice*, void*);
   static void cb_Horizontal(Fl_Choice*, void*);
-  static Fl_Menu_Item menu_Horizontal[];
+  static Fl_Menu_Item menu_Horizontal[5];
 public:
   static Fl_Menu_Item* GRID_LEFT;
 private:
   inline void cb_Vertical_i(Fl_Choice*, void*);
   static void cb_Vertical(Fl_Choice*, void*);
-  static Fl_Menu_Item menu_Vertical[];
+  static Fl_Menu_Item menu_Vertical[5];
 public:
   Fl_Group* wp_gridc_size;
 private:

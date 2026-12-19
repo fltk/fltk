@@ -3001,7 +3001,7 @@ Fl_Double_Window* make_settings_window() {
           strings_file_input->textsize(12);
           strings_file_input->callback((Fl_Callback*)cb_strings_file_input, (void*)(1));
           strings_file_input->when(FL_WHEN_CHANGED);
-//ﬂ ▼ ----------------------- setup -----~-~=~=~--~-=--~=~-- ▼ ﬂ//
+//ﬂ ▼ ----------------------- setup ---~~-=-=--~=~~~~~~=-~-- ▼ ﬂ//
           o->placeholder("automatic (.txt/.po/.msg)");
 //ﬂ ▲ ---------~=--~-~-=~~-~-----------~~--~=-~-=--=-~~-~=~~ ▲ ﬂ//
         } // Fl_Input* strings_file_input
@@ -3701,7 +3701,7 @@ Fl_Double_Window* make_settings_window() {
           w_settings_shell_fd_project->labelsize(11);
           w_settings_shell_fd_project->hide();
           w_settings_shell_fd_project->deactivate();
-//ﬂ ▼ ---------------------- finalize --~~-~---=~=~~--=~=-~~ ▼ ﬂ//
+//ﬂ ▼ ---------------------- finalize ~~~~~==~--=~----~--~~- ▼ ﬂ//
           o->image()->scale(16, 16);
 //ﬂ ▲ ---------~~==~=--=~~-~----------~~=-=~-=~~=~~-=-=-=--~ ▲ ﬂ//
         } // Fl_Box* w_settings_shell_fd_project
