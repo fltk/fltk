@@ -71,7 +71,7 @@ using namespace fluid::proj;
  offered to merge or cancel if appropriate. Just in case this function is
  destructive, "undo" restores the state before a MergeBack.
 
- Callers can set different task. FD_MERGEBACK_ANALYSE checks if there are any
+ Callers can set different task. FD_MERGEBACK_ANALYZE checks if there are any
  modifications in the code file and returns -1 if there was an error, or a
  bit field where bit 0 is set if internal structures were modified, bit 1 if
  code was changed, and bit 2 if modified blocks were found, but no node with the
@@ -242,10 +242,10 @@ int Mergeback::ask_user_to_merge(const std::string &code_filename, const std::st
   }
 }
 
-/** Analyse the block and its corresponding widget callback.
+/** Analyze the block and its corresponding widget callback.
  Return findings in num_changed_code, num_changed_code, and num_uid_not_found.
  */
-void Mergeback::analyse_callback(unsigned long code_crc, unsigned long tag_crc, int uid) {
+void Mergeback::analyze_callback(unsigned long code_crc, unsigned long tag_crc, int uid) {
   Node *tp = proj_.tree.find_by_uid(uid);
   if (tp && tp->is_true_widget()) {
     std::string cb = tp->callback(); cb += "\n";
@@ -264,10 +264,10 @@ void Mergeback::analyse_callback(unsigned long code_crc, unsigned long tag_crc, 
   }
 }
 
-/** Analyse the block and its corresponding Code Type.
+/** Analyze the block and its corresponding Code Type.
  Return findings in num_changed_code, num_changed_code, and num_uid_not_found.
  */
-void Mergeback::analyse_code(unsigned long code_crc, unsigned long tag_crc, int uid) {
+void Mergeback::analyze_code(unsigned long code_crc, unsigned long tag_crc, int uid) {
   Node *tp = proj_.tree.find_by_uid(uid);
   if (tp && dynamic_cast<Code_Node*>(tp)) {
     std::string code = tp->name(); code += "\n";
@@ -286,10 +286,10 @@ void Mergeback::analyse_code(unsigned long code_crc, unsigned long tag_crc, int 
   }
 }
 
-/** Analyse the block and its corresponding Code Type.
+/** Analyze the block and its corresponding Code Type.
  Return findings in num_changed_code, num_changed_code, and num_uid_not_found.
  */
-void Mergeback::analyse_extra_code(int index, unsigned long code_crc, unsigned long tag_crc, int uid) {
+void Mergeback::analyze_extra_code(int index, unsigned long code_crc, unsigned long tag_crc, int uid) {
   Node *tp = proj_.tree.find_by_uid(uid);
   Widget_Node *wp = dynamic_cast<Widget_Node*>(tp);
   if (wp) {
@@ -465,7 +465,7 @@ std::string Mergeback::format_tag(Tag prev_type, Tag next_type, uint16_t uid, ui
 
  \return -1 if reading a tag failed, otherwise 0
  */
-int Mergeback::analyse() {
+int Mergeback::analyze() {
   // initialize local variables
   fluid::CRC32 crc;
   char line[1024];
@@ -505,16 +505,16 @@ int Mergeback::analyse() {
             break;
           case Tag::MENU_CALLBACK:
           case Tag::WIDGET_CALLBACK:
-            analyse_callback(crc.value(), tag_crc, uid);
+            analyze_callback(crc.value(), tag_crc, uid);
             break;
           case Tag::CODE:
-            analyse_code(crc.value(), tag_crc, uid);
+            analyze_code(crc.value(), tag_crc, uid);
             break;
           case Tag::CODE0:
           case Tag::CODE1:
           case Tag::SETUP:
           case Tag::FINALIZE:
-            analyse_extra_code(((int)tag_type)-((int)Tag::CODE0), crc.value(), tag_crc, uid);
+            analyze_extra_code(((int)tag_type)-((int)Tag::CODE0), crc.value(), tag_crc, uid);
             break;
           default: break;
         }
@@ -631,7 +631,7 @@ int Mergeback::apply() {
 
 /** Dispatch the MergeBack into analysis, interactive, or apply directly.
  \param[in] s source code filename and path
- \param[in] task one of ANALYSE, INFO, INTERACTIVE, APPLY, or APPLY_IF_SAFE
+ \param[in] task one of ANALYZE, INFO, INTERACTIVE, APPLY, or APPLY_IF_SAFE
  \return -1 if an error was found in a tag
  \return -2 if no code file was found
  \return See more at ::merge_back(const std::string &s, int task).
@@ -641,14 +641,14 @@ int Mergeback::merge_back(const std::string &s, const std::string &p, Task task)
   code = fl_fopen(s.c_str(), "rb");
   if (!code) return -2;
   do { // no actual loop, just make sure we close the code file
-    if ((task == Task::ANALYSE) || (task == Task::INFO)) {
-      analyse();
+    if ((task == Task::ANALYZE) || (task == Task::INFO)) {
+      analyze();
       if (tag_error) {ret = -1; break; }
       if (num_changed_structure) ret |= 2;
       if (num_changed_code) ret |= 4;
       if (num_uid_not_found) ret |= 8;
       if (num_possible_override) ret |= 16;
-      if (task == Task::ANALYSE) break;
+      if (task == Task::ANALYZE) break;
     }
     if (task == Task::INFO) {
       // tell findings
@@ -656,14 +656,14 @@ int Mergeback::merge_back(const std::string &s, const std::string &p, Task task)
       break;
     }
     if (task == Task::INTERACTIVE) {
-      analyse();
+      analyze();
       ret = ask_user_to_merge(s, p);
       if (ret != 1)
         break;
       task = Task::APPLY; // fall through
     }
     if (task == Task::APPLY_IF_SAFE) {
-      analyse();
+      analyze();
       if (Fluid.batch_mode) {
         ask_user_to_merge(s, p, true /* info_only */);
       }

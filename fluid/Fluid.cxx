@@ -268,7 +268,7 @@ void Application::run_batch(const std::string& filename)
     proj.strings_file_name = args.strings_filename;
   }
   if (args.mergeback_mode > 0) {
-    // ANALYSE = 0, INTERACTIVE, APPLY, APPLY_IF_SAFE
+    // ANALYZE = 0, INTERACTIVE, APPLY, APPLY_IF_SAFE
     // -mb=info
     proj::Mergeback::Task task = proj::Mergeback::Task::INFO;
     // -mb=ask
