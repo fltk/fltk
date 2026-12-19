@@ -71,12 +71,12 @@
  - __static data__: C++ declarations for this widget (member variables, external
    functions, typedefs, or using declarations), menu item arrays, callback,
    and other static data
- - __instatiate__: the entire instatiation of a widget, including constructor,
+ - __instantiate__: the entire instantiation of a widget, including constructor,
    setting attributes, setup code, setup of all children, and final stages
-   of instatiation
- - __setup__: widget instatiation from construction all the way up to
+   of instantiation
+ - __setup__: widget instantiation from construction all the way up to
    creating children
- - __finalize__: final code of widget instatiation after creating children
+ - __finalize__: final code of widget instantiation after creating children
 
 
 */

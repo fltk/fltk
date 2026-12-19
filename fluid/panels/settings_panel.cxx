@@ -2993,7 +2993,7 @@ Fl_Double_Window* make_settings_window() {
         } // Fl_Check_Button* include_H_from_C_button
         { auto* o = strings_file_input = new Fl_Input(110, 182, 230, 20, "Strings File:");
           (void)o;
-          strings_file_input->tooltip("Filename for internationalisation strings lookup file");
+          strings_file_input->tooltip("Filename for internationalization strings lookup file");
           strings_file_input->box(FL_THIN_DOWN_BOX);
           strings_file_input->labelfont(1);
           strings_file_input->labelsize(12);
@@ -3659,7 +3659,7 @@ Fl_Double_Window* make_settings_window() {
             } // Fl_Check_Button* o
             { auto* o = new Fl_Check_Button(110, 498, 110, 20, "save i18n strings");
               (void)o;
-              o->tooltip("save the internationalisation strings before running the command");
+              o->tooltip("save the internationalization strings before running the command");
               o->down_box(FL_DOWN_BOX);
               o->labelsize(12);
               o->callback((Fl_Callback*)cb_save2);
@@ -3673,14 +3673,14 @@ Fl_Double_Window* make_settings_window() {
             } // Fl_Check_Button* o
             { auto* o = new Fl_Check_Button(229, 478, 106, 19, "clear terminal");
               (void)o;
-              o->tooltip("clear the teminal window before running this script");
+              o->tooltip("clear the terminal window before running this script");
               o->down_box(FL_DOWN_BOX);
               o->labelsize(12);
               o->callback((Fl_Callback*)cb_clear);
             } // Fl_Check_Button* o
             { auto* o = new Fl_Check_Button(229, 498, 106, 19, "clear term history");
               (void)o;
-              o->tooltip("clear the teminal history in the terminal window");
+              o->tooltip("clear the terminal history in the terminal window");
               o->down_box(FL_DOWN_BOX);
               o->labelsize(12);
               o->callback((Fl_Callback*)cb_clear1);
