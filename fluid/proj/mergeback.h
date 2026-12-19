@@ -48,7 +48,7 @@ public:
     END_OF_LIST_ = UNUSED_
   };
   enum class Task {
-    ANALYSE = 0, INFO, INTERACTIVE, APPLY, APPLY_IF_SAFE
+    ANALYZE = 0, INFO, INTERACTIVE, APPLY, APPLY_IF_SAFE
   };
   enum Feedback { QUIET = 0, CHATTY = 1 };
 protected:
@@ -71,9 +71,9 @@ protected:
 
   void unindent(char *s);
   std::string read_and_unindent_block(long start, long end);
-  void analyse_callback(unsigned long code_crc, unsigned long tag_crc, int uid);
-  void analyse_code(unsigned long code_crc, unsigned long tag_crc, int uid);
-  void analyse_extra_code(int index, unsigned long code_crc, unsigned long tag_crc, int uid);
+  void analyze_callback(unsigned long code_crc, unsigned long tag_crc, int uid);
+  void analyze_code(unsigned long code_crc, unsigned long tag_crc, int uid);
+  void analyze_extra_code(int index, unsigned long code_crc, unsigned long tag_crc, int uid);
   int apply_callback(long block_end, long block_start, unsigned long code_crc, int uid);
   int apply_code(long block_end, long block_start, unsigned long code_crc, int uid);
   int apply_extra_code(int index, long block_end, long block_start, unsigned long code_crc, int uid);
@@ -89,7 +89,7 @@ public:
   ~Mergeback();
   int merge_back(const std::string &s, const std::string &p, Task task);
   int ask_user_to_merge(const std::string &s, const std::string &p, bool info_only=false);
-  int analyse();
+  int analyze();
   int apply();
   static void print_tag(FILE *out, Tag prev_type, Tag next_type, uint16_t uid, uint32_t crc);
   static std::string format_tag(Tag prev_type, Tag next_type, uint16_t uid, uint32_t crc);
