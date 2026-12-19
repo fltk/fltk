@@ -234,7 +234,7 @@ void *Node_Browser::item_first() const {
 /**
  Override the method to find the next item in the list of elements.
  \param l this item
- \return the next item, irregardless of tree depth, or nullptr at the end
+ \return the next item, regardless of the tree depth, or nullptr at the end
  */
 void *Node_Browser::item_next(void *l) const {
   return ((Node*)l)->next;
@@ -243,7 +243,7 @@ void *Node_Browser::item_next(void *l) const {
 /**
  Override the method to find the previous item in the list of elements.
  \param l this item
- \return the previous item, irregardless of tree depth, or nullptr at the start
+ \return the previous item, regardless of the tree depth, or nullptr at the start
  */
 void *Node_Browser::item_prev(void *l) const {
   return ((Node*)l)->prev;
@@ -611,7 +611,7 @@ void Node_Browser::display(Node *inNode) {
     // Alternative: find the first (last?) visible selected item.
     return;
   }
-  // remeber our current scroll position
+  // remember our current scroll position
   int currentV = vposition(), newV = currentV;
   int nodeV = 0;
   // find the inNode in the tree and check, if it is already visible

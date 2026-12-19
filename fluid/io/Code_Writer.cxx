@@ -447,7 +447,7 @@ void Code_Writer::write_c_indented(const std::string& codeblock, int additional_
       // no characters in the line, don't indent
       write_c("\n");
     } else if (codeblock[line_start]=='#') {
-      // don't indent preprocessor statments starting with '#'
+      // don't indent preprocessor statements starting with '#'
       write_c(codeblock.substr(line_start, line_length));
     } else {
       // indent all other text lines
@@ -1002,7 +1002,7 @@ void fluid::CRC32::update(fluid::string_view block) {
 
  But that approach is not portable. Windows does not normalize Unicode
  (ö is the letter \u00F6). macOS normalizes to NFD (ö is \u006F\u0308,
- o followed by a Combining Diaresis ¨).
+ o followed by a Combining Diaeresis ¨).
 
  To make the include guard consistent across l=platforms, it can be
  explicitly set by the user in the Project Settings.

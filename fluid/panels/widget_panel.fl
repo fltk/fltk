@@ -3216,7 +3216,7 @@ if (v == LOAD) {
           Fl_Group {} {uid 018b
             label {Visibility:}
             callback propagate_load
-            comment {This elemnt is hidden because we don't
+            comment {This element is hidden because we don't
 support a class inside a class at this point} open
             xywh {95 50 310 21} labelfont 1 labelsize 11 align 4 hide
           } {

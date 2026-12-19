@@ -290,7 +290,7 @@ Node *Window_Node::make(Strategy strategy) {
     if (strategy.source() == Strategy::FROM_FILE) {
       return nullptr; // trigger a file read error
     } else if (node_creation_assistant(strategy, anchor) == false) {
-      return nullptr; // user canceled the creation assitant
+      return nullptr; // user canceled the creation assistant
     }
   }
   Window_Node *myo = new Window_Node();

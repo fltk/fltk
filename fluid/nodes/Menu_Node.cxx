@@ -418,8 +418,8 @@ void Menu_Item_Node::write_static(fluid::io::Code_Writer& f) {
         // Generate code to call the callback
         if (dynamic_cast<Menu_Bar_Node*>(tw) && ((Menu_Bar_Node*)tw)->is_sys_menu_bar()) {
           // Fl_Sys_Menu_Bar removes itself from any parent on macOS, so we
-          // wrapped it in a class and remeber the parent class in a new
-          // class memeber variable.
+          // wrapped it in a class and remember the parent class in a new
+          // class member variable.
           Menu_Bar_Node *tmb = (Menu_Bar_Node*)tw;
           f.write_c(f.indent(1) + tmb->sys_menubar_proxy_name() + "* sys_menu_bar = ((" + tmb->sys_menubar_proxy_name() + "*)o);\n");
           f.write_c(f.indent(1) + k + "* parent_class = ((" + k + "*)sys_menu_bar->_parent_class);\n");

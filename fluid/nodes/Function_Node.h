@@ -259,7 +259,7 @@ public:
   static Preprocessor_Node prototype;
 
 public: // public for the dialog box
-  // Not yet impemented: make branches in a condition block invisible, so they can;t be edited.
+  // Not yet implemented: make branches in a condition block invisible, so they can;t be edited.
   // This should be a feature of all nodes (see Invisible_inherited_, commented_out_, etc.)
   bool visible_ = true;
 

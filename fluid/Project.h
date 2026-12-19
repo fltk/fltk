@@ -59,7 +59,7 @@ public: // Member Variables
   int include_H_from_C { 1 };
   /// If set, handle keyboard shortcut Ctrl on macOS using Cmd instead
   int use_FL_COMMAND { 0 };
-  /// Clear if UTF-8 characters in statics texts are written as escape sequences
+  /// Clear if UTF-8 characters in static texts are written as escape sequences
   int utf8_in_src { 0 };
   /// If set, <FL/Fl.H> will not be included from the header code before anything else
   int avoid_early_includes { 0 };
