@@ -184,7 +184,7 @@ int main(int argc, char**argv) {
           "-*-unifont-*-*-*-*-*-*-*-*-*-*-iso10646-1[0x300 0x400_0x500],"
           "-*-*-*-*-*-*-*-*-*-*-*-*-*-*");
 
-  /* THIS PART IS NOT REQUIERED */
+  /* THIS PART IS NOT REQUIRED */
   nb_font = fontset->nb_font;
 
   while (nb_font > 0) {
@@ -196,7 +196,7 @@ int main(int argc, char**argv) {
              fontset->font_name_list[nb_font]);
     }
   }
-  /* END OF NOT REQUIERED PART*/
+  /* END OF NOT REQUIRED PART*/
 
   mask = (GCForeground | GCBackground);
   xgcv.foreground = BlackPixel(dpy, DefaultScreen(dpy));
