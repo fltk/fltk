@@ -1454,7 +1454,7 @@ main(int argc, char **argv)
     if (argv[i][0] == '-') {
       switch (argv[i][1]) {
       case 'n':
-        enable_spinning = 0; // disable (sometimes annoying) spinning behaviour
+        enable_spinning = 0; // disable (sometimes annoying) spinning behavior
         break;
       case 's':
         doubleBuffer = 0;

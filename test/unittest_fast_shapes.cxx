@@ -255,7 +255,7 @@ public:
                // Description:
                "This draws a black frame, surrounded on the inside and outside by a green frame.\n\n"
                // Things to look out for:
-               "If green pixels are missing or red pixels are showing, rectangular frame drawing schould be adjusted (see fl_rect).\n\n"
+               "If green pixels are missing or red pixels are showing, rectangular frame drawing should be adjusted (see fl_rect).\n\n"
                "If red pixels show in the corners of the frame in hidpi mode, line endings should be adjusted."
                );
     b+=24;
@@ -266,7 +266,7 @@ public:
                // Description:
                "This draws a 3 units wide black frame, surrounded on the inside and outside by a green frame.\n\n"
                // Things to look out for:
-               "If green pixels are missing or red pixels are showing, line width schould be adjusted (see fl_line_style).\n\n"
+               "If green pixels are missing or red pixels are showing, line width should be adjusted (see fl_line_style).\n\n"
                "If red pixels show in the corners of the frame in hidpi mode, line endings should be adjusted."
                );
     b+=24;
@@ -275,7 +275,7 @@ public:
     t->tooltip(// Title:
                "Testing fl_xyline.\n\n"
                // Description:
-               "This draws 3 versions of fl_xyline surronded with a green outline.\n\n"
+               "This draws 3 versions of fl_xyline surrounded with a green outline.\n\n"
                // Things to look out for:
                "If green pixels are missing or red pixels are showing, fl_xyline must be adjusted."
                );
@@ -285,7 +285,7 @@ public:
     t->tooltip(// Title:
                "Testing fl_yxline.\n\n"
                // Description:
-               "This draws 3 versions of fl_yxline surronded with a green outline.\n\n"
+               "This draws 3 versions of fl_yxline surrounded with a green outline.\n\n"
                // Things to look out for:
                "If green pixels are missing or red pixels are showing, fl_yxline must be adjusted."
                );
@@ -295,7 +295,7 @@ public:
     t->tooltip(// Title:
                "Testing fl_line(int...).\n\n"
                // Description:
-               "This draws 2 lines at differnet widths, and one connected line.\n\n"
+               "This draws 2 lines at different widths, and one connected line.\n\n"
                // Things to look out for:
                "Green and red pixels mark the beginning and end of single lines."
                "The line caps should be flat, the joints should be of type \"miter\"."
@@ -328,7 +328,7 @@ public:
                // Description:
                "This draws a black frame, surrounded on the inside and outside by a green frame.\n\n"
                // Things to look out for:
-               "If green pixels are missing or red pixels are showing, rectangular frame drawing schould be adjusted (see fl_rect).\n\n"
+               "If green pixels are missing or red pixels are showing, rectangular frame drawing should be adjusted (see fl_rect).\n\n"
                "If red pixels show in the corners of the frame in hidpi mode, line endings should be adjusted."
                );
 
@@ -340,7 +340,7 @@ public:
                // Description:
                "This draws a 3 units wide black frame, surrounded on the inside and outside by a green frame.\n\n"
                // Things to look out for:
-               "If green pixels are missing or red pixels are showing, line width schould be adjusted (see fl_line_style).\n\n"
+               "If green pixels are missing or red pixels are showing, line width should be adjusted (see fl_line_style).\n\n"
                "If red pixels show in the corners of the frame in hidpi mode, line endings should be adjusted."
                );
     b+=24;
@@ -349,7 +349,7 @@ public:
     t->tooltip(// Title:
                "Testing fl_xyline.\n\n"
                // Description:
-               "This draws 3 versions of fl_xyline surronded with a green outline.\n\n"
+               "This draws 3 versions of fl_xyline surrounded with a green outline.\n\n"
                // Things to look out for:
                "If green pixels are missing or red pixels are showing, fl_xyline must be adjusted."
                );
@@ -359,7 +359,7 @@ public:
     t->tooltip(// Title:
                "Testing fl_yxline.\n\n"
                // Description:
-               "This draws 3 versions of fl_yxline surronded with a green outline.\n\n"
+               "This draws 3 versions of fl_yxline surrounded with a green outline.\n\n"
                // Things to look out for:
                "If green pixels are missing or red pixels are showing, fl_yxline must be adjusted."
                );
@@ -369,7 +369,7 @@ public:
     t->tooltip(// Title:
                "Testing fl_line(int...).\n\n"
                // Description:
-               "This draws 2 lines at differnet widths, and one connected line.\n\n"
+               "This draws 2 lines at different widths, and one connected line.\n\n"
                // Things to look out for:
                "Green and red pixels mark the beginning and end of single lines."
                "The line caps should be flat, the joints should be of type \"miter\"."

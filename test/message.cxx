@@ -24,7 +24,7 @@ int main(int argc, char **argv) {
   Fl::args(argc, argv);
   Fl::get_system_colors();
 
-  fl_message("Spelling check sucessful, %d errors found with %g%% confidence",
+  fl_message("Spelling check successful, %d errors found with %g%% confidence",
              1002, 100*(15/77.0));
 
   fl_alert("Quantum fluctuations in the space-time continuum detected,\n"

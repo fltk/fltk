@@ -25,7 +25,7 @@
 // Normally the program makes a single window with a child GL window.
 // This simulates a program where the 3D display is surrounded by
 // control knobs.  Running the program with an argument will
-// make it make a seperate GL window from the controls window.  This
+// make it make a separate GL window from the controls window.  This
 // simulates a (older?) style program where the graphics display is
 // a different window than the controls.
 //
