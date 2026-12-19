@@ -375,7 +375,7 @@ void Flex_Node::layout_widget() {
 
 // Change from HORIZONTAL to VERTICAL or back.
 // Children in a horizontal Flex have already the full vertical height. If we
-// just change to vertical, the accumulated hight of all children is too big.
+// just change to vertical, the accumulated height of all children is too big.
 // We need to relayout existing children.
 void Flex_Node::change_subtype_to(int n) {
   Fl_Flex* f = (Fl_Flex*)o;
@@ -708,7 +708,7 @@ Fl_Widget *Scroll_Node::enter_live_mode() {
 
 void Scroll_Node::copy_properties() {
   Group_Node::copy_properties();
-  // Fl_Scroll changes the coordintaes of its children. FLuid can't handle
+  // Fl_Scroll changes the coordinates of its children. FLuid can't handle
   // those offsets currently, so we only created an Fl_Group for o. For live
   // mode, we create a simple Fl_Scroll with no additional properties.
   Fl_Group *s = (Fl_Group*)o;

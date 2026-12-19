@@ -616,7 +616,7 @@ private:
 public:
   void ideal_size(int &w, int &h) override {
     auto layout = Fluid.proj.layout;
-    h = layout->textsize_not_null() + 8 + 10; // Directoy bar is additional 10 pixels high
+    h = layout->textsize_not_null() + 8 + 10; // Directory bar is additional 10 pixels high
     w = layout->textsize_not_null() * 10 + 8;
     fluid::app::Snap_Action::better_size(w, h);
   }

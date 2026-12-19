@@ -161,7 +161,7 @@ public:
   /// Return a list of subtypes for this widget class as a pulldown menu
   virtual Fl_Menu_Item* subtypes() { return nullptr; }
 
-  // Redraw after cahnges via widget panel, rebuilds menu item arrays if needed
+  // Redraw after changes via widget panel, rebuilds menu item arrays if needed
   void redraw();
 
   // Return true for Widget_Node and derived classes
@@ -188,7 +188,7 @@ public:
 
   // ---- Getter and setter for various properties
 
-  // Subclass can be an arbitraty string
+  // Subclass can be an arbitrary string
   std::string subclass() const { return subclass_; }
   void subclass(const std::string& name);
 

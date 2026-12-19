@@ -227,7 +227,7 @@ void Function_Node::write_properties(fluid::io::Project_Writer &f) {
 }
 
 /**
- Read function specific properties fron an .fl file.
+ Read function specific properties from an .fl file.
  \param[in] c read from this string
  */
 void Function_Node::read_property(fluid::io::Project_Reader &f, const std::string&c) {
@@ -565,7 +565,7 @@ Node *Code_Node::make(Strategy strategy) {
       fluid_message("Please select a function");
       return nullptr;
     } else if (node_creation_assistant(strategy, anchor) == false) {
-      return nullptr; // user canceled the creation assitant
+      return nullptr; // user canceled the creation assistant
     }
   }
   Code_Node *o = new Code_Node();
@@ -738,7 +738,7 @@ Node *CodeBlock_Node::make(Strategy strategy) {
       fluid_message("Please select a function");
       return nullptr;
     } else if (node_creation_assistant(strategy, anchor) == false) {
-      return nullptr; // user canceled the creation assitant
+      return nullptr; // user canceled the creation assistant
     }
   }
   CodeBlock_Node *o = new CodeBlock_Node();

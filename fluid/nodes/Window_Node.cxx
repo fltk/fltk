@@ -130,7 +130,7 @@ public:
 
 /**
  \brief User closes the window, so we mark the .fl file as changed.
- Mark the .fl file a changed, but don;t mark the source files as changed.
+ Mark the .fl file a changed, but don't mark the source files as changed.
  \param self pointer to this window
  */
 void Overlay_Window::close_cb(Overlay_Window *self, void*) {
@@ -290,7 +290,7 @@ Node *Window_Node::make(Strategy strategy) {
     if (strategy.source() == Strategy::FROM_FILE) {
       return nullptr; // trigger a file read error
     } else if (node_creation_assistant(strategy, anchor) == false) {
-      return nullptr; // user canceled the creation assitant
+      return nullptr; // user canceled the creation assistant
     }
   }
   Window_Node *myo = new Window_Node();

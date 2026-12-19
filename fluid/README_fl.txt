@@ -122,7 +122,7 @@ where 'v' is the version number as in FL_VERSION (major*1.0 + minor * 0.01
 
 Note: the version number corresponds not so much to the version of FLUID, but
       to the version of the underlying FLTK library. So unless the version of
-      FLTK is finalised, the file format in the GitHub master branch can still
+      FLTK is finalized, the file format in the GitHub master branch can still
       change unexpectedly.
 
 Note: if the version number is above the internal version number, FLUID will
@@ -230,7 +230,7 @@ Note: There is no keyword that marks the end of the Options section. The
       Option list ends when a Word is not in the Options list and it is in
       the list of known Types.
 
-      If the Word is neither an Option nor a vaild Type, FLUID will give an
+      If the Word is neither an Option nor a valid Type, FLUID will give an
       error message and try to continue to read the file. Using new Option
       keywords makes .fl files incompatible to earlier versions of FLUID.
       Due to the forgiving interpreter, files may still be read correctly
@@ -360,7 +360,7 @@ Properties
 
 Properties have zero or one Words as their arguments. The number of arguments
 are defined per property per Type. The content of the argument Word is defined
-by the implementation of the property and can contain mutiple values, as
+by the implementation of the property and can contain multiple values, as
 described above in Strings.
 
 Properties are inherited from super Types. They can be limited to certain Types

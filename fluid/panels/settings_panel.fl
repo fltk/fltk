@@ -411,7 +411,7 @@ or just ".ext" to set extension.}
     Fluid.proj.set_modflag(1);
   }
 }}
-          tooltip {Filename for internationalisation strings lookup file} xywh {110 182 230 20} box THIN_DOWN_BOX labelfont 1 labelsize 12 when 1 textfont 4 textsize 12
+          tooltip {Filename for internationalization strings lookup file} xywh {110 182 230 20} box THIN_DOWN_BOX labelfont 1 labelsize 12 when 1 textfont 4 textsize 12
           code2 {o->placeholder("automatic (.txt/.po/.msg)");}
         }
         Fl_Input include_guard_input {uid 56c4
@@ -1530,7 +1530,7 @@ if (v == LOAD) {
     if (cmd->storage == fluid::Tool_Store::PROJECT) Fluid.proj.set_modflag(1);
   }
 }}
-              tooltip {save the internationalisation strings before running the command} xywh {110 498 110 20} down_box DOWN_BOX labelsize 12
+              tooltip {save the internationalization strings before running the command} xywh {110 498 110 20} down_box DOWN_BOX labelsize 12
             }
             Fl_Check_Button {} {uid 52f0
               label {show terminal}
@@ -1576,7 +1576,7 @@ if (v == LOAD) {
     if (cmd->storage == fluid::Tool_Store::PROJECT) Fluid.proj.set_modflag(1);
   }
 }}
-              tooltip {clear the teminal window before running this script} xywh {229 478 106 19} down_box DOWN_BOX labelsize 12
+              tooltip {clear the terminal window before running this script} xywh {229 478 106 19} down_box DOWN_BOX labelsize 12
             }
             Fl_Check_Button {} {uid b3b7
               label {clear term history}
@@ -1599,7 +1599,7 @@ if (v == LOAD) {
     if (cmd->storage == fluid::Tool_Store::PROJECT) Fluid.proj.set_modflag(1);
   }
 }}
-              tooltip {clear the teminal history in the terminal window} xywh {229 498 106 19} down_box DOWN_BOX labelsize 12
+              tooltip {clear the terminal history in the terminal window} xywh {229 498 106 19} down_box DOWN_BOX labelsize 12
             }
             Fl_Box {} {uid dacb
               xywh {335 458 5 60} labelsize 12 resizable

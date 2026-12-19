@@ -5175,7 +5175,7 @@ Fl_Double_Window* make_widget_panel() {
           class_tabs_main->labelsize(11);
           class_tabs_main->callback((Fl_Callback*)propagate_load);
           { /*
-             This elemnt is hidden because we don't
+             This element is hidden because we don't
              support a class inside a class at this point
              */
             auto* o = new Fl_Group(95, 50, 310, 21, "Visibility:");

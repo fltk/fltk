@@ -58,7 +58,7 @@ public:
   /// at runtime. This is usually "gettext" or "_".
   std::string gnu_function { "gettext" };
   /// For the gettext/intl.h options, this is the function that marks the translation
-  /// of text at initialisation time. This is usually "gettext_noop" or "N_".
+  /// of text at initialization time. This is usually "gettext_noop" or "N_".
   std::string gnu_static_function { "gettext_noop" };
 
   /// Include file for Posix i18n, write a #include statement into the source

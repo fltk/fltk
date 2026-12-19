@@ -98,7 +98,7 @@
  lot less space, but they also require that the fltk-image library and all its
  dependencies are linked to the application. Storing uncompressed pixel data
  increases the size of the application, but has less dependencies and
- saves time when launching because images don;t need to be decompressed.
+ saves time when launching because images don't need to be decompressed.
  As a good rule of thumb, keeping the original format is good for images larger
  than 24x24 pixels and when the application links to the fltk-image anyway.
  An app that has only a hand full of small icons may be better off storing raw
