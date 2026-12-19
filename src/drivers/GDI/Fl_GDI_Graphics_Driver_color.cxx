@@ -28,7 +28,7 @@
 
 // FIXME: all the global functions in this file should probably be protected
 // members of the driver class. Starting with 1.4 we will allow multiple drivers
-// to co-exist, creating conflicts with multipe mapping.
+// to co-exist, creating conflicts with multiple mappings.
 
 // FIXME: maybe we can forget about color mapping and assume RGB?
 // FIXME: ... but for now we still have it ...
@@ -152,7 +152,7 @@ HBRUSH fl_brush_action(int action) {
   }
 
   int i = xmap->brush; // find the associated brush
-  if (i != -1) { // if the brush was allready allocated
+  if (i != -1) { // if the brush was already allocated
     if (brushes[i].brush == NULL) goto CREATE_BRUSH;
     if ( (++brushes[i].usage) > 32000 ) { // keep a usage statistic
       for (int j=0; j<FL_N_BRUSH; j++) {

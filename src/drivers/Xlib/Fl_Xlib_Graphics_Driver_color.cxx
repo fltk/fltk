@@ -18,7 +18,7 @@
 
 // FIXME: all the global functions in this file should probably be protected
 // members of the driver class. Starting with 1.4 we will allow multiple drivers
-// to co-exist, creating conflicts with multipe mapping.
+// to co-exist, creating conflicts with multiple mappings.
 
 // FIXME: maybe we can forget about color mapping and assume RGB?
 

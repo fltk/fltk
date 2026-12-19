@@ -736,7 +736,7 @@ void Fl_GDI_Graphics_Driver::draw_fixed(Fl_Pixmap *pxm, int X, int Y, int W, int
  runs in a way that memorizes the list of all colors in the pixmap, computes
  a color absent from this list, uses it for the transparent pixels of the pixmap and puts
  this color value in need_pixmap_bg_color. As a result, the transparent areas of the image
- are correcty handled by the printing operation. Variable need_pixmap_bg_color is ultimately
+ are correctly handled by the printing operation. Variable need_pixmap_bg_color is ultimately
  reset to 0.
  Fl_GDI_Graphics_Driver::make_unused_color_() which does the color computation mentioned
  above is implemented in file src/fl_draw_pixmap.cxx

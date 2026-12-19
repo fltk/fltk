@@ -28,8 +28,8 @@
 
 #include <stdlib.h>
 
-// OpenGL does not support rednering non-convex polygons. Calling
-// glBegin(GL_POLYGON); witha  complex outline will create rather random
+// OpenGL does not support rendering non-convex polygons. Calling
+// glBegin(GL_POLYGON); with a complex outline will create rather random
 // errors, often overwrinting gaps and holes.
 //
 // Defining SLOW_COMPLEX_POLY will activate a line-by-line drawing method
@@ -255,7 +255,7 @@ void Fl_OpenGL_Graphics_Driver::circle(double cx, double cy, double r) {
   // from http://slabode.exofire.net/circle_draw.shtml and many other places
   int num_segments = (int)(10 * sqrt(rMax))+1;
   double theta = 2 * M_PI / float(num_segments);
-  double tangetial_factor = tan(theta);
+  double tangential_factor = tan(theta);
   double radial_factor = cos(theta);//calculate the radial factor
   double x = r; //we start at angle = 0
   double y = 0;
@@ -265,8 +265,8 @@ void Fl_OpenGL_Graphics_Driver::circle(double cx, double cy, double r) {
     vertex(x + cx, y + cy); // output vertex
     double tx = -y;
     double ty = x;
-    x += tx * tangetial_factor;
-    y += ty * tangetial_factor;
+    x += tx * tangential_factor;
+    y += ty * tangential_factor;
     x *= radial_factor;
     y *= radial_factor;
   }

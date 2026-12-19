@@ -36,7 +36,7 @@
 // 16-bit coordinates to X functions. Actual clipping to window borders
 // and clip regions will be done by X.
 // Note: the current (default) approach is to clip to the current window
-// boundaries instead. This can avoid drawing unecessary (invisible) objects.
+// boundaries instead. This can avoid drawing unnecessary (invisible) objects.
 
 /*
   Liang-Barsky line clipping algorithm. For documentation see:
@@ -145,7 +145,7 @@ int Fl_Xlib_Graphics_Driver::clip_line(int &x1, int &y1, int &x2, int &y2) {
   handle it and clip unneeded pixels.
 
   Note that we must also take care of the case where line_width_
-  is zero (maybe unitialized). If this is the case, we assume a line
+  is zero (maybe uninitialized). If this is the case, we assume a line
   width of 1.
 
   Todo: Arbitrary line drawings (e.g. polygons), circles and curves.

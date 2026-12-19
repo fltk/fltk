@@ -1238,7 +1238,7 @@ static void output_done(void *data, struct wl_output *wl_output)
   output->y *= output->wld_scale;
 
   Fl_Wayland_Screen_Driver *scr_driver = (Fl_Wayland_Screen_Driver*)Fl::screen_driver();
-  if (scr_driver->screen_count_get() > 0) { // true when output_done runs after initial screen dectection
+  if (scr_driver->screen_count_get() > 0) { // true when output_done runs after initial screen detection
     scr_driver->screen_count_set( wl_list_length(&(scr_driver->outputs)) );
     scr_driver->init_workarea();
   }

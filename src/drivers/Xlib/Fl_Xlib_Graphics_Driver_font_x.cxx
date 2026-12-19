@@ -509,7 +509,7 @@ static const char *find_best_font(const char *fname, int size) {
 //    }
 //  }
 //
-//  // okay, we definately have some name, make the font:
+//  // okay, we definitely have some name, make the font:
 //  f = new Fl_Font_Descriptor(name);
 //  if (ptsize < size) {f->minsize = ptsize; f->maxsize = size;}
 //  else {f->minsize = size; f->maxsize = ptsize;}

@@ -101,7 +101,7 @@ void Fl_Wayland_Gl_Window_Driver::init() {
   }
 
   if (eglInitialize(egl_display, &major, &minor) != EGL_TRUE) {
-    Fl::fatal("Can't initialise egl display\n");
+    Fl::fatal("Can't initialize egl display\n");
   }
   //printf("EGL major: %d, minor %d\n", major, minor);
   //eglGetConfigs(egl_display, NULL, 0, &configs_count);

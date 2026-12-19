@@ -89,7 +89,7 @@ void Fl_X11_Gl_Window_Driver::gl_bitmap_font(Fl_Font_Descriptor *fl_fontsize) {
 void Fl_X11_Gl_Window_Driver::get_list(Fl_Font_Descriptor *fd, int r) {
 # if USE_XFT || FLTK_USE_CAIRO
   /* We hope not to come here: We hope that any system using XFT will also
-   * have sufficient GL capability to support our font texture pile mechansim,
+   * have sufficient GL capability to support our font texture pile mechanism,
    * allowing XFT to render the face directly. */
   // Face already set by gl_bitmap_font in this case.
   (void)fd; (void)r;
@@ -311,7 +311,7 @@ char Fl_X11_Gl_Window_Driver::swap_type() {
 }
 
 
-// Start of swap_interval implementation in the three possibel ways for X11
+// Start of swap_interval implementation in the three possible ways for X11
 
 // -1 = not yet initialized, 0 = none found, 1 = GLX, 2 = MESA, 3 = SGI
 static signed char swap_interval_type = -1;
