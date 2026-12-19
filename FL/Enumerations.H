@@ -37,7 +37,7 @@
 #  include <FL/platform_types.h> // for FL_COMMAND and FL_CONTROL
 
 // Keep the following comment in sync with the values below for searching
-// Current FLTK version: 1.4.5
+// Current FLTK version: 1.4.6
 
 /** \name Version Numbers
 
@@ -66,9 +66,9 @@
 
    FLTK remains binary compatible between patches.
 
-   Version: 1.4.5 (see FL_PATCH_VERSION below!)
+   Version: 1.4.6 (see FL_PATCH_VERSION below!)
  */
-#define FL_PATCH_VERSION        5
+#define FL_PATCH_VERSION        6
 
 /**
     The FLTK version number as a \em double.
