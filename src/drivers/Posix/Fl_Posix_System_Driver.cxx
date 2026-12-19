@@ -381,7 +381,7 @@ void Fl_Posix_System_Driver::awake(void* msg) {
     int avail = 0;
     ioctl(thread_filedes[0], FIONREAD, &avail);
     if (avail == 0) {
-      // Only write to the pipe if there is no data wainting to avoid overflow.
+      // Only write to the pipe if there is no data waiting to avoid overflow.
       char dummy = 0;
       if (write(thread_filedes[1], &dummy, 1)==0) { /* ignore */ }
     }

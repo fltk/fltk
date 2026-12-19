@@ -111,7 +111,7 @@ void Fl_GDI_Graphics_Driver::global_gc()
 
 /*
  * This function checks if the version of Windows that we
- * curently run on supports alpha blending for bitmap transfers
+ * currently run on supports alpha blending for bitmap transfers
  * and finds the required function if so.
  */
 char Fl_GDI_Graphics_Driver::can_do_alpha_blending() {

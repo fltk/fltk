@@ -128,7 +128,7 @@ extern "C" {
 // sort returned fontconfig font names
 static int name_sort(const void *aa, const void *bb) {
   // What should we do here? Just do a string compare for now...
-  // NOTE: This yeilds some oddities - in particular a Blah Bold font will be
+  // NOTE: This yields some oddities - in particular a Blah Bold font will be
   // listed before Blah...
   // Also - the fontconfig listing returns some faces that are effectively duplicates
   // as far as fltk is concerned, e.g. where there are ko or ja variants that we
@@ -880,7 +880,7 @@ extern "C" {
 ////////////////////////////////////////////////////////////////
 
 // Return all the point sizes supported by this font:
-// Suprisingly enough Xft works exactly like fltk does and returns
+// Surprisingly enough Xft works exactly like fltk does and returns
 // the same list. Except there is no way to tell if the font is scalable.
 int Fl_Xlib_Graphics_Driver::get_font_sizes(Fl_Font fnum, int*& sizep) {
   Fl_Fontdesc *s = fl_fonts+fnum;
@@ -1033,7 +1033,7 @@ static XFontStruct* load_xfont_for_xft2(Fl_Graphics_Driver *driver) {
   int fnum = driver->font();
   const char *wt_med = "medium";
   const char *wt_bold = "bold";
-  const char *weight = wt_med; // no specifc weight requested - accept any
+  const char *weight = wt_med; // no specific weight requested - accept any
   char slant = 'r';   // regular non-italic by default
   char xlfd[128];     // we will put our synthetic XLFD in here
   char *pc = fl_strdup(fl_fonts[fnum].name); // what font were we asked for?
@@ -1051,7 +1051,7 @@ static XFontStruct* load_xfont_for_xft2(Fl_Graphics_Driver *driver) {
     default: name--;                    // no prefix, restore name
   }
 
-  // first, we do a query with no prefered size, to see if the font exists at all
+  // first, we do a query with no preferred size, to see if the font exists at all
   snprintf(xlfd, 128, "-*-%s-%s-%c-*--*-*-*-*-*-*-*-*", name, weight, slant); // make up xlfd style name
   xgl_font = XLoadQueryFont(fl_display, xlfd);
   if(xgl_font) { // the face exists, but can we get it in a suitable size?
@@ -1085,7 +1085,7 @@ static XFontStruct* load_xfont_for_xft2(Fl_Graphics_Driver *driver) {
     snprintf(xlfd, 128, "-*-helvetica-*-%c-*--*-%d-*-*-*-*-*-*", slant, (size*10));
     xgl_font = XLoadQueryFont(fl_display, xlfd);
   }
-  // If that still didn't work, try courier with resquested weight and slant
+  // If that still didn't work, try courier with requested weight and slant
   if(!xgl_font && weight != wt_med) {
     snprintf(xlfd, 128, "-*-courier*-%s-%c-*--*-%d-*-*-*-*-*-*", weight, slant, (size*10));
     xgl_font = XLoadQueryFont(fl_display, xlfd);

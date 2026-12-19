@@ -65,7 +65,7 @@ static Fl_Fontdesc built_in_table[] = {
 FL_EXPORT Fl_Fontdesc *fl_fonts = built_in_table;
 
 // Number of fonts found by Fl::set_fonts(char*) beyond FL_FREE_FONT
-// -1 denotes "not yet initialised"
+// -1 denotes "not yet initialized"
 Fl_Font Fl_Cairo_Graphics_Driver::font_count_ = -1;
 
 

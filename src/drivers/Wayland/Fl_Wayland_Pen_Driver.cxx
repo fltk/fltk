@@ -558,7 +558,7 @@ static void tool_cb_distance(void *data, struct zwp_tablet_tool_v2 *,
 static void tool_cb_tilt(void *data, struct zwp_tablet_tool_v2 *,
                           wl_fixed_t tilt_x, wl_fixed_t tilt_y) {
   TabletTool *tool = static_cast<TabletTool *>(data);
-  // Wayland reports degrees in [-90, 90]; normalise to [-1, 1] to match
+  // Wayland reports degrees in [-90, 90]; normalize to [-1, 1] to match
   // NSEvent's tilt range.  tilt_x is negated to match the Cocoa driver's
   // convention (ev.tilt_x = -tilt.x).
   tool->ev.tilt_x = -wl_fixed_to_double(tilt_x) / 90.0;
@@ -979,7 +979,7 @@ static void tablet_seat_cb_tool_added(void * /*data*/,
   tool->in_proximity  = false;
   tool->focus_win     = nullptr;
   tool->focus_surface = nullptr;
-  tool->ev            = EventData();  // value-initialised defaults from struct
+  tool->ev            = EventData();  // value-initialized defaults from struct
   tool->prev_state    = (State)0;
   tablet_tool_reset_frame(tool);
   wl_list_insert(&g_tool_list, &tool->link);

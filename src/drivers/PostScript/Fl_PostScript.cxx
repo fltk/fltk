@@ -769,7 +769,7 @@ void Fl_PostScript_Graphics_Driver::reset(){
   linewidth_=0;
   linestyle_=FL_SOLID;
   strcpy(linedash_,"");
-  Clip *c=clip_;   ////just not to have memory leaks for badly writen code (forgotten clip popping)
+  Clip *c=clip_;   ////just not to have memory leaks for badly written code (forgotten clip popping)
 
   while(c){
     clip_=clip_->prev;
@@ -1434,7 +1434,7 @@ void Fl_PostScript_Graphics_Driver::pop_clip() {
   fprintf(output, "CR\nCS\n");
   if(clip_ && clip_->w >0)
     clocale_printf("%g %g %i %i CL\n", clip_->x - 0.5, clip_->y - 0.5, clip_->w  , clip_->h);
-  // uh, -0.5 is to match screen clipping, for floats there should be something beter
+  // uh, -0.5 is to match screen clipping, for floats there should be something better
   if(lang_level_<3)
     recover();
 }

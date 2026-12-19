@@ -565,7 +565,7 @@ int Fl_X11_Screen_Driver::parse_color(const char* p, uchar& r, uchar& g, uchar& 
   // if it's #rgb, we can do that ourselves
   if (Fl_Screen_Driver::parse_color(p, r, g, b))
     return 1;
-  // it's neither "None" nor hex, so finally open the diplay and ask X11
+  // it's neither "None" nor hex, so finally open the display and ask X11
   XColor x;
   if (!fl_display) open_display();
   if (XParseColor(fl_display, fl_colormap, p, &x)) {
