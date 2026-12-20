@@ -246,7 +246,7 @@ void gl_draw_image(const uchar* b, int x, int y, int w, int h, int d, int ld) {
 
 
 /**
-  Sets the curent OpenGL color to an FLTK color.
+  Sets the current OpenGL color to an FLTK color.
 
   For color-index modes it will use fl_xpixel(c), which is only
   right if the window uses the default colormap!
@@ -512,7 +512,7 @@ void Fl_Gl_Window_Driver::draw_string_legacy(const char* str, int n)
 void Fl_Gl_Window_Driver::draw_string_with_texture(const char* str, int n)
 {
   // Check if the raster pos is valid.
-  // If it's not, then drawing it results in undefined behaviour (#1006, #1007).
+  // If it's not, then drawing it results in undefined behavior (#1006, #1007).
   GLint valid;
   glGetIntegerv(GL_CURRENT_RASTER_POSITION_VALID, &valid);
   if (!valid) return;

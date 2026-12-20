@@ -730,7 +730,7 @@ void Fl_Table::damage_zone(int r1, int c1, int r2, int c2, int r3, int c3) {
 }
 
 /**
-  Moves the selection cursor a relative number of rows/columns specifed by R/C.
+  Moves the selection cursor a relative number of rows/columns specified by R/C.
   R/C can be positive or negative, depending on the direction to move.
   A value of 0 for R or C prevents cursor movement on that axis.
 

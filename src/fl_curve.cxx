@@ -61,7 +61,7 @@ void Fl_Graphics_Driver::curve(double X0, double Y0,
   int nSeg = int(sqrt(a)/4);
   if (nSeg > 1) {
     if (nSeg > 100) nSeg = 100; // make huge curves not hang forever
-    if (nSeg < 9) nSeg = 9; // make tiny curevs look bearable
+    if (nSeg < 9) nSeg = 9; // make tiny curves look bearable
 
     double e = 1.0/nSeg;
 

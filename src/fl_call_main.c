@@ -27,7 +27,7 @@
  * available if you link to the static library.
  *
  * However, it is possible to build this module separately so you can
- * use it in progams that link to the shared library.
+ * use it in programs that link to the shared library.
  *
  * Currently the debug version of this library will create a console window
  * for your application so you can put printf() statements for debugging or

@@ -1023,7 +1023,7 @@ Fl_Browser_::Fl_Browser_(int X, int Y, int W, int H, const char* L)
 */
 void Fl_Browser_::sort(int flags) {
   //
-  // Simple bubble sort - pure lazyness on my side.
+  // Simple bubble sort - pure laziness on my side.
   //
   int i, j, n = -1, desc = ((flags&FL_SORT_DESCENDING)==FL_SORT_DESCENDING);
   bool caseinsensitive = (flags&FL_SORT_CASEINSENSITIVE);

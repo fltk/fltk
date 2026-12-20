@@ -183,7 +183,7 @@ unsigned Fl_System_Driver::utf8to_mb(const char* src, unsigned srclen, char* dst
     memcpy(dst, src, srclen);
     dst[srclen] = 0;
   } else {
-    // Buffer insufficent or buffer query
+    // Buffer insufficient or buffer query
   }
   return srclen;
 }
@@ -209,7 +209,7 @@ unsigned Fl_System_Driver::utf8from_mb(char* dst, unsigned dstlen, const char* s
     memcpy(dst, src, srclen);
     dst[srclen] = 0;
   } else {
-    // Buffer insufficent or buffer query
+    // Buffer insufficient or buffer query
   }
   return srclen;
 }

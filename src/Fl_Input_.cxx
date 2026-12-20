@@ -305,7 +305,7 @@ void Fl_Input_::drawtext(int X, int Y, int W, int H) {
   Draws the text in the passed bounding box.
 
   This version of `drawtext` allows the user to control whether the widget is
-  drawn as acitive, i.e. with the text cursor, or inactive. This is useful for
+  drawn as active, i.e. with the text cursor, or inactive. This is useful for
   compound widgets where the input should be shown as active when actually
   the container widget is the active one.
 

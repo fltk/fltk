@@ -205,7 +205,7 @@ void fl_draw(
   char symbol[2][255];        // Copy of symbol text at start and end of str
   int symwidth[2];            // Width and height of symbols (always square)
   int symoffset;
-  int symtotal;               // Combined width of both sybols
+  int symtotal;               // Combined width of both symbols
   int imgtotal;               // Width of image if image is to the left or right
   int imgvert = ((align&FL_ALIGN_IMAGE_NEXT_TO_TEXT)==0); // True if image is
                               // above or below text
@@ -470,7 +470,7 @@ void fl_draw(
   \p w to 0 before calling fl_measure() when wrap behavior isn't needed.
 
   \param[in] str nul-terminated string
-  \param[in,out] w call with w=0, or with the prefered width for word wrapping,
+  \param[in,out] w call with w=0, or with the preferred width for word wrapping,
         returns with the width of the string in current font
   \param[out] h height of string in current font
   \param[in] draw_symbols non-zero to enable @@symbol handling [default=1]

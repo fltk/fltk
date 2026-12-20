@@ -545,7 +545,7 @@ void Fl_Text_Buffer::copy(Fl_Text_Buffer * fromBuf, int fromStart,
   /* Prepare the buffer to receive the new text.  If the new text fits in
    the current buffer, just move the gap (if necessary) to where
    the text should be inserted.  If the new text is too large, reallocate
-   the buffer with a gap large enough to accomodate the new text and a
+   the buffer with a gap large enough to accommodate the new text and a
    gap of mPreferredGapSize */
   if (copiedLength > mGapEnd - mGapStart)
     reallocate_with_gap(toPos, copiedLength + mPreferredGapSize);
@@ -1421,7 +1421,7 @@ int Fl_Text_Buffer::insert_(int pos, const char *text, int insertedLength)
   /* Prepare the buffer to receive the new text.  If the new text fits in
    the current buffer, just move the gap (if necessary) to where
    the text should be inserted.  If the new text is too large, reallocate
-   the buffer with a gap large enough to accomodate the new text and a
+   the buffer with a gap large enough to accommodate the new text and a
    gap of mPreferredGapSize */
   if (insertedLength > mGapEnd - mGapStart)
     reallocate_with_gap(pos, insertedLength + mPreferredGapSize);
@@ -2015,7 +2015,7 @@ const char *Fl_Text_Buffer::file_encoding_warning_message =
 
 /*
  Insert text from a file.
- Input file can be of various encodings according to what input fiter is used.
+ Input file can be of various encodings according to what input filter is used.
  utf8_input_filter accepts UTF-8 or CP1252 as input encoding.
  Output is always UTF-8.
  */

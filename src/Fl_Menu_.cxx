@@ -188,7 +188,7 @@ int Fl_Menu_::find_index(const Fl_Menu_Item *item) const {
 
  This method finds a menu item's index position, also traversing submenus, but
  \b not submenu pointers (FL_SUBMENU_POINTER). This is useful if an
- application uses internationalisation and a menu item can not be found
+ application uses internationalization and a menu item can not be found
  using its label. This search is also much faster.
 
  \param cb Find the first item with this callback
@@ -249,7 +249,7 @@ int Fl_Menu_::find_index(const char *pathname) const {
 
  This method finds a menu item in a menu array, also traversing submenus, but
  not submenu pointers. This is useful if an application uses
- internationalisation and a menu item can not be found using its label. This
+ internationalization and a menu item can not be found using its label. This
  search is also much faster.
 
  \param[in] cb find the first item with this callback
@@ -415,7 +415,7 @@ const Fl_Menu_Item* Fl_Menu_::picked(const Fl_Menu_Item* v) {
 /* Scans an array of Fl_Menu_Item's that begins at start, searching for item.
  Returns NULL if item is not found.
  If item is present, returns start, unless item belongs to an
- FL_SUBMENU_POINTER-adressed array of items, in which case the first item of this array is returned.
+ FL_SUBMENU_POINTER-addressed array of items, in which case the first item of this array is returned.
  */
 static Fl_Menu_Item *first_submenu_item(Fl_Menu_Item *item, Fl_Menu_Item *start)
 {

@@ -2219,7 +2219,7 @@ void Fl_Terminal::select_line(int grow) {
   Scroll the display up(+) or down(-) the specified \p rows.
 
   - Negative value scrolls "down", clearing top line, and history unaffected.
-  - Postive value scrolls "up", clearing bottom line, rotating top line into history.
+  - Positive value scrolls "up", clearing bottom line, rotating top line into history.
 */
 void Fl_Terminal::scroll(int rows) {
   // Scroll the ring

@@ -251,7 +251,7 @@ void Fl_SVG_Image::init_(const char *name, const unsigned char *in_data, size_t 
     if (!data) return;
   }
 
-  // now if our data is compressed, we use zlib to infalte it
+  // now if our data is compressed, we use zlib to inflate it
   if (length==0 || length>10) {
     if (data[0] == 0x1f && data[1] == 0x8b) {
 #if defined(HAVE_LIBZ)
