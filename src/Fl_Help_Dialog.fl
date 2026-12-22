@@ -1,7 +1,8 @@
 # data file for the Fltk User Interface Designer (fluid)
-version 1.0500
+version 1.050020
 header_name {../FL/Fl_Help_Dialog.H}
 code_name {.cxx}
+include_guard {}
 comment {//
 // Fl_Help_Dialog dialog for the Fast Light Tool Kit (FLTK).
 //

@@ -144,37 +144,45 @@ void Fl_Help_Dialog::cb_view_(Fl_Help_View* o, void* v) {
 }
 
 Fl_Help_Dialog::Fl_Help_Dialog() {
-  { window_ = new Fl_Double_Window(530, 385, "Help Dialog");
+  { auto* o = window_ = new Fl_Double_Window(530, 385, "Help Dialog");
+    (void)o;
     window_->user_data((void*)(this));
-    { Fl_Group* o = new Fl_Group(10, 10, 511, 25);
-      { back_ = new Fl_Button(10, 10, 25, 25, "@<-");
+    { auto* o = new Fl_Group(10, 10, 511, 25);
+      (void)o;
+      { auto* o = back_ = new Fl_Button(10, 10, 25, 25, "@<-");
+        (void)o;
         back_->tooltip("Show the previous help page.");
-        back_->shortcut(0xff51);
+        back_->shortcut(0x0000ff51);
         back_->labelcolor((Fl_Color)2);
         back_->callback((Fl_Callback*)cb_back_);
       } // Fl_Button* back_
-      { forward_ = new Fl_Button(45, 10, 25, 25, "@->");
+      { auto* o = forward_ = new Fl_Button(45, 10, 25, 25, "@->");
+        (void)o;
         forward_->tooltip("Show the next help page.");
-        forward_->shortcut(0xff53);
+        forward_->shortcut(0x0000ff53);
         forward_->labelcolor((Fl_Color)2);
         forward_->callback((Fl_Callback*)cb_forward_);
       } // Fl_Button* forward_
-      { smaller_ = new Fl_Button(80, 10, 25, 25, "F");
+      { auto* o = smaller_ = new Fl_Button(80, 10, 25, 25, "F");
+        (void)o;
         smaller_->tooltip("Make the help text smaller.");
         smaller_->labelfont(1);
         smaller_->labelsize(10);
         smaller_->callback((Fl_Callback*)cb_smaller_);
       } // Fl_Button* smaller_
-      { larger_ = new Fl_Button(115, 10, 25, 25, "F");
+      { auto* o = larger_ = new Fl_Button(115, 10, 25, 25, "F");
+        (void)o;
         larger_->tooltip("Make the help text larger.");
         larger_->labelfont(1);
         larger_->labelsize(16);
         larger_->callback((Fl_Callback*)cb_larger_);
       } // Fl_Button* larger_
-      { Fl_Group* o = new Fl_Group(350, 10, 171, 25);
+      { auto* o = new Fl_Group(350, 10, 171, 25);
+        (void)o;
         o->box(FL_DOWN_BOX);
         o->color(FL_BACKGROUND2_COLOR);
-        { find_ = new Fl_Input(375, 12, 143, 21, "@search");
+        { auto* o = find_ = new Fl_Input(375, 12, 143, 21, "@search");
+          (void)o;
           find_->tooltip("find text in document");
           find_->box(FL_FLAT_BOX);
           find_->labelsize(13);
@@ -184,12 +192,14 @@ Fl_Help_Dialog::Fl_Help_Dialog() {
         } // Fl_Input* find_
         o->end();
       } // Fl_Group* o
-      { Fl_Box* o = new Fl_Box(150, 10, 190, 25);
+      { auto* o = new Fl_Box(150, 10, 190, 25);
+        (void)o;
         Fl_Group::current()->resizable(o);
       } // Fl_Box* o
       o->end();
     } // Fl_Group* o
-    { view_ = new Fl_Help_View(10, 45, 510, 330);
+    { auto* o = view_ = new Fl_Help_View(10, 45, 510, 330);
+      (void)o;
       view_->box(FL_DOWN_BOX);
       view_->callback((Fl_Callback*)cb_view_);
       Fl_Group::current()->resizable(view_);

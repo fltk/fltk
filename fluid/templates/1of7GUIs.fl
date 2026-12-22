@@ -1,8 +1,9 @@
 # data file for the Fltk User Interface Designer (fluid)
- version 1.0400
- header_name {.h}
+version 1.050020
+header_name {.h}
 code_name {.cxx}
- comment {
+include_guard {}
+comment {
 1 of 7GUIs
 
 7GUIs was been created as a spin-off of the master’s
@@ -17,20 +18,20 @@ https://7guis.github.io/7guis/
 
 Function {} {open
 } {
-Fl_Window {} {
-label Counter open
-xywh {486 292 194 55} type Double resizable visible
-} {
-Fl_Output counter_widget {
-xywh {15 15 80 22}
-code0 {counter_widget->value(0);}
-}
-Fl_Button {} {
-label Count
-callback {int i = counter_widget->ivalue();
+  Fl_Window {} {
+    label Counter open
+    xywh {486 292 194 55} type Double resizable visible
+  } {
+    Fl_Output counter_widget {
+      xywh {15 15 80 22}
+      code3 {counter_widget->value(0);}
+    }
+    Fl_Button {} {
+      label Count
+      callback {int i = counter_widget->ivalue();
 i++;
 counter_widget->value(i);}
-xywh {99 15 80 22}
-}
-}
+      xywh {99 15 80 22}
+    }
+  }
 }

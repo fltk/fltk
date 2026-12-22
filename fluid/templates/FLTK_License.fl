@@ -1,7 +1,8 @@
 # data file for the Fltk User Interface Designer (fluid)
-version 1.0401
+version 1.050020
 header_name {.h}
 code_name {.cxx}
+include_guard {}
 comment {//
 // @INSTANCE@ for the Fast Light Tool Kit (FLTK).
 //

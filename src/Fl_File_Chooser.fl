@@ -1,5 +1,5 @@
 # data file for the Fltk User Interface Designer (fluid)
-version 1.0500
+version 1.050020
 header_name {../FL/Fl_File_Chooser.H}
 code_name {.cxx}
 include_guard {}
@@ -89,7 +89,7 @@ Determines the type of file chooser presented to the user.
 fileList->deselect();
 hide();} open selected
       private xywh {467 276 490 380} type Double resizable
-      code0 {if (title) window->label(title);} modal visible
+      code3 {if (title) window->label(title);} modal visible
     } {
       Fl_Group {} {open
         private xywh {10 10 470 25}
@@ -98,19 +98,19 @@ hide();} open selected
           label {Show:}
           callback {showChoiceCB();} open
           private xywh {65 10 215 25} down_box BORDER_BOX labelfont 1 resizable
-          code0 {showChoice->label(show_label);}
+          code3 {showChoice->label(show_label);}
         } {}
         Fl_Menu_Button favoritesButton {
           label Favorites
           callback {favoritesButtonCB();} open
           private xywh {290 10 155 25} down_box BORDER_BOX align 20
-          code0 {favoritesButton->label(favorites_label);}
+          code3 {favoritesButton->label(favorites_label);}
         } {}
         Fl_Button newButton {
           callback {newdir();}
           image {new.xbm} compress_image 0 xywh {455 10 25 25} labelsize 8
           code0 {\#include <FL/Fl_Preferences.H>}
-          code1 {o->tooltip(new_directory_tooltip);}
+          code3 {o->tooltip(new_directory_tooltip);}
         }
       }
       Fl_Tile {} {
@@ -141,13 +141,13 @@ hide();} open selected
             label Preview
             callback {preview(previewButton->value());}
             xywh {10 275 105 20} down_box DOWN_BOX shortcut 0x80070 value 1
-            code0 {previewButton->label(preview_label);}
+            code3 {previewButton->label(preview_label);}
           }
           Fl_Check_Button showHiddenButton {
             label {Show hidden files}
             callback {showHidden(showHiddenButton->value());}
             xywh {115 275 140 20} down_box DOWN_BOX
-            code0 {showHiddenButton->label(hidden_label);}
+            code3 {showHiddenButton->label(hidden_label);}
           }
           Fl_Box {} {
             private xywh {255 275 225 20} resizable
@@ -156,12 +156,12 @@ hide();} open selected
         Fl_File_Input fileName {
           callback {fileNameCB();}
           private xywh {115 300 365 35} labelfont 1 when 8 resizable
-          code0 {fileName->when(FL_WHEN_CHANGED | FL_WHEN_ENTER_KEY_ALWAYS);}
+          code3 {fileName->when(FL_WHEN_CHANGED | FL_WHEN_ENTER_KEY_ALWAYS);}
         }
         Fl_Box {} {
           label {Filename:}
           private xywh {10 310 105 25} labelfont 1 align 24
-          code0 {o->label(filename_label);}
+          code3 {o->label(filename_label);}
         }
         Fl_Group {} {open
           private xywh {10 345 470 25}
@@ -175,7 +175,7 @@ if (callback_)
   (*callback_)(this, data_);}
             private xywh {313 345 85 25}
             code0 {\#include <FL/fl_ask.H>}
-            code1 {okButton->label(fl_ok);}
+            code3 {okButton->label(fl_ok);}
           }
           Fl_Button cancelButton {
             label Cancel
@@ -183,7 +183,7 @@ if (callback_)
 fileList->deselect();
 hide();}
             private xywh {408 345 72 25}
-            code0 {o->label(fl_cancel);}
+            code3 {o->label(fl_cancel);}
           }
           Fl_Box {} {
             private xywh {10 345 30 25} resizable
@@ -194,7 +194,7 @@ hide();}
     Fl_Window favWindow {
       label {Manage Favorites}
       private xywh {0 0 355 150} type Double hide resizable
-      code0 {favWindow->label(manage_favorites_label);} modal size_range {181 150 0 0}
+      code3 {favWindow->label(manage_favorites_label);} modal size_range {181 150 0 0}
     } {
       Fl_File_Browser favList {
         callback {favoritesCB(favList);}
@@ -226,14 +226,14 @@ hide();}
           label Cancel
           callback {favWindow->hide();}
           private xywh {273 115 72 25}
-          code0 {favCancelButton->label(fl_cancel);}
+          code3 {favCancelButton->label(fl_cancel);}
         }
         Fl_Return_Button favOkButton {
           label Save
           callback {favoritesCB(favOkButton);}
           private xywh {181 115 79 25}
           code0 {\#include <FL/fl_ask.H>}
-          code1 {favOkButton->label(save_label);}
+          code3 {favOkButton->label(save_label);}
         }
         Fl_Box {} {
           xywh {10 115 161 25} resizable
