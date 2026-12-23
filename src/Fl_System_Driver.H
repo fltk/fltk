@@ -79,7 +79,7 @@ public:
 public:
   virtual ~Fl_System_Driver();
 
-  // To save initialisation time, don't make these virtual.
+  // To save initialization time, don't make these virtual.
   static const char *shift_name() { return fl_local_shift; }
   static const char *meta_name() { return fl_local_meta; }
   static const char *alt_name() { return fl_local_alt; }

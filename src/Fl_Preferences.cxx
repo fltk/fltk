@@ -136,7 +136,7 @@
  ; A key can be numeric, but the numeric value has no special meaning
  3:Test3
  ; Short binary data block. Data is written verbatim,
- ; CPU endianess has no meaning here
+ ; CPU endianness has no meaning here
  binFoo:2387efcd
  ; A long binary data block, generating wrapped lines
  binFoo2:7c0802a6bfc1fff8900100089421ff707c3e0b78429f00057fe802a6381e
@@ -286,7 +286,7 @@ Fl_Preferences::Root Fl_Preferences::filename( char *buffer, size_t buffer_size,
 
  Groups and key/value pairs can be read and written randomly. Reading undefined
  values will return the default value. Writing undefined values will create
- all required groups and key/vlaue pairs.
+ all required groups and key/value pairs.
 
  This constructor creates the <i>base</i> instance for all following entries
  and reads the database from disk into memory if it exists.

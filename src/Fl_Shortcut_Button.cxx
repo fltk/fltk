@@ -82,7 +82,7 @@ Fl_Shortcut Fl_Shortcut_Button::value() {
 // Default shortcut settings are disabled until successful review of the UI
 /* *
  Set the default shortcut.
- If set, and additional 'reverse' button apears that the user can click to
+ If set, an additional 'reverse' button appears that the user can click to
  reset the shortcut to some default value (including 0).
  \param[in] shortcut encoded as key and modifier
  */

@@ -685,7 +685,7 @@ void Fl_GTK_Native_File_Chooser_Driver::preset_for_saving() {
     // set directory and file name in the GTK chooser
     std::string base = fl_filename_path_str(preset);
     fl_gtk_file_chooser_set_current_folder((GtkFileChooser *)gtkw_ptr, base.c_str());
-    // This does not slect the file, so we comment it out:
+    // This does not select the file, so we comment it out:
     // fl_gtk_file_chooser_set_filename ((GtkFileChooser *)gtkw_ptr, preset);
     fl_gtk_file_chooser_set_current_name ((GtkFileChooser *)gtkw_ptr, fl_filename_name(_preset_file));
   } else if (preset[0]) {

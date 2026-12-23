@@ -803,10 +803,10 @@ Enables or disables Tab key focus navigation.
 
 When disabled (default), tab characters are inserted into
 Fl_Text_Editor. Only the mouse can change focus.  This behavior is
-desireable when Fl_Text_Editor is used, e.g. in a source code editor.
+desirable when Fl_Text_Editor is used, e.g. in a source code editor.
 
 When enabled, Tab navigates focus to the next widget, and Shift-Tab
-navigates focus to the previous widget. This behavior is desireable
+navigates focus to the previous widget. This behavior is desirable
 when Fl_Text_Editor is used e.g. in a database input form.
 
 Currently, this method is implemented as a convenience method

@@ -252,7 +252,7 @@ Fl_GIF_Image::Fl_GIF_Image() :
   Internally used method to read from the LZW compressed data
   stream 'rdr' and decode it to 'Image' buffer.
 
-  NOTE: This methode has been extracted from load_gif_()
+  NOTE: This method has been extracted from load_gif_()
         in order to make the code more read/hand-able.
 
 */
@@ -477,7 +477,7 @@ static char ** convert_to_xpm(uchar *Image, int Width, int Height, ColorMap &CMa
   wcout 2022/01/20 - Added animated GIF support:
   If the load_gif_() method is called with 'anim=true', then not only the first
   image is decoded (as with Fl_GIF_Image), but all contained images are read.
-  The new Fl_Anim_GIF_Image class is derived from Fl_GIF_Image and utilises this
+  The new Fl_Anim_GIF_Image class is derived from Fl_GIF_Image and utilizes this
   feature in order to avoid code duplication of the GIF decoding routines.
   The first image is in this case (additionally) stored in the usual way as described
   above (making the Fl_Anim_GIF_Image a normal Fl_GIF_Image too).
@@ -656,7 +656,7 @@ void Fl_GIF_Image::load_gif_(Fl_Image_Reader &rdr, bool anim/*=false*/)
         Fl::warning("%s does not have a color table, using default.\n", rdr.name());
         BitsPerPixel = CodeSize - 1;
         ColorMapSize = 1 << BitsPerPixel;
-        // If LZW inital Code Size was not [2,8] ColorMapSize is out of bounds
+        // If LZW initial Code Size was not [2,8] ColorMapSize is out of bounds
         if (ColorMapSize < 2 || ColorMapSize > 256) ColorMapSize = 2; // invalid: use minimum
         CMap.Red[0] = CMap.Green[0] = CMap.Blue[0] = 0;    // black
         CMap.Red[1] = CMap.Green[1] = CMap.Blue[1] = 255;  // white

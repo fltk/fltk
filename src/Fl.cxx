@@ -2515,7 +2515,7 @@ float Fl::screen_scale(int n) {
 
  Calculate the scale of the windows and their graphics on a screen in relation
  to the initial scale of the screen. The initial scale is the scale of the
- screen when the application was started. This is the samle value that is
+ screen when the application was started. This is the same value that is
  shown in the transient popup windows during interactive app scaling.
 
  \param[in] n screen index between 0 and Fl::screen_count() - 1

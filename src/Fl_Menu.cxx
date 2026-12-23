@@ -88,7 +88,7 @@ struct Menu_State
   // true for tall (non-sub-)menu positioned by constraints (e.g., Wayland)
   bool is_huge = false;
 
-  // menu item under the mouse pinter or selected by keyboard, or nullptr
+  // menu item under the mouse pointer or selected by keyboard, or nullptr
   const Fl_Menu_Item* current_item = nullptr;
 
   // index of the menu window that contains the current_item
@@ -711,7 +711,7 @@ bool Menu_State::create_submenu(const Fl_Rect &r, Menu_Window& cw, const Fl_Menu
 
 /* Delete all menu windows beyond the selected one.
   This deletes menus in the list that are beyond the selected menu window w.
-  It also fakes a menubar button entry by only showing the title of an emty menu.
+  It also fakes a menubar button entry by only showing the title of an empty menu.
   \param[in] cw the selected menu window
   \param[in] m the selected menu item within the menu window
 */
@@ -802,9 +802,9 @@ Menu_Window::Menu_Window(const Fl_Menu_Item* m, int X, int Y, int Wp, int Hp,
 
   int shortcuts_w = 0;  // maximum width in pixels of all shortcut texts w/o modifiers
   int modifiers_w = 0;  // maximum width of all shortcut modifiers texts
-  int titile_w = 0;     // width of the title window
+  int title_w = 0;      // width of the title window
   int title_h = 0;      // height of the title window
-  if (t) titile_w = t->measure(&title_h, button) + 12;
+  if (t) title_w = t->measure(&title_h, button) + 12;
   int W = 0;
   if (m) for (; m->text; m = m->next()) {
     int hh;
@@ -838,7 +838,7 @@ Menu_Window::Menu_Window(const Fl_Menu_Item* m, int X, int Y, int Wp, int Hp,
   int BW = Fl::box_dx(box());
   W += shortcuts_w+modifiers_w+2*BW+7;
   if (Wp > W) W = Wp;
-  if (titile_w > W) W = titile_w;
+  if (title_w > W) W = title_w;
 
   if (X < scr_x) X = scr_x;
   // this change improves popup submenu positioning at right screen edge,
@@ -881,11 +881,11 @@ Menu_Window::Menu_Window(const Fl_Menu_Item* m, int X, int Y, int Wp, int Hp,
     if (menubar_title) {
       int dy = Fl::box_dy(button->box())+1;
       int ht = button->h()-dy*2;
-      title = new Menu_Title_Window(tx, ty-ht-dy, titile_w, ht, t, true);
+      title = new Menu_Title_Window(tx, ty-ht-dy, title_w, ht, t, true);
     } else {
       int dy = 2;
       int ht = title_h+2*BW+3;
-      title = new Menu_Title_Window(X, Y-ht-dy, titile_w, ht, t);
+      title = new Menu_Title_Window(X, Y-ht-dy, title_w, ht, t);
     }
   } else {
     title = 0;
@@ -1708,7 +1708,7 @@ const Fl_Menu_Item* Fl_Menu_Item::find_shortcut(int* ip, const bool require_alt)
  one of the items shortcut, that item is returned.  If the keystroke
  does not match any shortcuts then NULL is returned.  This only
  matches the shortcut() fields, not the letters in the title
- preceeded by '
+ preceded by '
  */
 const Fl_Menu_Item* Fl_Menu_Item::test_shortcut() const {
   const Fl_Menu_Item* m = this;

@@ -31,7 +31,7 @@
  */
 char *fl_strdup(const char *s) {
   // Note: don't move this into Fl_System_Driver, as it needs to be available
-  // at initialisation time before the system driver is loaded.
+  // at initialization time before the system driver is loaded.
 #  if defined(_WIN32) && !defined(__CYGWIN__) && !defined(__MINGW32__)
   return ::_strdup(s);
 #  else

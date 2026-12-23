@@ -319,7 +319,7 @@ int Fl_Tabs::hit_close(Fl_Widget *o, int event_x, int event_y) {
       // never hit the "close" button on a compressed tab unless it's the active one
       if (tab_flags[i] & 1)
         return 0;
-      // did we hit the area of teh "x"?
+      // did we hit the area of the "x"?
       int tab_x = tab_pos[i] + tab_offset + x();
       return (   (event_x >= tab_x)
               && (event_x <  tab_x + (labelsize()+EXTRASPACE+EXTRAGAP)/2) );
@@ -745,7 +745,7 @@ Fl_Widget* Fl_Tabs::value() {
   other children will be hidden. The method returns 1 if the value was changed,
   and 0 if the specified value was already set.
 
-  \param[in] newvalue a poiner to a child widget
+  \param[in] newvalue a pointer to a child widget
   \return 1 if a different tab was chosen
   \return 0 if there was no change (new value already set)
 */
@@ -806,7 +806,7 @@ void Fl_Tabs::draw() {
   //                      Fl_Tabs uses this to indicate that the tabs area needs a full redraw
   //  FL_DAMAGE_SCROLL  : this is used as a custom flag in various widgets
   //                      Fl_Tabs uses FL_DAMAGE_EXPOSE to indicate that the
-  //                      tabs bar needs repositioning and teh tabs must be
+  //                      tabs bar needs repositioning and the tabs must be
   //                      redrawn
   //  FL_DAMAGE_ALL     : just recalculate and redraw everything
 

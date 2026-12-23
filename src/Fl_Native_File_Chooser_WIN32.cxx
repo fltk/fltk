@@ -431,7 +431,7 @@ int Fl_WinAPI_Native_File_Chooser_Driver::showfile() {
     _ofn_ptr->lpstrFilter = NULL;
   }
   // PRESET FILE
-  //     If set, supercedes _directory. See KB Q86920 for details
+  //     If set, supersedes _directory. See KB Q86920 for details
   //     XXX: this doesn't preselect the item in the listview.. why?
   //
   if ( _preset_file ) {

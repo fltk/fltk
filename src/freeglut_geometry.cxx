@@ -109,7 +109,7 @@ void glutSolidCube( GLdouble dSize )
 }
 
 /*
- * Compute lookup table of cos and sin values forming a cirle
+ * Compute lookup table of cos and sin values forming a circle
  *
  * Notes:
  *    It is the responsibility of the caller to free these tables

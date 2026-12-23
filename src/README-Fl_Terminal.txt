@@ -78,7 +78,7 @@ Those classes being:
                      |<----------------->|
                            ring_cols
 
-        So it's basically a single continguous array of Utf8Char instances
+        So it's basically a single contiguous array of Utf8Char instances
         where any character can be accessed by index# using the formula:
 
                 ring_chars[ (row*ring_cols)+col ]
@@ -346,7 +346,7 @@ Resizing currently follows xterm(1) style behavior:
             4│ ▒                │   │
              └──────────────────┘ ──╯
 
-These case numbers (CASE 1 tru 4) are referenced in the source code for
+These case numbers (CASE 1 through 4) are referenced in the source code for
 Fl_Terminal::refit_disp_to_screen(void).
 
 

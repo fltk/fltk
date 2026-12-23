@@ -22,7 +22,7 @@
 
 // Besides being a useful object on it's own, the Fl_Color_Chooser was
 // an attempt to make a complex composite object that could be easily
-// imbedded into a user interface.  If you wish to make complex objects
+// embedded into a user interface.  If you wish to make complex objects
 // of your own, be sure to read this code.
 
 // The function fl_color_chooser() creates a window containing a color

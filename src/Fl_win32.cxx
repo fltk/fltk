@@ -887,7 +887,7 @@ void Fl_WinAPI_Screen_Driver::paste(Fl_Widget &receiver, int clipboard, const ch
         GetEnhMetaFileHeader((HENHMETAFILE)h, sizeof(header), &header); // get structure containing metafile dimensions
         width = (header.rclFrame.right - header.rclFrame.left + 1);     // in .01 mm units
         height = (header.rclFrame.bottom - header.rclFrame.top + 1);
-        HDC hdc = GetDC(NULL); // get unit correspondance between .01 mm and screen pixels
+        HDC hdc = GetDC(NULL); // get unit correspondence between .01 mm and screen pixels
         int hmm = GetDeviceCaps(hdc, HORZSIZE);
         int hdots = GetDeviceCaps(hdc, HORZRES);
         ReleaseDC(NULL, hdc);
@@ -1845,7 +1845,7 @@ content  key    keyboard layout
         POINTS pts = MAKEPOINTS(lParam);
         Fl_Window_Driver *wd = Fl_Window_Driver::driver(window);
         Fl_WinAPI_Screen_Driver *sd = (Fl_WinAPI_Screen_Driver *)Fl::screen_driver();
-        // detect when window centre changes screen
+        // detect when window center changes screen
         int olds = wd->screen_num();
         // Issue #1097: when a fullscreen window is restored to its size, it receives first a WM_MOVE
         // and then a WM_SIZE, so it still has its fullscreen size at the WM_MOVE event, which defeats
@@ -2808,19 +2808,19 @@ int Fl_WinAPI_Window_Driver::set_cursor(Fl_Cursor c) {
         break;
       case FL_CURSOR_NE:
       case FL_CURSOR_SW:
-      // FIXME: Dito.
+      // FIXME: Ditto.
       case FL_CURSOR_NESW:
         n = IDC_SIZENESW;
         break;
       case FL_CURSOR_E:
       case FL_CURSOR_W:
-      // FIXME: Dito.
+      // FIXME: Ditto.
       case FL_CURSOR_WE:
         n = IDC_SIZEWE;
         break;
       case FL_CURSOR_SE:
       case FL_CURSOR_NW:
-      // FIXME: Dito.
+      // FIXME: Ditto.
       case FL_CURSOR_NWSE:
         n = IDC_SIZENWSE;
         break;

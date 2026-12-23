@@ -443,7 +443,7 @@ const char *fl_password(const char *fmt, const char *defstr, ...) {
 
   \code #include <FL/fl_ask.H> \endcode
 
-  \param[in] maxchar  input lenght limit in chars, 0 = no limit
+  \param[in] maxchar  input length limit in chars, 0 = no limit
   \param[in] fmt can be used as an sprintf-like format and variables for the message text
   \param[in] defstr defines the default returned string if no text is entered
 

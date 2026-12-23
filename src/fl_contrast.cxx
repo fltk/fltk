@@ -228,7 +228,7 @@ int fl_contrast_level() {
     in higher contrast, i.e. the algorithm switches "earlier" to
     black or white mode.
 
-  - FL_CONTRAST_CIELAB: defaut level is 39 which appears to be a good
+  - FL_CONTRAST_CIELAB: default level is 39 which appears to be a good
     value. The higher the level is, the more contrast is to be expected.
     Values in the range below 39 accept lower contrast and values above
     39 switch "earlier" to black or white. Values between 36 and 46 may

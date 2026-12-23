@@ -242,7 +242,7 @@ void Fl::awake(void *v) {
  \note If user_data points to dynamically allocated memory, it is the
  responsibility of the caller to ensure that the memory is valid until the
  callback is executed. The callback will be executed during the main thread's
- next event handling cycle, but depending on the sytems load, this may take
+ next event handling cycle, but depending on the system load, this may take
  several seconds.
 
  \return 0 if the callback was successfully scheduled
@@ -314,7 +314,7 @@ void* Fl::thread_message() {
   will return non-zero if threading is not available on the platform.
 
   Child threads enclose calls to FLTK functions between Fl::lock() and
-  Fl::unlock() accessing FLTK. When a child thread has finshed accessing FLTK
+  Fl::unlock() accessing FLTK. When a child thread has finished accessing FLTK
   and wants the main thread to update the UI, it should call Fl::awake().
 
   Child threads can never create, show, or hide windows.

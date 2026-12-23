@@ -711,7 +711,7 @@ void Fl_Help_View::Impl::free_data() {
 
 /**
   \brief Find out if the mouse is over a hyperlink and return the link data.
-  \parm[in] xx, yy Pixel coordinates inside the widget.
+  \param[in] xx, yy Pixel coordinates inside the widget.
   \return Shared pointer to the link if found, nullptr otherwise.
  */
 std::shared_ptr<Fl_Help_View::Impl::Link> Fl_Help_View::Impl::find_link(int xx, int yy)
@@ -826,7 +826,7 @@ Fl_Help_View::Impl::Text_Block *Fl_Help_View::Impl::add_block(
 
 
 /**
-  \brief Add a new link and its postion on screen to the link list.
+  \brief Add a new link and its position on screen to the link list.
   \param[in] link a filename, followed by a hash and a target. All parts are optional.
   \param[in] xx, yy, ww, hh bounding box of the link text on screen
  */
@@ -1777,7 +1777,7 @@ void Fl_Help_View::Impl::format_table(
                 pre,                                    // <PRE> text?
                 needspace;                              // Need whitespace?
   Edit_Buffer   buf;                                    // Text buffer
-  std::string   attr;                                // Other attribute
+  std::string   attr;                                   // Other attribute
   std::string   wattr;                                  // WIDTH attribute
   std::string   hattr;                                  // HEIGHT attribute
   const char    *ptr,                                   // Pointer into table
@@ -1786,7 +1786,7 @@ void Fl_Help_View::Impl::format_table(
   int           minwidths[MAX_COLUMNS];                 // Minimum widths for each column
   Fl_Font       font;
   Fl_Fontsize   fsize;                                  // Current font and size
-  Fl_Color      fcolor;                                 // Currrent font color
+  Fl_Color      fcolor;                                 // Current font color
 
   DEBUG_FUNCTION(__LINE__,__FUNCTION__);
 
@@ -2480,7 +2480,7 @@ int Fl_Help_View::Impl::get_length(const std::string& l) {
   - &word; style characters mess up our count inside a word boundary
   - we can only select words, no individual characters
   - no dragging of the selection into another widget
-  - we are using the draw() function to measure screen postion of text
+  - we are using the draw() function to measure screen position of text
     by rerouting the code via draw_mode_. Some drawing functions are
     still called which is slow and requires a fake graphics context.
     It may help to get rid of those calls if not in DRAW mode.

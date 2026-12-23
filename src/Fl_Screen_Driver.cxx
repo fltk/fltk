@@ -805,7 +805,7 @@ int Fl_Screen_Driver::XParseGeometry(const char* string, int* x, int* y,
    geometry specification. */
   if (*strind != '\0') return (0);
 
-  // apply all teh values that were actually set
+  // apply all the values that were actually set
   if (mask & fl_XValue)
     *x = tempX;
   if (mask & fl_YValue)

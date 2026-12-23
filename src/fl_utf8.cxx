@@ -1462,11 +1462,11 @@ int fl_wcwidth_(unsigned int ucs) {
 
   Depending on build options, this function may map C1 control
   characters (0x80 to 0x9f) to CP1252, and return the width of
-  that character instead. This is not the same behaviour as
+  that character instead. This is not the same behavior as
   fl_wcwidth_(unsigned int ucs) .
 
   Note that other control characters and DEL will still return -1,
-  so if you want different behaviour, you need to test for those
+  so if you want different behavior, you need to test for those
   characters before calling fl_wcwidth(), and handle them separately.
 */
 int fl_wcwidth(const char* src) {
@@ -1607,7 +1607,7 @@ unsigned fl_utf8to_mb(const char* src, unsigned srclen, char* dst, unsigned dstl
       memcpy(dst, src, srclen);
       dst[srclen] = 0;
     } else {
-      /* Buffer insufficent or buffer query */
+      /* Buffer insufficient or buffer query */
     }
     return srclen;
   }
@@ -1639,7 +1639,7 @@ unsigned fl_utf8from_mb(char* dst, unsigned dstlen, const char* src, unsigned sr
       memcpy(dst, src, srclen);
       dst[srclen] = 0;
     } else {
-      /* Buffer insufficent or buffer query */
+      /* Buffer insufficient or buffer query */
     }
     return srclen;
   }
@@ -1775,7 +1775,7 @@ const char *fl_utf8_previous_composed_char(const char *from, const char *begin) 
 
   The input string \p str (UTF-8) need not be nul-terminated.
 
-  The ouput string (return value) is nul-terminated if
+  The output string (return value) is nul-terminated if
     - the original string was valid and nul-terminated (not changed), or
     - the original string contained invalid UTF-8 characters and was re-encoded.
   Its length is returned in \p len.

@@ -575,7 +575,7 @@ void Fl_Tree::calc_dimensions() {
   _tow = w() - Fl::box_dw(box());
   _toh = h() - Fl::box_dh(box());
 
-  // Scrollbar visiblity + positions
+  // Scrollbar visibility + positions
   //    Calc this ONLY if tree_h and tree_w have been calculated.
   //    Zero values for these indicate calc in progress, but not done yet.
   //

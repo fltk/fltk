@@ -138,7 +138,7 @@ void fl_overlay_rect(int x, int y, int w, int h) {
     if (x==px && y==py && w==pw && h==ph) return;
     erase_current_rect();
   }
-  // Width and hight must be positive, swap with coordinates if needed
+  // Width and height must be positive, swap with coordinates if needed
   if (w < 0) {x += w; w = -w;}
   if (h < 0) {y += h; h = -h;}
   // Clip the overlay to the window rect, or reading the background will fail

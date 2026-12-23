@@ -229,7 +229,7 @@ void Fl_Window_Driver::resize_after_scale_change(int ns, float old_f, float new_
     W = pWindow->w(); H = pWindow->h();
     int sX, sY, sW, sH;
     Fl::screen_xywh(sX, sY, sW, sH, ns); // bounding box of new screen
-    const int d = 5; // make sure new window centre is located in new screen
+    const int d = 5; // make sure new window center is located in new screen
     if (X+W/2 < sX) X = sX-W/2+d;
     else if (X+W/2 > sX+sW-1) X = sX+sW-1-W/2-d;
     if (Y+H/2 < sY) Y = sY-H/2+d;

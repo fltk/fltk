@@ -2238,7 +2238,7 @@ int fl_handle(const XEvent& thisevent)
     Window cr; int X, Y, W = actual.width, H = actual.height;
     XTranslateCoordinates(fl_display, fl_xid(window), actual.root,
                           0, 0, &X, &Y, &cr);
-#if USE_XFT || FLTK_USE_CAIRO // detect when window centre changes screen
+#if USE_XFT || FLTK_USE_CAIRO // detect when window center changes screen
     Fl_X11_Screen_Driver *d = (Fl_X11_Screen_Driver*)Fl::screen_driver();
     Fl_X11_Window_Driver *wd = Fl_X11_Window_Driver::driver(window);
     int olds = wd->screen_num();

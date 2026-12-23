@@ -419,7 +419,7 @@ void Fl_Anim_GIF_Image::FrameInfo::resize(int W, int H) {
 
 
 void Fl_Anim_GIF_Image::FrameInfo::scale_frame(int frame) {
-  // Do the actual scaling after a resize if neccessary
+  // Do the actual scaling after a resize if necessary
   int new_w = optimize_mem ? frames[frame].w : canvas_w;
   int new_h = optimize_mem ? frames[frame].h : canvas_h;
   if (frames[frame].scalable &&
@@ -883,7 +883,7 @@ void Fl_Anim_GIF_Image::frame(int frame) {
  be read from memory.
 
  \param[in] name      path and name of GIF file in the file system, ignored
-                      when reading from memeory
+                      when reading from memory
  \param[in] imgdata   pointer to the start of the GIF image in memory, or
                       \c NULL to read from a file
  \param[in] imglength length of the GIF image in memory, or \c 0
@@ -900,7 +900,7 @@ int Fl_Anim_GIF_Image::frame_count(const char *name, const unsigned char *imgdat
 
 /** Return the frame position of a frame.
 
- Usefull only if loaded with 'optimize_mem' and
+ Useful only if loaded with 'optimize_mem' and
  the animation also has size optimized frames.
 
  \param[in] frame index into frame list
@@ -915,7 +915,7 @@ int Fl_Anim_GIF_Image::frame_x(int frame) const {
 
 /** Return the frame position of a frame.
 
- Usefull only if loaded with 'optimize_mem' and
+ Useful only if loaded with 'optimize_mem' and
  the animation also has size optimized frames.
 
  \param[in] frame index into frame list
@@ -930,7 +930,7 @@ int Fl_Anim_GIF_Image::frame_y(int frame) const {
 
 /** Return the frame dimensions of a frame.
 
- Usefull only if loaded with 'optimize_mem' and
+ Useful only if loaded with 'optimize_mem' and
  the animation also has size optimized frames.
 
  \param[in] frame index into frame list
@@ -945,7 +945,7 @@ int Fl_Anim_GIF_Image::frame_w(int frame) const {
 
 /** Return the frame dimensions of a frame.
 
- Usefull only if loaded with 'optimize_mem' and
+ Useful only if loaded with 'optimize_mem' and
  the animation also has size optimized frames.
 
  \param[in] frame index into frame list
@@ -1012,7 +1012,7 @@ Fl_Image *Fl_Anim_GIF_Image::image(int frame_) const {
 /** Check if this is a valid animation with more than one frame.
 
  The \c is_animated() method is just a convenience method for testing the valid
- flag and the frame count beeing greater 1.
+ flag and the frame count being greater than 1.
 
  \return true if the animation is valid and has multiple frames.
  */
@@ -1134,7 +1134,7 @@ void Fl_Anim_GIF_Image::on_extension_data(Fl_GIF_Image::GIF_FRAME &gf) {
 
  If \ref DONT_RESIZE_CANVAS is not set, the canvas widget will also be resized.
 
- \param[in] w, h new size of teh naimtion frames
+ \param[in] w, h new size of the animation frames
  */
 Fl_Anim_GIF_Image& Fl_Anim_GIF_Image::resize(int w, int h) {
   int W(w);

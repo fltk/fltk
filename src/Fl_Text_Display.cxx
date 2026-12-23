@@ -1202,7 +1202,7 @@ int Fl_Text_Display::in_selection( int X, int Y ) const {
  for rectangular selections and code written before continuous wrap mode,
  which thinks that the unconstrained column is the number of characters
  from the last newline.  Obviously this is time consuming, because it
- invloves character re-counting.
+ involves character re-counting.
 
  \param row
  \param column
@@ -1382,7 +1382,7 @@ int Fl_Text_Display::move_up() {
   /* move the cursor */
   insert_position( newPos );
 
-  /* if a preferred column wasn't aleady established, establish it */
+  /* if a preferred column wasn't already established, establish it */
   mCursorPreferredXPos = xPos;
   return 1;
 }
@@ -1465,7 +1465,7 @@ int Fl_Text_Display::count_lines(int startPos, int endPos,
 
    The optimized code is several magnitudes faster and makes scrolling and
    window resizing of long texts quite responsive. There is a slight but IMHO
-   tollerable drawback: when walking huge files using arrow up and down, the
+   tolerable drawback: when walking huge files using arrow up and down, the
    text display sometimes jumps 2 or 3 lines instead of 1, but the overall
    buffer stays intact as well as the scroll position.
    */
@@ -1486,7 +1486,7 @@ int Fl_Text_Display::count_lines(int startPos, int endPos,
       nLines += buffer()->estimate_lines(startPos, tmpEnd, avgCharsPerLine);
       startPos = tmpEnd;
     }
-    // second segement, count displayed liens
+    // second segment, count displayed lines
     if (startPos < endPos && startPos < mLastChar) {
       // Precisse line counting only for visible text:
       int tmpEnd = endPos<lastVisibleChar ? endPos : lastVisibleChar;
@@ -1496,7 +1496,7 @@ int Fl_Text_Display::count_lines(int startPos, int endPos,
       nLines += retLines;
       startPos = tmpEnd;
     }
-    // third segement is everything after displayed lines
+    // third segment is everything after displayed lines
     if (startPos < endPos && startPos >= lastVisibleChar) {
       nLines += buffer()->estimate_lines(startPos, endPos, avgCharsPerLine);
     }
@@ -2069,7 +2069,7 @@ int Fl_Text_Display::handle_vline(
    'Te', because advanced typesetting moves the 'e' slightly to the left below
    the 'T').
 
-   To acommodate this, FLTK uses slightly different routines for a true style
+   To accommodate this, FLTK uses slightly different routines for a true style
    change vs. a change in highlighting only.
    */
   int i, X, startIndex, startStyle, style, charStyle;
@@ -2123,7 +2123,7 @@ int Fl_Text_Display::handle_vline(
     // draw the line
     style = position_style(lineStartPos, lineLen, 0);
     for (i=0; i<lineLen; ) {
-      currChar = lineStr[i]; // one byte is enough to handele tabs and other cases
+      currChar = lineStr[i]; // one byte is enough to handle tabs and other cases
       int len = fl_utf8len1(currChar);
       if (len<=0) len = 1; // OUCH!
       charStyle = position_style(lineStartPos, lineLen, i);
@@ -2797,7 +2797,7 @@ int Fl_Text_Display::xy_to_position( int X, int Y, int posType ) const {
  means translate the position to the nearest character cell.
 
  \param X, Y pixel coordinates
- \param[out] row, column neares row and column
+ \param[out] row, column nearest row and column
  \param posType CURSOR_POS or CHARACTER_POS
  */
 void Fl_Text_Display::xy_to_rowcol( int X, int Y, int *row,
@@ -4051,7 +4051,7 @@ void Fl_Text_Display::draw(void) {
 // GitHub Issue #196: internal selection and visible selection can run out of
 // sync, giving the user unexpected keyboard selection. The code block below
 // captures that and fixes it.
-// - set pos to the drag target postion or -1 if we don't know
+// - set pos to the drag target position or -1 if we don't know
 // - if pos is -1, and key is not -1, key can be set to indicate a direction
 //   (e.g. FL_Left)
 // return 0 if nothing changed, return 1 if dragPos or mCursorPos were modified
@@ -4459,7 +4459,7 @@ int Fl_Text_Display::handle(int event) {
  Convert an x pixel position into a column number.
  The width of a column is calculated as the average width of a few
  representative characters, giving a good estimate for proportional fonts.
- This method does not take the possition of the scroll bars into account.
+ This method does not take the position of the scroll bars into account.
  \param[in] x offset to the left edge of the text in FLTK units.
  \return approximation to the corresponding text column
  \see col_to_x()

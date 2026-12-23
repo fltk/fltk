@@ -1982,7 +1982,7 @@ static int fake_X_wm(Fl_Window* w,int &X,int &Y, int &bt,int &bx, int &by) {
   // that we want to avoid when positioning our window, namely the Dock and the
   // top menu bar (and even more stuff in 10.4 Tiger). So we will go through the
   // list of all available screens and find the one that this window is most
-  // likely to go to, and then reposition it to fit withing the 'good' area.
+  // likely to go to, and then reposition it to fit within the 'good' area.
   //  Rect r;
   // find the screen, that the center of this window will fall into
   int R = X+W, B = Y+H; // right and bottom
@@ -4477,7 +4477,7 @@ char *Fl_Darwin_System_Driver::preference_rootnode(Fl_Preferences * /*prefs*/, F
       break;
     case Fl_Preferences::USER:
     { // Find the home directory, but return NULL if components were not found.
-      // If we ever port this to iOS: NSHomeDirectory returns tha location of the app!
+      // If we ever port this to iOS: NSHomeDirectory returns the location of the app!
       const char *e = ::getenv("HOME");
       // if $HOME does not exist, try NSHomeDirectory, the Mac way.
       NSAutoreleasePool *localPool = [[NSAutoreleasePool alloc] init];

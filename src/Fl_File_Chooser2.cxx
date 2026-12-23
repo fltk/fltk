@@ -1111,7 +1111,7 @@ Fl_File_Chooser::rescan()
 */
 void Fl_File_Chooser::rescan_keep_filename()
 {
-  // if no filename was set, this is likely a diretory browser
+  // if no filename was set, this is likely a directory browser
   const char *fn = fileName->value();
   if (!fn || !*fn || fn[strlen(fn) - 1]=='/') {
     rescan();
