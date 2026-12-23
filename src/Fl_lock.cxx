@@ -242,7 +242,7 @@ void Fl::awake(void *v) {
  \note If user_data points to dynamically allocated memory, it is the
  responsibility of the caller to ensure that the memory is valid until the
  callback is executed. The callback will be executed during the main thread's
- next event handling cycle, but depending on the sytem load, this may take
+ next event handling cycle, but depending on the system load, this may take
  several seconds.
 
  \return 0 if the callback was successfully scheduled

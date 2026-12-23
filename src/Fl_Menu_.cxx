@@ -1,7 +1,7 @@
 //
 // Common menu code for the Fast Light Tool Kit (FLTK).
 //
-// Copyright 1998-2024 by Bill Spitzak and others.
+// Copyright 1998-2026 by Bill Spitzak and others.
 //
 // This library is free software. Distribution and use rights are outlined in
 // the file "COPYING" which should have been included with this file.  If this
@@ -188,7 +188,7 @@ int Fl_Menu_::find_index(const Fl_Menu_Item *item) const {
 
  This method finds a menu item's index position, also traversing submenus, but
  \b not submenu pointers (FL_SUBMENU_POINTER). This is useful if an
- application uses internationalization and a menu item can not be found
+ application uses internationalization and a menu item cannot be found
  using its label. This search is also much faster.
 
  \param cb Find the first item with this callback
@@ -249,7 +249,7 @@ int Fl_Menu_::find_index(const char *pathname) const {
 
  This method finds a menu item in a menu array, also traversing submenus, but
  not submenu pointers. This is useful if an application uses
- internationalization and a menu item can not be found using its label. This
+ internationalization and a menu item cannot be found using its label. This
  search is also much faster.
 
  \param[in] cb find the first item with this callback
