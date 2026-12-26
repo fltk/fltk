@@ -34,8 +34,7 @@ Fl_Wayland_Image_Surface_Driver::Fl_Wayland_Image_Surface_Driver(int w, int h,
       Fl_Window *model_win = Fl_Window::current();
       if (!model_win) model_win = Fl::first_window();
       if (model_win) {
-        d = Fl_Wayland_Window_Driver::driver(model_win)->wld_scale();
-        s = Fl::screen_driver()->scale(model_win->screen_num());
+        s = Fl_Wayland_Window_Driver::driver(model_win)->drawing_scale_factor(d);
       }
       if (d*s != 1) {
         w = int(w * s) * d;

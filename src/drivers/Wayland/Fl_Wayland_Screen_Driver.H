@@ -123,6 +123,10 @@ public:
   struct wp_cursor_shape_manager_v1 *wp_cursor_shape_manager;
   struct wp_cursor_shape_device_v1 *wp_cursor_shape_device;
 #endif
+#if HAVE_WP_FRACTIONAL_SCALE
+  struct wp_fractional_scale_manager_v1 *fractional_scale_manager;
+  struct wp_viewporter *viewporter;
+#endif
 
 // constructor
   Fl_Wayland_Screen_Driver();

@@ -141,8 +141,8 @@ const struct wl_callback_listener *Fl_Wayland_Graphics_Driver::p_surface_frame_l
 // copy pixels in region r from the Cairo surface to the Wayland buffer
 static void copy_region(struct wld_window *window, cairo_region_t *r) {
   struct Fl_Wayland_Graphics_Driver::wld_buffer *buffer = window->buffer;
-  float f = Fl::screen_scale(window->fl_win->screen_num());
-  int d = Fl_Wayland_Window_Driver::driver(window->fl_win)->wld_scale();
+  int d;
+  float f = Fl_Wayland_Window_Driver::driver(window->fl_win)->drawing_scale_factor(d);
   int count = cairo_region_num_rectangles(r);
   cairo_rectangle_int_t rect;
   for (int i = 0; i < count; i++) {
@@ -156,9 +156,9 @@ static void copy_region(struct wld_window *window, cairo_region_t *r) {
     if (bottom > d * int(window->fl_win->h() * f)) bottom = d * int(window->fl_win->h() * f);
     int height = bottom - top;
     int offset = top * buffer->draw_buffer.stride + 4 * left;
-    int W4 = 4 * width;
+    size_t W4 = 4 * width;
     for (int l = 0; l < height; l++) {
-      if (offset + W4 >= (int)buffer->draw_buffer.data_size) {
+      if (offset + W4 >= buffer->draw_buffer.data_size) {
         W4 = buffer->draw_buffer.data_size - offset;
         if (W4 <= 0) break;
       }
@@ -183,7 +183,7 @@ void Fl_Wayland_Graphics_Driver::buffer_commit(struct wld_window *window, cairo_
   }
   window->buffer->in_use = true;
   wl_surface_attach(window->wl_surface, window->buffer->wl_buffer, 0, 0);
-  wl_surface_set_buffer_scale( window->wl_surface,
+  if (!window->fractional_gui_scale) wl_surface_set_buffer_scale( window->wl_surface,
       Fl_Wayland_Window_Driver::driver(window->fl_win)->wld_scale() );
   if (!window->covered) { // see issue #878
     window->frame_cb = wl_surface_frame(window->wl_surface);

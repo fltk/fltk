@@ -721,10 +721,12 @@ void Fl_Wayland_Screen_Driver::paste(Fl_Widget &receiver, int clipboard, const c
     if (get_clipboard_image(fl_selection_offer)) return;
     struct wld_window * xid = fl_wl_xid(receiver.top_window());
     if (xid) {
-      int s = Fl_Wayland_Window_Driver::driver(receiver.top_window())->wld_scale();
-      if ( s > 1) {
+      int d;
+      float f = Fl_Wayland_Window_Driver::driver(receiver.top_window())->drawing_scale_factor(d);
+      if (d > 1) f = d;
+      if ( f > 1) {
         Fl_RGB_Image *rgb = (Fl_RGB_Image*)Fl::e_clipboard_data;
-        rgb->scale(rgb->data_w() / s, rgb->data_h() / s);
+        rgb->scale(rgb->data_w() / f + 0.5f, rgb->data_h() / f + 0.5f);
       }
     }
     int done = receiver.handle(FL_PASTE);

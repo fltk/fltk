@@ -1,7 +1,7 @@
 //
 // Copy-to-clipboard code for the Fast Light Tool Kit (FLTK).
 //
-// Copyright 1998-2023 by Bill Spitzak and others.
+// Copyright 1998-2026 by Bill Spitzak and others.
 //
 // This library is free software. Distribution and use rights are outlined in
 // the file "COPYING" which should have been included with this file.  If this
@@ -25,7 +25,7 @@ Fl_Wayland_Copy_Surface_Driver::Fl_Wayland_Copy_Surface_Driver(int w, int h) : F
   float os_scale = Fl_Graphics_Driver::default_driver().scale();
   int d = 1;
   if (Fl::first_window()) {
-    d = Fl_Wayland_Window_Driver::driver(Fl::first_window())->wld_scale();
+    os_scale = Fl_Wayland_Window_Driver::driver(Fl::first_window())->drawing_scale_factor(d);
   }
   img_surf = new Fl_Image_Surface(int(w * os_scale) * d, int(h * os_scale) * d);
   driver(img_surf->driver());

@@ -272,21 +272,27 @@ void Fl_Wayland_Gl_Window_Driver::make_current_before() {
   if (!egl_window) {
     struct wld_window *win = fl_wl_xid(pWindow);
     struct wl_surface *surface = win->wl_surface;
+    Fl_Wayland_Screen_Driver *scr_dr = (Fl_Wayland_Screen_Driver*)Fl::screen_driver();
     if (pWindow->parent()) { // force toplevel win to enter its display before sizing GL subwin
       win = fl_wl_xid(pWindow->top_window());
-      struct libdecor *ld = ((Fl_Wayland_Screen_Driver*)Fl::screen_driver())->libdecor_context;
-      while (wl_list_empty(&win->outputs)) libdecor_dispatch(ld, 0);
+      while (wl_list_empty(&win->outputs)) libdecor_dispatch(scr_dr->libdecor_context, 0);
     }
+#if HAVE_WP_FRACTIONAL_SCALE
+    else if (scr_dr->fractional_scale_manager) {
+      while (!win->fractional_gui_scale) libdecor_dispatch(scr_dr->libdecor_context, 0);
+    }
+#endif
     int W = pWindow->pixel_w();
     int H = pWindow->pixel_h();
     int scale = Fl_Wayland_Window_Driver::driver(pWindow)->wld_scale();
+    if (win->fractional_gui_scale) scale = 1;
     egl_window = wl_egl_window_create(surface, (W/scale)*scale, (H/scale)*scale);
     if (egl_window == EGL_NO_SURFACE) {
       Fl::fatal("Can't create egl window with wl_egl_window_create()\n");
     }
     Fl_Wayland_Gl_Choice *g = (Fl_Wayland_Gl_Choice*)this->g();
     egl_surface = eglCreateWindowSurface(egl_display, g->egl_conf, egl_window, NULL);
-    wl_surface_set_buffer_scale(surface, scale);
+    if (scale > 1) wl_surface_set_buffer_scale(surface, scale);
     if (mode() & FL_ALPHA) wl_surface_set_opaque_region(surface, NULL);
     // Tested apps: shape, glpuzzle, cube, fractals, gl_overlay, fullscreen, unittests,
     //   OpenGL3-glut-test, OpenGL3test.
@@ -404,15 +410,13 @@ static void delayed_scissor(Fl_Wayland_Gl_Window_Driver *dr) {
 
 void Fl_Wayland_Gl_Window_Driver::resize(int is_a_resize, int W, int H) {
   if (!egl_window) return;
-  float f = Fl::screen_scale(pWindow->screen_num());
-  int s = Fl_Wayland_Window_Driver::driver(pWindow)->wld_scale();
-  W = int(W * f) * s; // W, H must be multiples of int s
-  H = int(H * f) * s;
+  int s = Fl_Wayland_Window_Driver::driver(pWindow)->calc_buffer_size(W, H);
   int W2, H2;
   wl_egl_window_get_attached_size(egl_window, &W2, &H2);
   if (is_a_resize || W2 != W || H2 != H) {
     wl_egl_window_resize(egl_window, W, H, 0, 0);
-    wl_surface_set_buffer_scale(fl_wl_xid(pWindow)->wl_surface, s);
+    if (s > 1) wl_surface_set_buffer_scale(fl_wl_xid(pWindow)->wl_surface, s);
+    pWindow->redraw();
   }
   /* CONTROL_LEAKING_SUB_GL_WINDOWS
   if (Fl_Wayland_Window_Driver::driver(pWindow)->subRect()) {

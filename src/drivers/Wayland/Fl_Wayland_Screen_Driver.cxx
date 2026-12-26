@@ -52,6 +52,10 @@
 #if HAVE_PRIMARY_SELECTION
 #  include "primary-selection-client-protocol.h"
 #endif
+#if HAVE_WP_FRACTIONAL_SCALE
+#  include "fractional-scale-client-protocol.h"
+#  include "viewporter-client-protocol.h"
+#endif
 #include <assert.h>
 #include <sys/mman.h>
 #include <poll.h>
@@ -1221,7 +1225,7 @@ static void output_done(void *data, struct wl_output *wl_output)
     Fl_Window *W = win->fl_win;
     if (win->buffer || W->as_gl_window()) {
       if (W->as_gl_window()) {
-        wl_surface_set_buffer_scale(win->wl_surface, output->wld_scale);
+        if (!win->fractional_gui_scale) wl_surface_set_buffer_scale(win->wl_surface, output->wld_scale);
         Fl_Window_Driver::driver(W)->is_a_rescale(true);
         W->resize(W->x(), W->y(), W->w(), W->h());
         Fl_Window_Driver::driver(W)->is_a_rescale(false);
@@ -1461,6 +1465,14 @@ static void registry_handle_global(void *user_data, struct wl_registry *wl_regis
       wl_registry_bind(wl_registry, id, &zwp_primary_selection_device_manager_v1_interface, 1);
     if (seat_known) scr_driver->primary_selection_init();
 #endif // HAVE_PRIMARY_SELECTION
+#if HAVE_WP_FRACTIONAL_SCALE
+  } else if (strcmp(interface, wp_fractional_scale_manager_v1_interface.name) == 0) {
+    scr_driver->fractional_scale_manager = (struct wp_fractional_scale_manager_v1 *)
+      wl_registry_bind(wl_registry, id, &wp_fractional_scale_manager_v1_interface, 1);
+  } else if (strcmp(interface, wp_viewporter_interface.name) == 0) {
+    scr_driver->viewporter = (struct wp_viewporter *)
+      wl_registry_bind(wl_registry, id, &wp_viewporter_interface, 1);
+#endif
   }
 }
 
@@ -1543,6 +1555,29 @@ static void sync_done(void *data, struct wl_callback *cb, uint32_t time) {
     Fl_Wayland_Screen_Driver::compositor = (pair->found_wf_shell ?
                           Fl_Wayland_Screen_Driver::WAYFIRE : Fl_Wayland_Screen_Driver::MUTTER);
   }
+#if HAVE_WP_FRACTIONAL_SCALE
+  if (Fl_Wayland_Screen_Driver::compositor == Fl_Wayland_Screen_Driver::unspecified &&
+      scr_driver->fractional_scale_manager) {
+    FILE *cmd = popen("swaymsg -p -t get_version", "r");
+    if (cmd) {
+      char line[100];
+      if (fgets(line, sizeof(line), cmd)) {
+        if (strncmp(line, "sway version ", 13) == 0) {
+          // This is an attempt to detect when sway is the running compositor.
+          // Because sway has bugs in its support of fractional scale, de-activate such support.
+          wp_fractional_scale_manager_v1_destroy(scr_driver->fractional_scale_manager);
+          scr_driver->fractional_scale_manager = NULL;
+          if (scr_driver->viewporter) {
+            wp_viewporter_destroy(scr_driver->viewporter);
+            scr_driver->viewporter = NULL;
+          }
+        }
+      }
+      pclose(cmd);
+    }
+  }
+#endif // HAVE_WP_FRACTIONAL_SCALE
+
   if (scr_driver->seat) {
 #if HAVE_CURSOR_SHAPE
     if (!scr_driver->wp_cursor_shape_manager)
@@ -1726,6 +1761,14 @@ void Fl_Wayland_Screen_Driver::close_display() {
     wp_cursor_shape_manager = NULL;
   }
 #endif // HAVE_CURSOR_SHAPE
+#if HAVE_WP_FRACTIONAL_SCALE
+  if (fractional_scale_manager) {
+    wp_viewporter_destroy(viewporter);
+    viewporter = NULL;
+    wp_fractional_scale_manager_v1_destroy(fractional_scale_manager);
+    fractional_scale_manager = NULL;
+  }
+#endif // HAVE_WP_FRACTIONAL_SCALE
 
   if (libdecor_context) {
     Fl::remove_fd(libdecor_get_fd(libdecor_context));
@@ -2092,8 +2135,8 @@ Fl_RGB_Image *Fl_Wayland_Screen_Driver::read_win_rectangle(int X, int Y, int w, 
     buffer = Fl_Wayland_Graphics_Driver::offscreen_buffer(
                                               dr->image_surface()->offscreen());
   }
-  float s = win ?
-    Fl_Wayland_Window_Driver::driver(win)->wld_scale() * scale(win->screen_num()) :
+  int unused;
+  float s = win ? Fl_Wayland_Window_Driver::driver(win)->drawing_scale_factor(unused) :
                   Fl_Surface_Device::surface()->driver()->scale();
   int Xs, Ys, ws, hs;
   if (s == 1) {

@@ -369,3 +369,9 @@
  */
 
 #cmakedefine01 HAVE_PRIMARY_SELECTION
+
+/*
+ * Can we use the "Fractional-scale" and "Viewporter" Wayland protocols?
+ */
+
+#cmakedefine01 HAVE_WP_FRACTIONAL_SCALE

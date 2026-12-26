@@ -30,6 +30,10 @@
 #if HAVE_XDG_DIALOG
 #  include "xdg-dialog-client-protocol.h"
 #endif
+#if HAVE_WP_FRACTIONAL_SCALE
+#  include "fractional-scale-client-protocol.h"
+#  include "viewporter-client-protocol.h"
+#endif
 #include <pango/pangocairo.h>
 #include <FL/Fl_Overlay_Window.H>
 #include <FL/Fl_Tooltip.H>
@@ -369,11 +373,12 @@ void Fl_Wayland_Window_Driver::make_current() {
 
   Fl_Wayland_Window_Driver::wld_window = window;
   fl_window = (Window)window;
-  float f = Fl::screen_scale(pWindow->screen_num());
-  int wld_s = wld_scale();
-  if (!window->buffer) {
-    window->buffer = Fl_Wayland_Graphics_Driver::create_wld_buffer(
-           int(pWindow->w() * f) * wld_s, int(pWindow->h() * f) * wld_s, false);
+  int wld_s;
+  float f = drawing_scale_factor(wld_s);
+  if (!window->buffer) { // Compute pixel size of buffer that fits the wl_surface
+    int pixel_w = w(), pixel_h = h();
+    calc_buffer_size(pixel_w, pixel_h);
+    window->buffer = Fl_Wayland_Graphics_Driver::create_wld_buffer(pixel_w, pixel_h, false);
     ((Fl_Cairo_Graphics_Driver*)fl_graphics_driver)->needs_commit_tag(
                                             &window->buffer->draw_buffer_needs_commit);
   }
@@ -524,6 +529,16 @@ void Fl_Wayland_Window_Driver::hide() {
       }
     }
     if (wld_win->custom_cursor) delete_cursor(wld_win->custom_cursor);
+#if HAVE_WP_FRACTIONAL_SCALE
+    if (wld_win->fractional_scale) {
+      wp_fractional_scale_v1_destroy(wld_win->fractional_scale);
+      wld_win->fractional_scale = NULL;
+    }
+    if (wld_win->viewport) {
+      wp_viewport_destroy(wld_win->viewport);
+      wld_win->viewport = NULL;
+    }
+#endif
     if (wld_win->wl_surface) {
       Fl_Wayland_Screen_Driver *scr_driver = (Fl_Wayland_Screen_Driver*)Fl::screen_driver();
 #if FLTK_HAVE_PEN_SUPPORT
@@ -651,7 +666,8 @@ int Fl_Wayland_Window_Driver::scroll(int src_x, int src_y, int src_w, int src_h,
 {
   struct wld_window * xid = fl_wl_xid(pWindow);
   struct Fl_Wayland_Graphics_Driver::wld_buffer *buffer = xid->buffer;
-  float s = wld_scale() * fl_graphics_driver->scale();
+  int unused;
+  float s = drawing_scale_factor(unused);
   if (s != 1) {
     src_x = src_x * s;
     src_y = src_y * s;
@@ -708,7 +724,8 @@ static void change_scale(Fl_Wayland_Screen_Driver::output *output, struct wld_wi
       i++;
     }
   }
-  float post_scale = Fl::screen_scale(win_driver->screen_num()) * output->wld_scale;
+  int d;
+  float post_scale = win_driver->drawing_scale_factor(d) * d;
 //printf("pre_scale=%.1f post_scale=%.1f\n", pre_scale, post_scale);
   if (post_scale != pre_scale) {
     if (window->kind == Fl_Wayland_Window_Driver::POPUP) {
@@ -717,9 +734,9 @@ static void change_scale(Fl_Wayland_Screen_Driver::output *output, struct wld_wi
     } else {
       // set first the window's size_range according to the new screen
       win_driver->size_range();
-      win_driver->is_a_rescale(true);
+      //win_driver->is_a_rescale(true);
       window->fl_win->size(window->fl_win->w(), window->fl_win->h());
-      win_driver->is_a_rescale(false);
+      //win_driver->is_a_rescale(false);
     }
   }
 }
@@ -769,7 +786,8 @@ static void surface_leave(void *data, struct wl_surface *wl_surface,
   Fl_Wayland_Screen_Driver::output *output =
     (Fl_Wayland_Screen_Driver::output*)wl_output_get_user_data(wl_output);
   Fl_Wayland_Window_Driver *win_driver = Fl_Wayland_Window_Driver::driver(window->fl_win);
-  float pre_scale = Fl::screen_scale(win_driver->screen_num()) * win_driver->wld_scale();
+  int d;
+  float pre_scale = win_driver->drawing_scale_factor(d) * d;
   struct Fl_Wayland_Window_Driver::surface_output *s_output;
   int count = 0;
   wl_list_for_each(s_output, &window->outputs, link) {
@@ -1223,7 +1241,8 @@ static void xdg_toplevel_configure(void *data, struct xdg_toplevel *xdg_toplevel
     Fl_Window_Driver::driver(window->fl_win)->wait_for_expose_value = 0;
   }
   float f = Fl::screen_scale(window->fl_win->screen_num());
-  if (width == 0 || height == 0) {
+  if (window->fractional_gui_scale) f *= window->fractional_gui_scale;
+  if (width == 0 || height == 0 || window->fractional_gui_scale) {
     width = window->fl_win->w() * f;
     height = window->fl_win->h() * f;
   }
@@ -1305,6 +1324,32 @@ static const struct xdg_popup_listener popup_listener = {
   .configure = popup_configure,
   .popup_done = popup_done,
 };
+
+
+#if HAVE_WP_FRACTIONAL_SCALE
+
+static void preferred_scale(void *data, struct wp_fractional_scale_v1 *wp_fractional_scale_v1,
+                            uint32_t scale) {
+  struct wld_window *xid = (struct wld_window*)data;
+  float old_fractional = xid->fractional_gui_scale;
+  xid->fractional_gui_scale = (scale / 120.f);
+  wl_fixed_t minus_one = wl_fixed_from_double(-1.);
+  float f = Fl::screen_scale(xid->fl_win->screen_num());
+  wp_viewport_set_source(xid->viewport, minus_one, minus_one, minus_one, minus_one);
+  wp_viewport_set_destination(xid->viewport, xid->fl_win->w() * f + 0.5f, xid->fl_win->h() * f + 0.5f);
+  if (old_fractional || xid->fl_win->parent()) {
+    Fl_Window_Driver::driver(xid->fl_win)->is_a_rescale(true);
+    xid->fl_win->size(xid->fl_win->w(), xid->fl_win->h());
+    Fl_Window_Driver::driver(xid->fl_win)->is_a_rescale(false);
+  }
+  //printf("preferred_scale=%d%% [xid=%p]\n", int(100*xid->fractional_gui_scale + .5), xid);
+}
+
+static const struct wp_fractional_scale_v1_listener fractional_scale_listener = {
+    .preferred_scale = preferred_scale,
+};
+
+#endif // HAVE_WP_FRACTIONAL_SCALE
 
 
 bool Fl_Wayland_Window_Driver::in_flush_ = false;
@@ -1604,6 +1649,17 @@ void Fl_Wayland_Window_Driver::makeWindow()
     wl_surface_set_opaque_region(new_window->wl_surface, NULL);
   }
 
+#if HAVE_WP_FRACTIONAL_SCALE
+  if (!popup_window() && scr_driver->fractional_scale_manager) {
+    // For now, use fractional scale protocol only for non-popup windows.
+    new_window->fractional_scale = wp_fractional_scale_manager_v1_get_fractional_scale(
+                                    scr_driver->fractional_scale_manager, new_window->wl_surface);
+    wp_fractional_scale_v1_add_listener(new_window->fractional_scale,
+                                        &fractional_scale_listener, new_window);
+    new_window->viewport = wp_viewporter_get_viewport(scr_driver->viewporter, new_window->wl_surface);
+  }
+#endif
+
   if (popup_window()) { // a menu window or tooltip
     is_floatingtitle = process_menu_or_tooltip(new_window);
 
@@ -1632,6 +1688,12 @@ void Fl_Wayland_Window_Driver::makeWindow()
                                                              parent->wl_surface);
 //fprintf(stderr, "makeWindow: subsurface=%p\n", new_window->subsurface);
     float f = Fl::screen_scale(pWindow->top_window()->screen_num());
+#if HAVE_WP_FRACTIONAL_SCALE
+    if (new_window->viewport) {
+      while (!parent->fractional_gui_scale) libdecor_dispatch(scr_driver->libdecor_context, 0);
+      wp_viewport_set_destination(new_window->viewport, pWindow->w() * f + .5f, pWindow->h() * f + .5f);
+    }
+#endif
     wl_subsurface_set_position(new_window->subsurface, pWindow->x() * f, pWindow->y() * f);
     wl_subsurface_set_desync(new_window->subsurface); // important
     // Next 5 statements ensure the subsurface will be mapped because:
@@ -2042,11 +2104,11 @@ void Fl_Wayland_Window_Driver::resize(int X, int Y, int W, int H) {
   int is_a_move = (X != x() || Y != y());
   bool true_rescale = Fl_Window::is_a_rescale();
   float f = fl_win ? Fl::screen_scale(pWindow->screen_num()) : 1;
-  if (fl_win && fl_win->buffer) {
-    int scale = wld_scale();
-    int stride = cairo_format_stride_for_width(
-                 Fl_Cairo_Graphics_Driver::cairo_format, int(W * f) * scale );
-    size_t bsize = stride * int(H * f) * scale;
+  if (!true_rescale && fl_win && fl_win->buffer) {
+    int pixel_w = W, pixel_h = H;
+    calc_buffer_size(pixel_w, pixel_h);
+    int stride = cairo_format_stride_for_width(Fl_Cairo_Graphics_Driver::cairo_format, pixel_w);
+    size_t bsize = stride * pixel_h;
     true_rescale = (bsize != fl_win->buffer->draw_buffer.data_size);
   }
   int is_a_resize = (W != w() || H != h() || true_rescale);
@@ -2096,9 +2158,9 @@ void Fl_Wayland_Window_Driver::resize(int X, int Y, int W, int H) {
       }
       fl_win->configured_width = W;
       fl_win->configured_height = H;
+      int asked_W = int(W * f + .5f), asked_H = int(H * f + .5f);
       if (!in_handle_configure && xdg_toplevel()) {
         if (Fl_Window::is_a_rescale()) size_range();
-        int asked_W = int(W * f), asked_H = int(H * f);
         struct libdecor_state *state = libdecor_state_new(asked_W, asked_H);
         // necessary only if resize is initiated by prog
         libdecor_frame_commit(fl_win->frame, state, NULL);
@@ -2117,18 +2179,35 @@ void Fl_Wayland_Window_Driver::resize(int X, int Y, int W, int H) {
           fl_win->floating_height = asked_H;
         }
       }
+#if HAVE_WP_FRACTIONAL_SCALE
+      if (fl_win->viewport) {
+        wp_viewport_set_destination(fl_win->viewport, asked_W, asked_H);
+      }
+#endif
     } else if (fl_win->kind == SUBWINDOW && fl_win->subsurface) { // a subwindow
       wl_subsurface_set_position(fl_win->subsurface, X * f, Y * f);
       if (!pWindow->as_gl_window()) Fl_Wayland_Graphics_Driver::buffer_release(fl_win);
       fl_win->configured_width = W;
       fl_win->configured_height = H;
+#if HAVE_WP_FRACTIONAL_SCALE
+      if (fl_win->viewport) {
+        wp_viewport_set_destination(fl_win->viewport, W * f + .5f, H * f + .5f);
+      }
+#endif
     } else if (fl_win->xdg_surface) { // a window without border
       if (!pWindow->as_gl_window()) Fl_Wayland_Graphics_Driver::buffer_release(fl_win);
       fl_win->configured_width = W;
       fl_win->configured_height = H;
-      W *= f; H *= f;
-      xdg_surface_set_window_geometry(fl_win->xdg_surface, 0, 0, W, H);
-      //printf("xdg_surface_set_window_geometry: %dx%d\n",W, H);
+      W = W * f + .5f; H = H * f + .5f;
+#if HAVE_WP_FRACTIONAL_SCALE
+      if (fl_win->viewport) {
+        wp_viewport_set_destination(fl_win->viewport, W, H);
+      } else
+#endif
+      {
+        xdg_surface_set_window_geometry(fl_win->xdg_surface, 0, 0, W, H);
+        //printf("xdg_surface_set_window_geometry: %dx%d\n",W, H);
+      }
     }
   } else if (!in_handle_configure && xdg_toplevel() && Fl::e_state == FL_BUTTON1) {
     // Wayland doesn't provide a way for the app to set the window position on screen.
@@ -2303,8 +2382,19 @@ int Fl_Wayland_Window_Driver::wld_scale() {
 
 float Fl_Wayland_Window_Driver::pixels_per_unit()
 {
-  int d = wld_scale();
-  return d * Fl::screen_driver()->scale(screen_num());
+  int d;
+  return drawing_scale_factor(d) * d;
+}
+
+
+float Fl_Wayland_Window_Driver::drawing_scale_factor(int &d) {
+  struct wld_window *xid = fl_wl_xid(pWindow);
+  float f = Fl::screen_scale(pWindow->screen_num());
+  if (xid && xid->fractional_gui_scale) {
+    f *= xid->fractional_gui_scale;
+    d = 1;
+  } else d = wld_scale();
+  return f;
 }
 
 
@@ -2410,4 +2500,29 @@ void Fl_Wayland_Window_Driver::activate_(Fl_Window *target) {
     xdg_toplevel_set_parent(top_dr->xdg_toplevel(), NULL);
     wl_surface_commit(target_surface);
   }
+}
+
+
+int Fl_Wayland_Window_Driver::calc_buffer_size(int &W, int &H) {
+  // W,H : input: window size in FLTK units
+  //      output: buffer size in pixels
+  // return value: 1 (when using fractional scale), wld_scale() otherwise
+  struct wld_window *xid = fl_wl_xid(pWindow);
+  int wld_s;
+  float f;
+#if HAVE_WP_FRACTIONAL_SCALE
+  if (xid->fractional_gui_scale) { // when using fractional scale
+    f = drawing_scale_factor(wld_s);
+    W = int(W * f + 0.5f);
+    H = int(H * f + 0.5f);
+  } else
+#endif // HAVE_WP_FRACTIONAL_SCALE
+  { // without fractional scale
+    int d = wld_scale();
+    f = Fl::screen_scale(pWindow->screen_num());
+    W = int(W * f + 0.5f) * d;
+    H = int(H * f + 0.5f) * d;
+    wld_s = d;
+  }
+  return wld_s;
 }
