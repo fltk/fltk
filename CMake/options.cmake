@@ -110,8 +110,22 @@ if(APPLE)
   if(CMAKE_OSX_SYSROOT)
     list(APPEND FLTK_CFLAGS "-isysroot ${CMAKE_OSX_SYSROOT}")
   endif(CMAKE_OSX_SYSROOT)
-elseif(UNIX)
-  option(FLTK_BACKEND_X11 "use X11" ON)
+elseif(NOT WIN32)
+  # FLTK draws everything by itself: for systems FLTK has no graphics driver for (AmigaOS 4, MorphOS, AROS), and on X11 to test that
+  if(UNIX)
+    option(FLTK_BACKEND_SOFT "FLTK draws everything by itself (on X11 for tests only)" OFF)
+  else()
+    option(FLTK_BACKEND_SOFT "FLTK draws everything by itself (AmigaOS 4, MorphOS, AROS)" ON)
+  endif()
+  if(FLTK_BACKEND_SOFT)
+    set(FLTK_USE_SOFT 1)
+    foreach(_opt FLTK_BACKEND_X11 FLTK_BACKEND_WAYLAND FLTK_BUILD_GL FLTK_OPTION_PRINT_SUPPORT FLTK_USE_XFT FLTK_USE_PANGO)
+      set(${_opt} OFF CACHE BOOL "not with FLTK_BACKEND_SOFT" FORCE)
+    endforeach()
+    find_package(Freetype REQUIRED)
+  elseif(UNIX)
+    option(FLTK_BACKEND_X11 "use X11" ON)
+  endif()
 endif(APPLE)
 
 #######################################################################
@@ -397,7 +411,7 @@ endif()
 
 # find X11 libraries and headers
 set(PATH_TO_XLIBS)
-if((NOT APPLE OR FLTK_BACKEND_X11) AND NOT WIN32 AND NOT FLTK_BACKEND_WAYLAND)
+if((NOT APPLE OR FLTK_BACKEND_X11) AND NOT WIN32 AND NOT FLTK_BACKEND_WAYLAND AND NOT FLTK_BACKEND_SOFT)
   include(FindX11)
   if(X11_FOUND)
     set(FLTK_USE_X11 1)
@@ -1014,9 +1028,9 @@ endif(FLTK_USE_XRENDER)
 
 #######################################################################
 set(FL_NO_PRINT_SUPPORT FALSE)
-if(X11_FOUND AND NOT FLTK_OPTION_PRINT_SUPPORT)
+if((X11_FOUND OR FLTK_BACKEND_SOFT) AND NOT FLTK_OPTION_PRINT_SUPPORT)
   set(FL_NO_PRINT_SUPPORT TRUE)
-endif(X11_FOUND AND NOT FLTK_OPTION_PRINT_SUPPORT)
+endif((X11_FOUND OR FLTK_BACKEND_SOFT) AND NOT FLTK_OPTION_PRINT_SUPPORT)
 #######################################################################
 
 #######################################################################
