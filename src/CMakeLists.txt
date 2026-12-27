@@ -942,6 +942,19 @@ if(UNIX AND FLTK_USE_WAYLAND)
     list(APPEND SHARED_FILES "viewporter-protocol.c")
   endif(HAVE_WP_FRACTIONAL_SCALE)
 
+  if(HAVE_XDG_SYSTEM_BELL)
+    set(INFILE ${PROTOCOLS}/staging/xdg-system-bell/xdg-system-bell-v1.xml)
+    add_custom_command(
+      OUTPUT xdg-system-bell-protocol.c xdg-system-bell-client-protocol.h
+      COMMAND wayland-scanner private-code  ${INFILE} xdg-system-bell-protocol.c
+      COMMAND wayland-scanner client-header ${INFILE} xdg-system-bell-client-protocol.h
+      DEPENDS ${INFILE}
+      VERBATIM
+    )
+    list(APPEND STATIC_FILES "xdg-system-bell-protocol.c")
+    list(APPEND SHARED_FILES "xdg-system-bell-protocol.c")
+  endif(HAVE_XDG_SYSTEM_BELL)
+
   if(STOP_REQUIRED)
     message(FATAL_ERROR "*** Terminating: one or more required file(s) were not found. ***")
   endif()

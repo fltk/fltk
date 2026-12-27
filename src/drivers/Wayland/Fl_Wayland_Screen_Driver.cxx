@@ -56,6 +56,9 @@
 #  include "fractional-scale-client-protocol.h"
 #  include "viewporter-client-protocol.h"
 #endif
+#if HAVE_XDG_SYSTEM_BELL
+#  include "xdg-system-bell-client-protocol.h"
+#endif
 #include <assert.h>
 #include <sys/mman.h>
 #include <poll.h>
@@ -1473,6 +1476,10 @@ static void registry_handle_global(void *user_data, struct wl_registry *wl_regis
     scr_driver->viewporter = (struct wp_viewporter *)
       wl_registry_bind(wl_registry, id, &wp_viewporter_interface, 1);
 #endif
+#if HAVE_XDG_SYSTEM_BELL
+  } else if (strcmp(interface, xdg_system_bell_v1_interface.name) == 0) {
+    scr_driver->xdg_system_bell = (struct xdg_system_bell_v1 *)wl_registry_bind(wl_registry, id, &xdg_system_bell_v1_interface, 1);
+#endif
   }
 }
 
@@ -1534,6 +1541,13 @@ Fl_Wayland_Screen_Driver::Fl_Wayland_Screen_Driver() : Fl_Unix_Screen_Driver() {
 #if HAVE_CURSOR_SHAPE
   wp_cursor_shape_manager = NULL;
   wp_cursor_shape_device = NULL;
+#endif
+#if HAVE_WP_FRACTIONAL_SCALE
+  fractional_scale_manager = NULL;
+  viewporter = NULL;
+#endif
+#if HAVE_XDG_SYSTEM_BELL
+  xdg_system_bell = NULL;
 #endif
 }
 
@@ -1769,6 +1783,12 @@ void Fl_Wayland_Screen_Driver::close_display() {
     fractional_scale_manager = NULL;
   }
 #endif // HAVE_WP_FRACTIONAL_SCALE
+#if HAVE_XDG_SYSTEM_BELL
+  if (xdg_system_bell) {
+    xdg_system_bell_v1_destroy(xdg_system_bell);
+    xdg_system_bell = NULL;
+  }
+#endif
 
   if (libdecor_context) {
     Fl::remove_fd(libdecor_get_fd(libdecor_context));
@@ -2057,6 +2077,14 @@ void Fl_Wayland_Screen_Driver::screen_dpi(float &h, float &v, int n)
 // Implements fl_beep(). See documentation in src/fl_ask.cxx.
 void Fl_Wayland_Screen_Driver::beep(int type)
 {
+#if HAVE_XDG_SYSTEM_BELL
+  if (xdg_system_bell) {
+    Fl_Window *first = Fl::first_window();
+    struct wl_surface *surface = NULL;
+    if (first) surface = fl_wl_surface(fl_wl_xid(first->top_window()));
+    xdg_system_bell_v1_ring(xdg_system_bell, surface);
+  } else
+#endif
   fprintf(stderr, "\007");
 }
 

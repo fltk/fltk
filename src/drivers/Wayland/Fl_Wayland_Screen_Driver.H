@@ -127,6 +127,9 @@ public:
   struct wp_fractional_scale_manager_v1 *fractional_scale_manager;
   struct wp_viewporter *viewporter;
 #endif
+#if HAVE_XDG_SYSTEM_BELL
+  struct xdg_system_bell_v1 *xdg_system_bell;
+#endif
 
 // constructor
   Fl_Wayland_Screen_Driver();
