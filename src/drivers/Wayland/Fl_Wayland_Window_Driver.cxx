@@ -34,6 +34,9 @@
 #  include "fractional-scale-client-protocol.h"
 #  include "viewporter-client-protocol.h"
 #endif
+#if HAVE_XDG_TOPLEVEL_ICON
+#  include "xdg-toplevel-icon-client-protocol.h"
+#endif
 #include <pango/pangocairo.h>
 #include <FL/Fl_Overlay_Window.H>
 #include <FL/Fl_Tooltip.H>
@@ -78,6 +81,7 @@ Fl_Window *Fl_Wayland_Window_Driver::previous_floatingtitle = NULL;
 
 Fl_Wayland_Window_Driver::Fl_Wayland_Window_Driver(Fl_Window *win) : Fl_Window_Driver(win)
 {
+  icon_ = NULL;
   shape_data_ = NULL;
   in_handle_configure = false;
   screen_num_ = -1;
@@ -115,6 +119,10 @@ void Fl_Wayland_Window_Driver::delete_cursor(
 
 Fl_Wayland_Window_Driver::~Fl_Wayland_Window_Driver()
 {
+  if (icon_) {
+    for (int i = 0; i < icon_->count; i++) delete icon_->icons[i];
+    delete icon_;
+  }
   if (shape_data_) {
     cairo_surface_t *surface;
     cairo_pattern_get_surface(shape_data_->mask_pattern_, &surface);
@@ -1826,6 +1834,7 @@ void Fl_Wayland_Window_Driver::makeWindow()
     }
   }
   if (pWindow->fullscreen_active()) Fl::handle(FL_FULLSCREEN, pWindow);
+  if (xdg_toplevel()) set_icons_();
 }
 
 
@@ -2525,4 +2534,62 @@ int Fl_Wayland_Window_Driver::calc_buffer_size(int &W, int &H) {
     wld_s = d;
   }
   return wld_s;
+}
+
+
+void Fl_Wayland_Window_Driver::set_icons_() {
+#if HAVE_XDG_TOPLEVEL_ICON
+  Fl_Wayland_Screen_Driver *screen_dr = (Fl_Wayland_Screen_Driver*)Fl::screen_driver();
+  struct Fl_Wayland_Screen_Driver::icon_data *source = (icon_ ?
+                                                        icon_ : screen_dr->default_icons_data);
+  if (source && screen_dr->xdg_toplevel_icon_manager) {
+    wait_for_expose();
+    struct xdg_toplevel_icon_v1 *xdg_toplevel_icon =
+            xdg_toplevel_icon_manager_v1_create_icon(screen_dr->xdg_toplevel_icon_manager);
+    std::vector<struct Fl_Wayland_Graphics_Driver::wld_buffer*> buffers;
+    for (int i = 0; i < source->count; i++) {
+      int W = source->icons[i]->data_w(), H = source->icons[i]->data_h();
+      int size = (W > H ? W : H);
+      struct Fl_Wayland_Graphics_Driver::wld_buffer *offscreen;
+      Fl_Image_Surface *img_surf = Fl_Wayland_Graphics_Driver::custom_offscreen(size, size, &offscreen);
+      wl_buffer_add_listener(offscreen->wl_buffer, NULL, NULL);
+      Fl_Surface_Device::push_current(img_surf);
+      memset(offscreen->draw_buffer.buffer, 0, offscreen->draw_buffer.data_size);
+      source->icons[i]->draw(0, 0);
+      Fl_Surface_Device::pop_current();
+      delete img_surf;
+      memcpy(offscreen->data, offscreen->draw_buffer.buffer, offscreen->draw_buffer.data_size);
+      xdg_toplevel_icon_v1_add_buffer(xdg_toplevel_icon, offscreen->wl_buffer, size);
+      buffers.push_back(offscreen);
+    }
+    xdg_toplevel_icon_manager_v1_set_icon(screen_dr->xdg_toplevel_icon_manager, xdg_toplevel(), xdg_toplevel_icon);
+    xdg_toplevel_icon_v1_destroy(xdg_toplevel_icon);
+    struct wld_window fake_xid;
+    for (int i = 0; i < source->count; i++) {
+      memset(&fake_xid, 0, sizeof(fake_xid));
+      fake_xid.buffer = buffers[i];
+      Fl_Wayland_Graphics_Driver::buffer_release(&fake_xid);
+    }
+    wl_display_roundtrip(Fl_Wayland_Screen_Driver::wl_display);
+  }
+#endif // HAVE_XDG_TOPLEVEL_ICON
+}
+
+
+void Fl_Wayland_Window_Driver::icons(const Fl_RGB_Image *icons[], int count) {
+  if (icon_) {
+    for (int i = 0; i < icon_->count; i++) delete icon_->icons[i];
+    delete [] icon_->icons;
+    delete icon_;
+    icon_ = NULL;
+  }
+  if (count > 0) {
+    icon_ = new Fl_Wayland_Screen_Driver::icon_data;
+    icon_->icons = new Fl_RGB_Image*[count];
+    icon_->count = count;
+    for (int i = 0; i < count; i++) {
+      icon_->icons[i] = (Fl_RGB_Image*)((Fl_RGB_Image*)icons[i])->copy(icons[i]->data_w(), icons[i]->data_h());
+    }
+  }
+  if (pWindow->shown()) set_icons_();
 }

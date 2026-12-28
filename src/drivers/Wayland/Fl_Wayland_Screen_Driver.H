@@ -113,6 +113,10 @@ public:
   struct libdecor *libdecor_context;
   struct xdg_wm_base *xdg_wm_base;
   struct zwp_text_input_manager_v3 *text_input_base;
+  struct icon_data {
+    Fl_RGB_Image **icons;
+    int count;
+  } *default_icons_data;
 #if HAVE_XDG_DIALOG
   struct xdg_wm_dialog_v1 *xdg_wm_dialog;
 #endif
@@ -129,6 +133,9 @@ public:
 #endif
 #if HAVE_XDG_SYSTEM_BELL
   struct xdg_system_bell_v1 *xdg_system_bell;
+#endif
+#if HAVE_XDG_TOPLEVEL_ICON
+  struct xdg_toplevel_icon_manager_v1 *xdg_toplevel_icon_manager;
 #endif
 
 // constructor
@@ -185,6 +192,7 @@ public:
   float base_scale(int numscreen) FL_OVERRIDE;
   int screen_count() override;
   Fl_Window *create_scale_window(int nscreen, float f) override;
+  void default_icons(const Fl_RGB_Image *icons[], int count) override;
 
   // overridden functions from parent class Fl_Unix_Screen_Driver
   int poll_or_select_with_delay(double time_to_wait) FL_OVERRIDE;

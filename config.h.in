@@ -381,3 +381,9 @@
  */
 
 #cmakedefine01 HAVE_XDG_SYSTEM_BELL
+
+/*
+ * Can we use the "XDG toplevel icon" Wayland protocol?
+ */
+
+#cmakedefine01 HAVE_XDG_TOPLEVEL_ICON

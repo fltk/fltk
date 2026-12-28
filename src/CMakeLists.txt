@@ -955,6 +955,19 @@ if(UNIX AND FLTK_USE_WAYLAND)
     list(APPEND SHARED_FILES "xdg-system-bell-protocol.c")
   endif(HAVE_XDG_SYSTEM_BELL)
 
+  if(HAVE_XDG_TOPLEVEL_ICON)
+    set(INFILE ${PROTOCOLS}/staging/xdg-toplevel-icon/xdg-toplevel-icon-v1.xml)
+    add_custom_command(
+      OUTPUT xdg-toplevel-icon-protocol.c xdg-toplevel-icon-client-protocol.h
+      COMMAND wayland-scanner private-code  ${INFILE} xdg-toplevel-icon-protocol.c
+      COMMAND wayland-scanner client-header ${INFILE} xdg-toplevel-icon-client-protocol.h
+      DEPENDS ${INFILE}
+      VERBATIM
+    )
+    list(APPEND STATIC_FILES "xdg-toplevel-icon-protocol.c")
+    list(APPEND SHARED_FILES "xdg-toplevel-icon-protocol.c")
+  endif(HAVE_XDG_TOPLEVEL_ICON)
+
   if(STOP_REQUIRED)
     message(FATAL_ERROR "*** Terminating: one or more required file(s) were not found. ***")
   endif()

@@ -59,6 +59,9 @@
 #if HAVE_XDG_SYSTEM_BELL
 #  include "xdg-system-bell-client-protocol.h"
 #endif
+#if HAVE_XDG_TOPLEVEL_ICON
+#  include "xdg-toplevel-icon-client-protocol.h"
+#endif
 #include <assert.h>
 #include <sys/mman.h>
 #include <poll.h>
@@ -1480,6 +1483,11 @@ static void registry_handle_global(void *user_data, struct wl_registry *wl_regis
   } else if (strcmp(interface, xdg_system_bell_v1_interface.name) == 0) {
     scr_driver->xdg_system_bell = (struct xdg_system_bell_v1 *)wl_registry_bind(wl_registry, id, &xdg_system_bell_v1_interface, 1);
 #endif
+#if HAVE_XDG_TOPLEVEL_ICON
+  } else if (strcmp(interface, xdg_toplevel_icon_manager_v1_interface.name) == 0) {
+    scr_driver->xdg_toplevel_icon_manager = (struct xdg_toplevel_icon_manager_v1 *)
+        wl_registry_bind(wl_registry, id, &xdg_toplevel_icon_manager_v1_interface, 1);
+#endif
   }
 }
 
@@ -1532,6 +1540,7 @@ Fl_Wayland_Screen_Driver::Fl_Wayland_Screen_Driver() : Fl_Unix_Screen_Driver() {
   text_input_base = NULL;
   reset_cursor();
   wl_registry = NULL;
+  default_icons_data = NULL;
 #if HAVE_XDG_DIALOG
   xdg_wm_dialog = NULL;
 #endif
@@ -1548,6 +1557,9 @@ Fl_Wayland_Screen_Driver::Fl_Wayland_Screen_Driver() : Fl_Unix_Screen_Driver() {
 #endif
 #if HAVE_XDG_SYSTEM_BELL
   xdg_system_bell = NULL;
+#endif
+#if HAVE_XDG_TOPLEVEL_ICON
+  xdg_toplevel_icon_manager = NULL;
 #endif
 }
 
@@ -1789,6 +1801,18 @@ void Fl_Wayland_Screen_Driver::close_display() {
     xdg_system_bell = NULL;
   }
 #endif
+#if HAVE_XDG_TOPLEVEL_ICON
+  if (xdg_toplevel_icon_manager) {
+    xdg_toplevel_icon_manager_v1_destroy(xdg_toplevel_icon_manager);
+    xdg_toplevel_icon_manager = NULL;
+  }
+#endif
+  if (default_icons_data) {
+    for (int i = 0; i < default_icons_data->count; i++) delete default_icons_data->icons[i];
+    delete[] default_icons_data->icons;
+    delete default_icons_data;
+    default_icons_data = NULL;
+  }
 
   if (libdecor_context) {
     Fl::remove_fd(libdecor_get_fd(libdecor_context));
@@ -2440,4 +2464,27 @@ Fl_Window *Fl_Wayland_Screen_Driver::create_scale_window(int nscreen, float f) {
   Fl::screen_work_area(X, Y, W, H, nscreen);
   w = int(w / (Fl::screen_driver()->scale(nscreen)/s));
   return new transparent_window(nscreen, w, f, s, W, H);
+}
+
+
+void Fl_Wayland_Screen_Driver::default_icons(const Fl_RGB_Image *icons[], int count) {
+  if (default_icons_data) {
+    for (int i = 0; i < default_icons_data->count; i++) {
+      delete default_icons_data->icons[i];
+    }
+    delete[] default_icons_data->icons;
+    if (!count) {
+      delete default_icons_data;
+      default_icons_data = NULL;
+    }
+  }
+  if (count) {
+    if (!default_icons_data) default_icons_data = new icon_data;
+    default_icons_data->count = count;
+    default_icons_data->icons = new Fl_RGB_Image*[count];
+    for (int i = 0; i < count; i++) {
+      default_icons_data->icons[i] = (Fl_RGB_Image*)((Fl_RGB_Image*)icons[i])->copy(
+                                                      icons[i]->data_w(), icons[i]->data_h());
+    }
+  }
 }
