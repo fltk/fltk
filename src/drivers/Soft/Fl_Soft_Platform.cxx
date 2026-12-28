@@ -290,6 +290,17 @@ void Fl_Soft_Window_Driver::present(const SoftRect &r) {
 
 Fl_Window_Driver *Fl_Window_Driver::newWindowDriver(Fl_Window *w) { return new Fl_Soft_Window_Driver(w); }
 
+void fl_soft_args(int &argc, char **&argv) {
+  static std::vector<std::string> v;
+  static std::vector<char *> a;
+  if (argc > 0 || !argv || !v.empty()) return;
+  host_args(argv, v);
+  if (v.empty()) v.push_back("FLTK");
+  for (size_t i = 0; i < v.size(); ++i) a.push_back(const_cast<char *>(v[i].c_str()));
+  a.push_back(0);
+  argc = (int)v.size();
+  argv = &a[0];
+}
 void fl_soft_screen(const char *name) { host_pubscreen = name ? name : ""; }
 void fl_soft_uncover(Fl_Window *w) { if (w->shown() && !w->parent()) host_uncover(Fl_Soft_Window_Driver::of(w)->host()); }
 

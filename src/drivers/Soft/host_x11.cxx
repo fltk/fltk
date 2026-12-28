@@ -203,3 +203,4 @@ bool host_wait(double t) {
 }
 
 bool host_open_uri(const char *) { return false; }   // (these windows are for tests)
+void host_args(void *, std::vector<std::string> &) {}

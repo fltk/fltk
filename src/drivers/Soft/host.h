@@ -84,6 +84,7 @@ void host_lock(bool lock);                           // Fl::lock(): the first ca
 void host_ring(bool lock);                           // a lock for FLTK's list of what other threads want done
 void host_awake();                                   // ends host_wait; from any thread
 int host_setenv(const char *setting);                // "NAME=value", on MorphOS only
+void host_args(void *startup, std::vector<std::string> &v);   // Amiga: the program and the files chosen, from the message of the Workbench
 bool host_open_uri(const char *uri);                 // an address or a file, with the program the system has for it
 void host_volumes(std::vector<std::string> &v);       // "Work:/" ... (Amiga)
 bool host_pending();                                 // there is something to tell

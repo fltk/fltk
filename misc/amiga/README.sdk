@@ -62,7 +62,8 @@ GOOD TO KNOW
   its own fonts looks the same everywhere.
 * The stack is seen to by the library: 1 MB.
 * Started from the Workbench, a program gets argc 0, as every C program here.
-  window->show(argc, argv) knows that.
+  fl_soft_args(argc, argv) from <FL/platform.H>, first in main(), gives it its
+  name and the files that were chosen with it.
 * Settings (Fl_Preferences) go to ENVARC:FLTK/.
 * A window that is iconified becomes an icon on the Workbench.
 * MorphOS: its headers make select(), send() and other names macros. Include the

@@ -37,8 +37,8 @@
 #include "autodoc.h"
 
 #include <FL/Fl.H>
-#ifdef __APPLE__
-#include <FL/platform.H> // for fl_open_callback
+#if defined(__APPLE__) || defined(FLUID_AMIGA)
+#include <FL/platform.H> // for fl_open_callback, fl_soft_args
 #endif
 #include <FL/Fl_Help_Dialog.H>
 #include <FL/Fl_Menu_Bar.H>
@@ -2201,6 +2201,9 @@ static void sigint(SIGARG) {
  */
 int main(int argc,char **argv) {
   int i = 1;
+#ifdef FLUID_AMIGA
+  fl_soft_args(argc, argv);
+#endif
 
   setlocale(LC_ALL, "");      // enable multi-language errors in file chooser
   setlocale(LC_NUMERIC, "C"); // make sure numeric values are written correctly

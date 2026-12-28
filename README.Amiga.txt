@@ -20,7 +20,7 @@ CONTENTS
 
   It was made for vUADEk (https://gitlab.com/konrad.kostecki/vuadek), with
   the help of an AI (Claude). State in December 2026: FLUID and FLTK's test
-  programs run on AROS (x86_64) and MorphOS 3.18, both in an emulator. For
+  programs run on AROS One (x86_64) and MorphOS 3, both in an emulator. For
   AmigaOS 4 it is built, but nobody has reported yet how it runs there.
   Reports from real Amigas are welcome.
 
@@ -76,6 +76,10 @@ CONTENTS
   Icons. A window that is iconified is closed and becomes an icon on the
   Workbench, with the picture of the program's own icon. A double click, or
   files dropped on it, bring it back.
+
+  Workbench. A program started from there gets argc 0. fl_soft_args(argc, argv)
+  from <FL/platform.H>, called first in main(), turns that into the name of the
+  program and the files that were chosen with it.
 
   Pointers. All of FL_CURSOR_*. As usual here, the pointer is that of the
   active window. Pointers made from pictures are not there.

@@ -780,6 +780,17 @@ bool host_wait(double t) {
   return any || (got & (wake | SIGBREAKF_CTRL_C));
 }
 
+void host_args(void *startup, std::vector<std::string> &v) {
+  struct WBStartup *m = (struct WBStartup *)startup;
+  for (int i = 0; i < m->sm_NumArgs; ++i) {
+    const struct WBArg &w = m->sm_ArgList[i];
+    char b[1024] = "";
+    if (i && w.wa_Lock) NameFromLock(w.wa_Lock, (STRPTR)b, sizeof b);
+    AddPart((STRPTR)b, (STRPTR)w.wa_Name, sizeof b);
+    v.push_back(b);
+  }
+}
+
 #ifndef __amigaos4__
 struct Library *OpenURLBase = 0;
 #endif
