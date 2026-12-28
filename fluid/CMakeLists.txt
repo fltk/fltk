@@ -34,6 +34,8 @@ if(APPLE AND NOT FLTK_BACKEND_X11)    # macOS "native"
   set(ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/icons/${ICON_NAME}")
 elseif(WIN32)
   set(SUFFIX "WIN32")
+elseif(FLTK_BACKEND_SOFT AND NOT UNIX) # AmigaOS 4, MorphOS, AROS
+  set(SUFFIX "AMIGA")
 endif()
 
 # This macro is used to avoid duplicate code to create executable programs.
@@ -188,6 +190,9 @@ source_group("Header Files" FILES ${HEADERFILES})
 # multiple times for all fluid targets on Windows (fluid + fluid-cmd).
 
 add_library(fluid-lib OBJECT EXCLUDE_FROM_ALL)
+if(SUFFIX STREQUAL "AMIGA")
+  target_compile_definitions(fluid-lib PUBLIC FLUID_AMIGA=1)
+endif()
 target_sources(fluid-lib PRIVATE ${CPPFILES} ${HEADERFILES})
 target_include_directories(fluid-lib PUBLIC .)
 target_link_libraries(fluid-lib PUBLIC fltk::images)

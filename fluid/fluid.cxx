@@ -319,7 +319,11 @@ static void create_tmpdir() {
     if (fl_access(path.c_str(), 6) == 0) tmpdir_path = path;
   }
   if (tmpdir_path.empty()) {
+#ifdef FLUID_AMIGA
+    path = Fl_String("T:") + name;
+#else
     path = Fl_String("/tmp/") + name;
+#endif
     fl_make_path(path.c_str());
     if (fl_access(path.c_str(), 6) == 0) tmpdir_path = path;
   }
