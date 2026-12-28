@@ -503,7 +503,8 @@ static char *prepareMacFilter(int count, const char *filter, char **patterns) {
 }
 - (BOOL)panel:(id)sender shouldEnableURL:(NSURL *)url
 {
-  return [self panel:sender shouldShowFilename:[url path]];
+  NSString *path = [url path];
+  return (path ? [self panel:sender shouldShowFilename:path] : NO);
 }
 @end
 
