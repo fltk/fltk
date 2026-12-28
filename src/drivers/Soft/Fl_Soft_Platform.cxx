@@ -29,6 +29,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,22 +61,33 @@ Window fl_window = 0;
 #define AMIGA_PATHS 1   // Work:Music/mod.x: a name before the colon, "/" at the start is the drawer above
 #endif
 
+// The size of everything: pixels for one unit of FLTK. The system (host.h) counts in pixels, FLTK in its units.
+static float g_scale = 1;
+static int px(int v) { return soft_px(v, g_scale); }
+static SoftRect px(const SoftRect &r) { return soft_px(r, g_scale); }
+static int un(int v) { return g_scale == 1 ? v : (int)floor(v / (double)g_scale + 1e-4); }       // the unit a pixel is in
+static int un_up(int v) { return g_scale == 1 ? v : (int)ceil(v / (double)g_scale - 1e-4); }     // so many units are needed for so many pixels
+static void units(HostScreen &s) { const int b = un_up(s.work_y), r = un(s.work_y + s.work_h); s.w = un_up(s.w); s.h = un_up(s.h); s.work_x = un_up(s.work_x); s.work_y = b; s.work_w = un(s.work_w); s.work_h = r - b; }
+
 // ---------------------------------------------------------------- windows
 class Fl_Soft_Window_Driver : public Fl_Window_Driver {
 public:
-  explicit Fl_Soft_Window_Driver(Fl_Window *w) : Fl_Window_Driver(w), canvas(0), lookcursor(FL_CURSOR_DEFAULT), decoT(0), decoL(0), decoR(0), decoB(0), told(false) {}
-  ~Fl_Soft_Window_Driver() { delete canvas; }
+  explicit Fl_Soft_Window_Driver(Fl_Window *w) : Fl_Window_Driver(w), canvas(0), under(0), lookcursor(FL_CURSOR_DEFAULT), decoT(0), decoL(0), decoR(0), decoB(0), hx(0), hy(0), shaped(false), told(false) { lay.x = lay.y = lay.w = lay.h = 0; }
+  ~Fl_Soft_Window_Driver() { delete canvas; delete under; }
   static Fl_Soft_Window_Driver *of(const Fl_Window *w) { return (Fl_Soft_Window_Driver *)Fl_Window_Driver::driver(w); }
   HostWindow *host() const { return Fl_X::flx(pWindow) ? (HostWindow *)Fl_X::flx(pWindow)->xid : 0; }
-  SoftCanvas *canvas;
+  SoftCanvas *canvas, *under;   // under: a window with an overlay without it
+  SoftRect lay;                 // where the overlay is
   int lookcursor, decoT, decoL, decoR, decoB;
+  int hx, hy;            // where it is, in pixels
+  bool shaped;
   bool told;             // the system has just said this size: not to be sent back to it
 
   bool can_size() { int a, b, c, d; return pWindow->get_size_range(&a, &b, &c, &d) ? (a != c || b != d) : pWindow->resizable() != 0; }
   void size_limits(HostLook &l) {
     int a = 0, b = 0, c = 0, d = 0;
     if (!pWindow->get_size_range(&a, &b, &c, &d)) { a = b = 32; c = d = 0; }
-    l.minw = a; l.minh = b; l.maxw = c; l.maxh = d;
+    l.minw = px(a); l.minh = px(b); l.maxw = px(c); l.maxh = px(d);
     l.resizable = can_size();
   }
   void makeWindow() FL_OVERRIDE;
@@ -85,9 +97,17 @@ public:
   void make_current() FL_OVERRIDE;
   void flush() FL_OVERRIDE;
   void flush_double() FL_OVERRIDE { pWindow->make_current(); paint(); }
-  void flush_overlay() FL_OVERRIDE { pWindow->clear_damage((uchar)(pWindow->damage() & ~FL_DAMAGE_OVERLAY)); pWindow->make_current(); paint(); }
-  void paint();
-  void present(const SoftRect &r);
+  void flush_overlay() FL_OVERRIDE;
+  void show_drawn() {   // what was drawn without a flush(), as the frame of a selection
+    if (!canvas || canvas->drawn.w < 1 || canvas->drawn.h < 1) return;
+    const SoftRect r = canvas->drawn;
+    canvas->drawn.w = 0;
+    present(r);
+  }
+  void paint(SoftRegion *shown = 0);
+  void present(const SoftRect &pixels);
+  void fresh_canvas(bool keep);
+  void fresh_canvases(Fl_Group *g);
   void label(const char *name, const char *) FL_OVERRIDE { if (host() && !parent()) host_title(host(), name ? name : ""); }
   void take_focus() FL_OVERRIDE { if (host() && !parent()) host_raise(host(), true); }
   void iconize() FL_OVERRIDE { if (host() && !parent()) host_iconify(host()); }
@@ -109,16 +129,18 @@ public:
   }
   int scroll(int sx, int sy, int sw, int sh, int dx, int dy, void (*draw)(void *, int, int, int, int), void *data) FL_OVERRIDE {
     (void)draw; (void)data;
+    if (g_scale != (int)g_scale) return 1;   // its pixels would not be the same at another place: all of it is drawn
     SoftRegion all;
     const SoftRect a = {0, 0, canvas->w, canvas->h}, r = {dx, dy, sw, sh};
     all.add(a);
-    soft_copy(*canvas, all, *canvas, r, sx, sy);
+    soft_copy(*canvas, all, *canvas, px(r), px(sx), px(sy));
     extra.add(r);
     return 0;
   }
   void fullscreen_on() FL_OVERRIDE {
     HostScreen s;
     host_screen(s);
+    units(s);
     pWindow->_set_fullscreen();
     use_border();
     pWindow->resize(0, 0, s.w, s.h);
@@ -130,7 +152,9 @@ public:
     pWindow->resize(X, Y, W, H);
     Fl::handle(FL_FULLSCREEN, pWindow);
   }
-  bool popup() const { return pWindow->menu_window() || pWindow->tooltip_window(); }
+  // FLTK's note of the new scale takes no focus, as a tip
+  bool popup() const { return pWindow->menu_window() || pWindow->tooltip_window() || pWindow->user_data() == (void *)&Fl_Screen_Driver::transient_scale_display; }
+  void shape(const Fl_Image *i) FL_OVERRIDE { shaped = i != 0; }   // (a rectangle here, but without a border)
   SoftRegion extra;      // moved in the canvas by scroll()
 };
 
@@ -142,9 +166,17 @@ void Fl_Soft_Window_Driver::makeWindow() {
     memset(&l, 0, sizeof l);
     HostScreen s;
     host_screen(s);
+    units(s);
     size_limits(l);
-    l.w = w() < 1 ? 1 : w(); l.h = h() < 1 ? 1 : h();
-    l.border = border() && !pWindow->override() && !popup() && !pWindow->fullscreen_active();
+    if (l.resizable && !popup() && !pWindow->fullscreen_active()) {   // nothing below the end of the screen: there may be no way to get at it
+      int a = 32, b = 32, c, d;
+      pWindow->get_size_range(&a, &b, &c, &d);
+      const int rim = border() && !pWindow->override(), most_w = s.work_w - (rim ? un_up(10) : 0), most_h = s.work_h - (rim ? un_up(34) : 0);
+      const int W = std::max(a, std::min(w(), most_w)), H = std::max(b, std::min(h(), most_h));
+      if (W < w() || H < h()) pWindow->size(W, H);
+    }
+    l.w = px(w() < 1 ? 1 : w()); l.h = px(h() < 1 ? 1 : h());
+    l.border = border() && !pWindow->override() && !popup() && !shaped && !pWindow->fullscreen_active();
     l.popup = popup();
     if (popup()) l.resizable = false;
     l.place = force_position() || popup() || pWindow->override() || pWindow->fullscreen_active();
@@ -161,16 +193,16 @@ void Fl_Soft_Window_Driver::makeWindow() {
       if (x() < s.work_x) x(s.work_x);
       if (y() < s.work_y + (l.border ? 20 : 0)) y(s.work_y + (l.border ? 20 : 0));
     }
-    l.x = x(); l.y = y();
+    l.x = hx = px(x()); l.y = hy = px(y());
     hw = host_create(l);
     if (!hw) Fl::fatal("The window could not be opened");
     host_frame(hw, decoL, decoT, decoR, decoB);
+    decoL = un_up(decoL); decoT = un_up(decoT); decoR = un_up(decoR); decoB = un_up(decoB);
     lookcursor = FL_CURSOR_DEFAULT;
   } else {
     hw = (HostWindow *)this;   // a window within a window is only a canvas; its number has to be one of its own
   }
-  delete canvas;
-  canvas = new SoftCanvas(w(), h());
+  fresh_canvas(false);
   Fl_X *p = new Fl_X;
   p->xid = (fl_uintptr_t)hw;
   other_xid = 0;
@@ -189,6 +221,31 @@ void Fl_Soft_Window_Driver::makeWindow() {
   pWindow->redraw();
 }
 
+// Of the present size. For a window in a window a pixel more than some places give it
+void Fl_Soft_Window_Driver::fresh_canvas(bool keep) {
+  SoftCanvas *n = new SoftCanvas((int)ceil(w() * (double)g_scale - 0.01), (int)ceil(h() * (double)g_scale - 0.01), g_scale);
+  if (keep && canvas && canvas->scale == n->scale) {   // what was there stays until it is drawn again
+    SoftRegion all;
+    const SoftRect a = {0, 0, n->w, n->h};
+    all.add(a);
+    soft_copy(*n, all, *canvas, a, 0, 0);
+  }
+  if (((Fl_Soft_Graphics_Driver &)Fl_Graphics_Driver::default_driver()).canvas() == canvas) ((Fl_Soft_Graphics_Driver &)Fl_Graphics_Driver::default_driver()).canvas(n);
+  delete canvas;
+  canvas = n;
+  canvas->drawn.w = 0;
+  delete under;
+  under = 0;
+}
+void Fl_Soft_Window_Driver::fresh_canvases(Fl_Group *g) {   // of all windows within, when the scale is another one
+  for (int i = 0; i < g->children(); ++i) {
+    Fl_Group *c = g->child(i)->as_group();
+    if (!c) continue;
+    if (c->as_window() && c->as_window()->shown()) { of(c->as_window())->fresh_canvas(false); c->redraw(); }
+    fresh_canvases(c);
+  }
+}
+
 void Fl_Soft_Window_Driver::show() {
   if (!shown()) { Fl::screen_driver()->open_display(); makeWindow(); }
   else if (!parent()) host_raise(host(), !popup());
@@ -204,30 +261,25 @@ void Fl_Soft_Window_Driver::hide() {
   else if (pWindow->window() && pWindow->window()->shown()) pWindow->window()->damage(FL_DAMAGE_ALL, x(), y(), w(), h());
   delete canvas;
   canvas = 0;
+  delete under;
+  under = 0;
   delete ip;
 }
 
 void Fl_Soft_Window_Driver::resize(int X, int Y, int W, int H) {
-  const bool moved = X != x() || Y != y(), sized = W != w() || H != h();
-  if (moved && !told) force_position(1);
+  const bool rescaled = Fl_Window::is_a_rescale() && !parent();
+  const bool moved = X != x() || Y != y() || rescaled, sized = W != w() || H != h() || rescaled;
+  if (moved && !told && !rescaled) force_position(1);
   if (!moved && !sized) return;
   if (sized) {
     pWindow->Fl_Group::resize(X, Y, W, H);
     if (shown()) {
-      SoftCanvas *n = new SoftCanvas(W, H);
-      if (canvas) {   // what was there stays until it is drawn again
-        SoftRegion all;
-        const SoftRect a = {0, 0, n->w, n->h};
-        all.add(a);
-        soft_copy(*n, all, *canvas, a, 0, 0);
-      }
-      if (((Fl_Soft_Graphics_Driver &)Fl_Graphics_Driver::default_driver()).canvas() == canvas) ((Fl_Soft_Graphics_Driver &)Fl_Graphics_Driver::default_driver()).canvas(n);
-      delete canvas;
-      canvas = n;
+      fresh_canvas(true);
+      if (rescaled) fresh_canvases(pWindow);
       pWindow->redraw();
     }
   } else { x(X); y(Y); }
-  if (shown() && !told && !parent()) host_place(host(), X, Y, W, H);
+  if (shown() && !told && !parent()) { hx = px(X); hy = px(Y); host_place(host(), hx, hy, px(W), px(H)); }
 }
 
 void Fl_Soft_Window_Driver::make_current() {
@@ -248,10 +300,11 @@ void Fl_Soft_Window_Driver::flush() {
   fl_clip_region(0);
   for (size_t k = 0; k < extra.r.size(); ++k) done.add(extra.r[k]);
   extra.r.clear();
-  for (size_t k = 0; k < done.r.size(); ++k) present(done.r[k]);
+  canvas->drawn.w = 0;
+  for (size_t k = 0; k < done.r.size(); ++k) present(px(done.r[k]));
 }
 
-void Fl_Soft_Window_Driver::paint() {
+void Fl_Soft_Window_Driver::paint(SoftRegion *shown) {   // shown: only says what is new
   Fl_X *i = Fl_X::flx(pWindow);
   SoftRegion done;
   const SoftRect all = {0, 0, w(), h()};
@@ -264,8 +317,41 @@ void Fl_Soft_Window_Driver::paint() {
   }
   for (size_t k = 0; k < extra.r.size(); ++k) done.add(extra.r[k]);
   extra.r.clear();
-  if (!(pWindow->damage() & ~FL_DAMAGE_EXPOSE) || done.r.size() <= 8) for (size_t k = 0; k < done.r.size(); ++k) present(done.r[k]);
-  else present(done.box());
+  canvas->drawn.w = 0;
+  if (shown) { *shown = done; return; }
+  if (!(pWindow->damage() & ~FL_DAMAGE_EXPOSE) || done.r.size() <= 8) for (size_t k = 0; k < done.r.size(); ++k) present(px(done.r[k]));
+  else present(px(done.box()));
+}
+
+void Fl_Soft_Window_Driver::flush_overlay() {
+  if (!shown()) return;
+  const bool with = overlay() == pWindow, only = !(pWindow->damage() & ~(FL_DAMAGE_OVERLAY | FL_DAMAGE_EXPOSE));
+  pWindow->clear_damage((uchar)(pWindow->damage() & ~FL_DAMAGE_OVERLAY));
+  pWindow->make_current();
+  SoftRegion all, news;
+  const SoftRect whole = {0, 0, canvas->w, canvas->h};
+  all.add(whole);
+  if (under && lay.w > 0) { soft_copy(*canvas, all, *under, lay, lay.x, lay.y); news.add(lay); }   // the old one goes
+  lay.w = 0;
+  if (!only || !under || pWindow->damage()) {
+    SoftRegion done;
+    paint(&done);
+    for (size_t i = 0; i < done.r.size(); ++i) {
+      const SoftRect r = soft_cut(px(done.r[i]), whole);
+      if (r.w < 1 || r.h < 1) continue;
+      if (under) soft_copy(*under, all, *canvas, r, r.x, r.y);
+      news.add(r);
+    }
+  }
+  if (with) {
+    if (!under) under = new SoftCanvas(*canvas);
+    canvas->drawn.w = 0;
+    pWindow->as_overlay_window()->draw_overlay();
+    lay = canvas->drawn;
+    if (lay.w > 0) news.add(lay);
+  }
+  canvas->drawn.w = 0;
+  for (size_t i = 0; i < news.r.size(); ++i) present(news.r[i]);
 }
 
 void Fl_Soft_Window_Driver::present(const SoftRect &r) {
@@ -275,16 +361,17 @@ void Fl_Soft_Window_Driver::present(const SoftRect &r) {
       const SoftRect at = {k->w->x(), k->w->y(), k->w->w(), k->w->h()};
       SoftRegion only;
       only.add(r);
-      soft_copy(*canvas, only, *of(k->w)->canvas, at, 0, 0);
+      soft_copy(*canvas, only, *of(k->w)->canvas, px(at), 0, 0);
     }
   if (parent()) {
     Fl_Window *o = pWindow->window();
     if (!o || !o->shown() || !pWindow->visible_r()) return;
-    const SoftRect up = soft_cut(SoftRect{r.x + x(), r.y + y(), r.w, r.h}, SoftRect{0, 0, o->w(), o->h()});
+    const SoftRect in = px(SoftRect{x(), y(), w(), h()}), up = soft_cut(soft_cut(SoftRect{r.x + in.x, r.y + in.y, r.w, r.h}, in), px(SoftRect{0, 0, o->w(), o->h()}));
     of(o)->present(up);
     return;
   }
   const SoftRect all = {0, 0, canvas->w, canvas->h}, c = soft_cut(r, all);
+  canvas->drawn.w = 0;   // (windows within were copied into it)
   if (c.w > 0 && c.h > 0) host_blit(host(), &canvas->p[0], canvas->w, c.x, c.y, c.w, c.h);
 }
 
@@ -318,7 +405,11 @@ public:
     atexit(fl_soft_end);
   }
   void close_display() FL_OVERRIDE { if (open_) host_close(); open_ = false; }
-  HostScreen now() { HostScreen s; open_display(); host_screen(s); return s; }
+  HostScreen now() { HostScreen s; open_display(); host_screen(s); units(s); return s; }
+  APP_SCALING_CAPABILITY rescalable() FL_OVERRIDE { return SYSTEMWIDE_APP_SCALING; }
+  float scale(int) FL_OVERRIDE { return g_scale; }
+  void scale(int, float f) FL_OVERRIDE { g_scale = f < 0.5f ? 0.5f : f > 5 ? 5 : f; }
+  void desktop_scale_factor() FL_OVERRIDE { scale(0, host_scale()); }
   int w() FL_OVERRIDE { const HostScreen s = now(); return s.work_w; }
   int h() FL_OVERRIDE { const HostScreen s = now(); return s.work_h; }
   int x() FL_OVERRIDE { const HostScreen s = now(); return s.work_x; }
@@ -328,9 +419,11 @@ public:
   void screen_work_area(int &X, int &Y, int &W, int &H, int) FL_OVERRIDE { const HostScreen s = now(); X = s.work_x; Y = s.work_y; W = s.work_w; H = s.work_h; }
   void screen_dpi(float &a, float &b, int) FL_OVERRIDE { a = b = 96; }
   void beep(int) FL_OVERRIDE { open_display(); host_beep(); }
-  void flush() FL_OVERRIDE {}
+  void flush() FL_OVERRIDE {
+    for (Fl_X *i = Fl_X::first; i; i = i->next) if (i->w->visible_r()) Fl_Soft_Window_Driver::of(i->w)->show_drawn();
+  }
   void grab(Fl_Window *w) FL_OVERRIDE { if (w) Fl::grab_ = w; else if (Fl::grab_) { Fl::grab_ = 0; fl_fix_focus(); } }
-  int get_mouse(int &X, int &Y) FL_OVERRIDE { open_display(); host_mouse(X, Y); return 0; }
+  int get_mouse(int &X, int &Y) FL_OVERRIDE { open_display(); host_mouse(X, Y); X = un(X); Y = un(Y); return 0; }
   int compose(int &del) FL_OVERRIDE {
     del = 0;
     const unsigned char a = (unsigned char)Fl::e_text[0];
@@ -361,10 +454,12 @@ public:
     Fl::e_length = 0;
   }
   int clipboard_contains(const char *type) FL_OVERRIDE { return !strcmp(type, Fl::clipboard_plain_text); }
-  void offscreen_size(Fl_Offscreen o, int &W, int &H) FL_OVERRIDE { W = ((SoftCanvas *)o)->w; H = ((SoftCanvas *)o)->h; }
+  void offscreen_size(Fl_Offscreen o, int &W, int &H) FL_OVERRIDE { const SoftCanvas *c = (SoftCanvas *)o; W = (int)(c->w / c->scale + 0.01); H = (int)(c->h / c->scale + 0.01); }
   Fl_RGB_Image *read_win_rectangle(int X, int Y, int W, int H, Fl_Window *win, bool, bool *) FL_OVERRIDE {
     SoftCanvas *c = win ? Fl_Soft_Window_Driver::of(win)->canvas : ((Fl_Soft_Graphics_Driver *)fl_graphics_driver)->canvas();
     if (!c || W < 1 || H < 1) return 0;
+    const SoftRect u = {X, Y, W, H}, r0 = soft_px(u, c->scale);   // in pixels, more than units
+    X = r0.x; Y = r0.y; W = std::max(1, r0.w); H = std::max(1, r0.h);
     uchar *d = new uchar[(size_t)W * H * 3], *o = d;
     for (int j = 0; j < H; ++j)
       for (int i = 0; i < W; ++i, o += 3) {
@@ -390,13 +485,18 @@ public:
 
 private:
   static bool alive(void *o) { for (Fl_X *i = Fl_X::first; i; i = i->next) if (i->w == o) return true; return false; }
+  static void within(Fl_Window *w, int x, int y) {   // the mouse in the coordinates of this window
+    const Fl_Window *t = w->top_window();
+    const Fl_Soft_Window_Driver *d = Fl_Soft_Window_Driver::of(t);
+    Fl::e_x = un(x - d->hx) - (w->x_root() - t->x()); Fl::e_y = un(y - d->hy) - (w->y_root() - t->y());
+  }
   Fl_Window *at(void *o, int x, int y, unsigned state) {   // the window or the one within it, and FLTK's idea of the mouse
-    Fl::e_x_root = x; Fl::e_y_root = y;
+    Fl::e_x_root = un(x); Fl::e_y_root = un(y);
     Fl::e_state = (Fl::e_state & FL_BUTTONS) | (int)(state & ~FL_BUTTONS);
     if (abs(x - px_) + abs(y - py_) > 3) Fl::e_is_click = 0;
     Fl_Window *w = alive(o) ? (Fl_Window *)o : 0;
     if (!w) return 0;
-    int X = x - w->x(), Y = y - w->y();
+    int X = un(x - Fl_Soft_Window_Driver::of(w)->hx), Y = un(y - Fl_Soft_Window_Driver::of(w)->hy);
     for (bool more = true; more;) {
       more = false;
       for (Fl_X *i = Fl_X::first; i; i = i->next)
@@ -420,7 +520,7 @@ void Fl_Soft_Screen_Driver::move(void *o, int x, int y, unsigned state) {
   Fl_Window *w = at(o, x, y, state);
   if (in_ && !alive(in_)) in_ = 0;
   if (Fl::e_state & FL_BUTTONS) {   // while a button is held everything goes to where it was pressed
-    if (pushed_ && alive(pushed_)) { Fl::e_x = x - pushed_->x_root(); Fl::e_y = y - pushed_->y_root(); Fl::handle(FL_MOVE, pushed_); }
+    if (pushed_ && alive(pushed_)) { within(pushed_, x, y); Fl::handle(FL_MOVE, pushed_); }
     return;
   }
   if (w != in_) {
@@ -448,7 +548,7 @@ void Fl_Soft_Screen_Driver::button(void *o, int x, int y, int which, bool down, 
   } else {
     Fl::e_state &= ~bit;
     if (when - when_ > 0.5) Fl::e_is_click = 0;
-    if (pushed_ && alive(pushed_)) { w = pushed_; Fl::e_x = x - w->x_root(); Fl::e_y = y - w->y_root(); }
+    if (pushed_ && alive(pushed_)) { w = pushed_; within(w, x, y); }
     if (!w) w = Fl::grab();
     if (w) Fl::handle(FL_RELEASE, w);
     if (!(Fl::e_state & FL_BUTTONS)) pushed_ = 0;
@@ -494,7 +594,9 @@ void Fl_Soft_Screen_Driver::placed(void *o, int x, int y, int w, int h) {
   Fl_Window *f = (Fl_Window *)o;
   Fl_Soft_Window_Driver *d = Fl_Soft_Window_Driver::of(f);
   d->told = true;
-  f->resize(x, y, w, h);
+  d->hx = x; d->hy = y;
+  // its own size comes back as it was; another one is filled to the last pixel
+  f->resize(un_up(x), un_up(y), w == px(f->w()) ? f->w() : un_up(w), h == px(f->h()) ? f->h() : un_up(h));
   d->told = false;
 }
 void Fl_Soft_Screen_Driver::expose(void *o, int x, int y, int w, int h) {
@@ -796,9 +898,11 @@ class Fl_Soft_Image_Surface_Driver : public Fl_Image_Surface_Driver {
   Window before_;
 public:
   Fl_Soft_Image_Surface_Driver(int w, int h, int high, Fl_Offscreen off) : Fl_Image_Surface_Driver(w, h, high, off), mask_bg_(0), before_(0) {
-    if (!off) offscreen = (Fl_Offscreen) new SoftCanvas(w, h);
+    const float s = off ? (float)((SoftCanvas *)off)->scale : high ? Fl_Graphics_Driver::default_driver().scale() : 1;
+    if (!off) offscreen = (Fl_Offscreen) new SoftCanvas((int)ceil(w * (double)s - 0.01), (int)ceil(h * (double)s - 0.01), s);
     Fl_Soft_Graphics_Driver *d = new Fl_Soft_Graphics_Driver;
     d->canvas((SoftCanvas *)offscreen);
+    d->scale(s);
     driver(d);
   }
   ~Fl_Soft_Image_Surface_Driver() { if (offscreen && !external_offscreen) delete (SoftCanvas *)offscreen; delete mask_bg_; delete driver(); }

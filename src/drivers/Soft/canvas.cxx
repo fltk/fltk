@@ -66,7 +66,7 @@ static inline uint32_t mix(uint32_t d, uint32_t s, unsigned a) {   // a 0..255
   const SoftRect whole_ = {0, 0, (c).w, (c).h}, wanted_ = soft_cut(whole_, rect);                      \
   if (wanted_.w > 0 && wanted_.h > 0)                                                                  \
     for (size_t ci_ = 0; ci_ < (clip).r.size(); ++ci_)                                                 \
-      for (SoftRect q = soft_cut(wanted_, (clip).r[ci_]), *once_ = &q; once_ && q.w > 0 && q.h > 0; once_ = 0)
+      for (SoftRect q = soft_cut(wanted_, (clip).r[ci_]), *once_ = (c).touch(q) ? &q : 0; once_; once_ = 0)
 
 void soft_rect(SoftCanvas &c, const SoftRegion &clip, SoftRect r, uint32_t colour, int alpha) {
   if (alpha <= 0) return;

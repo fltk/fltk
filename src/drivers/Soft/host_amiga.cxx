@@ -404,6 +404,14 @@ void host_screen(HostScreen &s) {
   s.work_w = s.w; s.work_h = s.h - s.work_y;
 }
 
+// Who has a screen with small pixels has chosen a large font for it. In steps of a quarter; the environment variable FLTK_SCALING_FACTOR multiplies this
+float host_scale() {
+  const int f = S->Font->ta_YSize;
+  if (f < 19) return 1;
+  const float s = (int)(f / 15.f * 4 + 0.5f) / 4.f;
+  return s > 4 ? 4 : s;
+}
+
 namespace {
 bool open_window(HostWindow *w, int left, int top, int iw, int ih, bool activate) {
   const bool size = w->border && w->resizable;

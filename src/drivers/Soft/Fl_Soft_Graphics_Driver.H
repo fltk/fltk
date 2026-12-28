@@ -19,6 +19,8 @@
 #define FLTK_SOFT_GRAPHICS_H
 #include <FL/Fl_Graphics_Driver.H>
 
+#include <math.h>
+
 #include <map>
 #include <string>
 #include <vector>
@@ -44,10 +46,13 @@ public:
   SoftCanvas *canvas() const { return cv_; }
   void shift(int x, int y);              // the origin moves (Fl_Widget_Surface)
   void unshift();
+  void scale(float f) FL_OVERRIDE;
+  float scale() { return Fl_Graphics_Driver::scale(); }
 
   void point(int x, int y) FL_OVERRIDE;
   void rect(int x, int y, int w, int h) FL_OVERRIDE;
   void rectf(int x, int y, int w, int h) FL_OVERRIDE;
+  void overlay_rect(int x, int y, int w, int h) FL_OVERRIDE;
   void line(int x, int y, int x1, int y1) FL_OVERRIDE;
   void line(int x, int y, int x1, int y1, int x2, int y2) FL_OVERRIDE;
   void loop(int x0, int y0, int x1, int y1, int x2, int y2) FL_OVERRIDE;
@@ -86,7 +91,7 @@ public:
   void font(Fl_Font face, Fl_Fontsize size) FL_OVERRIDE;
   Fl_Font font() FL_OVERRIDE { return Fl_Graphics_Driver::font(); }
   void draw(const char *str, int n, int x, int y) FL_OVERRIDE;
-  void draw(const char *str, int n, float x, float y) FL_OVERRIDE { draw(str, n, (int)(x + 0.5f), (int)(y + 0.5f)); }
+  void draw(const char *str, int n, float x, float y) FL_OVERRIDE;
   void draw(int angle, const char *str, int n, int x, int y) FL_OVERRIDE;
   double width(const char *str, int n) FL_OVERRIDE;
   double width(unsigned int c) FL_OVERRIDE;
@@ -115,13 +120,17 @@ public:
 
 private:
   void start(SHAPE s) { what = s; path_.assign(1, SoftPath()); n = 0; }
-  void add(double x, double y) { const SoftPoint p = {x + ox_ + 0.5, y + oy_ + 0.5}; path_.back().push_back(p); }
+  void add(double x, double y) { const SoftPoint p = {(x + ox_ + 0.5) * scale(), (y + oy_ + 0.5) * scale()}; path_.back().push_back(p); }   // in pixels
+  SoftRect px(int x, int y, int w, int h) { const SoftRect r = {x + ox_, y + oy_, w, h}; return soft_px(r, scale()); }
+  void text(const char *str, int n, int px, int py);   // from this pixel
   void stroke(bool closed);
   void fill(bool evenodd);
   Fl_Soft_Font_Descriptor *face();
-  void show(const std::vector<uint32_t> &argb, int w, int h, int X, int Y, int W, int H, int cx, int cy);
+  void show(const std::vector<uint32_t> &argb, int w, int h, int X, int Y, int W, int H, int cx, int cy);   // argb: in pixels already
+  void put(const std::vector<uint32_t> &argb, int X, int Y, int W, int H);                                 // argb: a pixel for each unit
+  int across(int w) { return scale() == 1 ? w : (int)ceil(w * (double)scale() - 0.01); }
   SoftCanvas *cv_;
-  SoftRegion clip_;
+  SoftRegion clip_, units_;   // the same region: in pixels, and in the units of FLTK, as are those of the stack
   std::vector<SoftPath> path_;
   SoftPen pen_;
   bool thin_;

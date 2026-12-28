@@ -40,6 +40,7 @@ struct HostScreen { int w, h, work_x, work_y, work_w, work_h; };
 // The mouse buttons and the state of the keys, with the values of FLTK's FL_SHIFT and so on
 enum { HOST_SHIFT = 0x10000, HOST_CAPS = 0x20000, HOST_CTRL = 0x40000, HOST_ALT = 0x80000, HOST_META = 0x400000 };
 
+// (Pixels everywhere: what FLTK counts in may be larger.)
 // What happened; FLTK's side of it is in Fl_Soft_Platform.cxx. Coordinates are those of the screen.
 struct HostEvents {
   virtual ~HostEvents() {}
@@ -80,6 +81,7 @@ void host_beep();
 void host_copy(const char *utf8, int size);          // to the clipboard
 char *host_paste(int &size);                         // malloc()ed UTF-8, or 0
 bool host_wait(double seconds);                      // sleeps until something happens, tells it; true: there was something
+float host_scale();                                  // how large everything should be; 1: a unit of FLTK is a pixel
 void host_lock(bool lock);                           // Fl::lock(): the first caller is the main thread, which has it except while host_wait() waits
 void host_ring(bool lock);                           // a lock for FLTK's list of what other threads want done
 void host_awake();                                   // ends host_wait; from any thread

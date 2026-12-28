@@ -81,6 +81,14 @@ CONTENTS
   from <FL/platform.H>, called first in main(), turns that into the name of the
   program and the files that were chosen with it.
 
+  Size of everything. Ctrl and "+", "-" or "0" change it, as on the other
+  systems, and so do Fl::screen_scale() and the environment variable
+  FLTK_SCALING_FACTOR (for example 1.5). Letters and SVG pictures are drawn
+  in the new size, not stretched. At the start it is 1, or more if the font of
+  the screen is 19 pixels high or higher: 1.25 for 19, 2 for 30. Mouse,
+  windows and fl_read_image() know about it. A window that would be higher or
+  wider than the screen opens smaller, if it can be resized.
+
   Pointers. All of FL_CURSOR_*. As usual here, the pointer is that of the
   active window. Pointers made from pictures are not there.
 
@@ -104,7 +112,7 @@ CONTENTS
 4  WHAT IS MISSING
 
   OpenGL, printing, images in the clipboard, windows that are not rectangles,
-  pointers from pictures, scaling, writing from right to left, Fl::add_fd().
+  pointers from pictures, writing from right to left, Fl::add_fd().
   Wide lines drawn with fl_xyline() and fl_yxline() lack a pixel at some
   corners.
 

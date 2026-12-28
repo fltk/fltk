@@ -40,8 +40,19 @@ typedef std::vector<SoftPoint> SoftPath;
 
 struct SoftCanvas {
   int w, h;
+  double scale;                                  // pixels for one unit of FLTK, when it was drawn
   std::vector<uint32_t> p;                       // 0x00RRGGBB
-  SoftCanvas(int W, int H) : w(W < 1 ? 1 : W), h(H < 1 ? 1 : H), p((size_t)(W < 1 ? 1 : W) * (H < 1 ? 1 : H), 0xFFFFFF) {}
+  SoftRect drawn;                                // all that was drawn since this was set to nothing
+  SoftCanvas(int W, int H, double s = 1) : w(W < 1 ? 1 : W), h(H < 1 ? 1 : H), scale(s), p((size_t)(W < 1 ? 1 : W) * (H < 1 ? 1 : H), 0xFFFFFF) { drawn.x = drawn.y = drawn.w = drawn.h = 0; }
+  bool touch(const SoftRect &r) {
+    if (r.w < 1 || r.h < 1) return false;
+    if (drawn.w < 1 || drawn.h < 1) { drawn = r; return true; }
+    const int x1 = drawn.x + drawn.w > r.x + r.w ? drawn.x + drawn.w : r.x + r.w, y1 = drawn.y + drawn.h > r.y + r.h ? drawn.y + drawn.h : r.y + r.h;
+    if (r.x < drawn.x) drawn.x = r.x;
+    if (r.y < drawn.y) drawn.y = r.y;
+    drawn.w = x1 - drawn.x; drawn.h = y1 - drawn.y;
+    return true;
+  }
   uint32_t *at(int x, int y) { return &p[(size_t)y * w + x]; }
 };
 
@@ -55,4 +66,16 @@ void soft_stroke(SoftCanvas &c, const SoftRegion &clip, const std::vector<SoftPa
 void soft_mask(SoftCanvas &c, const SoftRegion &clip, const unsigned char *a, int stride, SoftRect r, uint32_t colour, int alpha);       // a glyph
 void soft_image(SoftCanvas &c, const SoftRegion &clip, const uint32_t *argb, int stride, SoftRect r);   // r: where; the picture begins at its corner
 void soft_copy(SoftCanvas &to, const SoftRegion &clip, const SoftCanvas &from, SoftRect r, int sx, int sy);
+// A unit of FLTK is "scale" pixels, also 1.25: where the unit begins that has this number. What is one behind the other stays so, without gaps
+inline int soft_px(int v, double scale) {
+  if (scale == 1) return v;
+  const double d = v * scale + 1e-4;
+  const int i = (int)d;
+  return d < i ? i - 1 : i;
+}
+inline SoftRect soft_px(const SoftRect &r, double s) {
+  const int x = soft_px(r.x, s), y = soft_px(r.y, s);
+  const SoftRect o = {x, y, r.w < 1 ? 0 : soft_px(r.x + r.w, s) - x, r.h < 1 ? 0 : soft_px(r.y + r.h, s) - y};
+  return o;
+}
 #endif

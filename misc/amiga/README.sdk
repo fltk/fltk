@@ -64,6 +64,8 @@ GOOD TO KNOW
 * Started from the Workbench, a program gets argc 0, as every C program here.
   fl_soft_args(argc, argv) from <FL/platform.H>, first in main(), gives it its
   name and the files that were chosen with it.
+* On screens with small pixels everything can be larger: Ctrl and "+", or
+  FLTK_SCALING_FACTOR=1.5 in the environment. Programs need nothing for it.
 * Settings (Fl_Preferences) go to ENVARC:FLTK/.
 * A window that is iconified becomes an icon on the Workbench.
 * MorphOS: its headers make select(), send() and other names macros. Include the
