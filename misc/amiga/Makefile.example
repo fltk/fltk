@@ -1,0 +1,13 @@
+# GNU make: "make hello", "make radio" (from radio.fl), or any other example.
+# On the Amiga itself: "make hello CXX=g++"
+CXX   = @CC@-g++
+FLTK  = ..
+FLUID = fluid
+FLAGS = @FLAGS@-O2 -I$(FLTK)/include
+LIBS  = -L$(FLTK)/lib -lfltk_images -lfltk -lfltk_png -lfltk_jpeg -lfltk_z -lfreetype -lm @LIBS@
+
+%: %.cxx
+	$(CXX) $(FLAGS) -o $@ $< $(LIBS)
+
+%.cxx %.h: %.fl
+	$(FLUID) -c $<
