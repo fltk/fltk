@@ -23,6 +23,14 @@
 
 #include "fl_attr.h"
 
+#ifdef __MORPHOS__
+/* Its headers make select() a macro, and Fl_Browser has a method of that name.
+   Included here, in this order, they do not do it again after this. */
+#include <pthread.h>
+#include <sys/select.h>
+#undef select
+#endif
+
 /** \name       Miscellaneous */
 /**@{*/  /* group: Miscellaneous */
 

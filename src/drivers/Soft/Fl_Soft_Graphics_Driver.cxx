@@ -34,6 +34,10 @@
 
 #include <algorithm>
 
+#if defined(__amigaos4__) || defined(__MORPHOS__) || defined(__AROS__)
+#define AMIGA_FONTS 1
+#endif
+
 // ---------------------------------------------------------------- fonts
 static Fl_Fontdesc built_in_table[] = {
   {"Sans"}, {"SansBold"}, {"SansItalic"}, {"SansBoldItalic"}, {"Mono"}, {"MonoBold"}, {"MonoItalic"}, {"MonoBoldItalic"},
@@ -41,10 +45,12 @@ static Fl_Fontdesc built_in_table[] = {
 };
 FL_EXPORT Fl_Fontdesc *fl_fonts = built_in_table;
 
+// Where the files are: the drawer given by the program or by FLTK_FONTS, or "fonts" beside the program. What is not there is taken from the DejaVu fonts of the
+// system, which AROS, MorphOS and AmigaOS 4 bring: a program without a drawer of its own works too.
 static std::string first_drawer() {
   if (const char *e = getenv("FLTK_FONTS")) return std::string(e) + "/";
-#if defined(__amigaos4__) || defined(__MORPHOS__) || defined(__AROS__)
-  return "PROGDIR:fonts/";   // beside the program
+#ifdef AMIGA_FONTS
+  return "PROGDIR:fonts/";
 #else
   return "fonts/";
 #endif
@@ -53,6 +59,37 @@ static std::string &drawer() { static std::string d = first_drawer(); return d; 
 void fl_soft_fonts(const char *folder) {
   drawer() = folder;
   if (!drawer().empty() && drawer()[drawer().size() - 1] != '/' && drawer()[drawer().size() - 1] != ':') drawer() += '/';
+}
+static bool there(const std::string &file) {
+  FILE *f = fopen(file.c_str(), "rb");
+  if (f) fclose(f);
+  return f != 0;
+}
+// The file of a typeface. Its name may also be that of a file: Fl::set_font(FL_FREE_FONT, "Work:Fonts/x.ttf"). "": there is none
+static std::string file_of(const std::string &name) {
+  if (name.find_first_of(":/") != std::string::npos) return there(name) ? name : "";
+  const std::string own = drawer() + name + ".ttf";
+  if (there(own)) return own;
+#ifdef AMIGA_FONTS
+  static const char *const names[][2] = {
+    {"Sans", "DejaVuSans"}, {"SansBold", "DejaVuSans-Bold"}, {"SansItalic", "DejaVuSans-Oblique"}, {"SansBoldItalic", "DejaVuSans-BoldOblique"},
+    {"Mono", "DejaVuSansMono"}, {"MonoBold", "DejaVuSansMono-Bold"}, {"MonoItalic", "DejaVuSansMono-Oblique"}, {"MonoBoldItalic", "DejaVuSansMono-BoldOblique"},
+    {"Serif", "DejaVuSerif"}, {"SerifBold", "DejaVuSerif-Bold"}, {"SerifItalic", "DejaVuSerif-Italic"}, {"SerifBoldItalic", "DejaVuSerif-BoldItalic"}};
+  static const char *const drawers[] = {"FONTS:_ttf/", "FONTS:TrueType/", "FONTS:_TRUETYPE/"};
+  std::string known = name;
+  for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) if (name == names[i][0]) known = names[i][1];
+  std::string spaced = known;   // "DejaVu Sans Mono-Bold": the names some versions have
+  if (spaced.compare(0, 6, "DejaVu") == 0) {
+    spaced.insert(6, " ");
+    const size_t m = spaced.find("SansMono");
+    if (m != std::string::npos) spaced.insert(m + 4, " ");
+  }
+  for (size_t i = 0; i < sizeof drawers / sizeof drawers[0]; ++i) {
+    if (there(drawers[i] + known + ".ttf")) return drawers[i] + known + ".ttf";
+    if (spaced != known && there(drawers[i] + spaced + ".ttf")) return drawers[i] + spaced + ".ttf";
+  }
+#endif
+  return "";
 }
 
 namespace {
@@ -70,7 +107,8 @@ Face open_face(const std::string &name) {
   if (base.size() > 4 && base.compare(base.size() - 4, 4, "Bold") == 0) { base.erase(base.size() - 4); tries.push_back(base); }
   tries.push_back("Sans");
   for (size_t i = 0; i < tries.size() && !r.f; ++i) {
-    if (FT_New_Face(library(), (drawer() + tries[i] + ".ttf").c_str(), 0, &r.f) != 0) { r.f = 0; continue; }
+    const std::string file = file_of(tries[i]);
+    if (file.empty() || FT_New_Face(library(), file.c_str(), 0, &r.f) != 0) { r.f = 0; continue; }
     r.slant = name.find("Italic") != std::string::npos && tries[i].find("Italic") == std::string::npos;
     r.bold = name.find("Bold") != std::string::npos && tries[i].find("Bold") == std::string::npos;
   }
@@ -85,7 +123,7 @@ const std::vector<std::string> &fallbacks() {   // Fallback.ttf, Fallback2.ttf..
     for (int i = 1; i < 6; ++i) {
       char n[24];
       snprintf(n, sizeof n, i == 1 ? "Fallback" : "Fallback%d", i);
-      if (FILE *f = fopen((drawer() + n + ".ttf").c_str(), "rb")) { fclose(f); v.push_back(n); }
+      if (there(drawer() + n + ".ttf")) v.push_back(n);
     }
   }
   return v;

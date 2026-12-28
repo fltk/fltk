@@ -39,6 +39,9 @@
 #include <algorithm>
 #include <string>
 #include <vector>
+#include <ctype.h>
+#include <locale.h>
+#include <stdarg.h>
 
 #undef getpwnam   // (MorphOS: a macro)
 #include "../../Fl_Screen_Driver.H"
@@ -287,6 +290,7 @@ void Fl_Soft_Window_Driver::present(const SoftRect &r) {
 
 Fl_Window_Driver *Fl_Window_Driver::newWindowDriver(Fl_Window *w) { return new Fl_Soft_Window_Driver(w); }
 
+void fl_soft_screen(const char *name) { host_pubscreen = name ? name : ""; }
 void fl_soft_uncover(Fl_Window *w) { if (w->shown() && !w->parent()) host_uncover(Fl_Soft_Window_Driver::of(w)->host()); }
 
 // ---------------------------------------------------------------- the screen, the clipboard, the events
@@ -518,7 +522,21 @@ void fl_soft_end() {
 static std::string in_order(const char *f) {
 #ifdef AMIGA_PATHS
   const char *colon = f ? strchr(f, ':') : 0;
-  if (!colon) return f ? f : "";
+  if (!colon) {   // from the current drawer: "../../a/./b" is "//a/b"
+    std::string o, part;
+    std::vector<std::string> v;
+    if (!f || !strchr(f, '.') || *f == '/') return f ? f : "";
+    for (const char *p = f;; ++p) {
+      if (*p && *p != '/') { part += *p; continue; }
+      if (part == "..") { if (v.empty()) o += '/'; else v.pop_back(); }
+      else if (!part.empty() && part != ".") v.push_back(part);
+      part.clear();
+      if (!*p) break;
+    }
+    for (size_t i = 0; i < v.size(); ++i) o += (i ? "/" : "") + v[i];
+    if (!v.empty() && f[strlen(f) - 1] == '/') o += '/';
+    return o;
+  }
   std::vector<std::string> v;
   std::string part, o(f, colon + 1);
   for (const char *p = colon + 1;; ++p) {
@@ -568,8 +586,30 @@ public:
   }
   int mkdir(const char *f, int mode) FL_OVERRIDE { return ::mkdir(in_order(f).c_str(), mode); }
   int open(const char *f, int flags, int mode) FL_OVERRIDE { const std::string o = in_order(f); return mode == -1 ? ::open(o.c_str(), flags) : ::open(o.c_str(), flags, mode); }
+  FILE *fopen(const char *f, const char *mode) FL_OVERRIDE { return ::fopen(in_order(f).c_str(), mode); }
   char *getenv(const char *v) FL_OVERRIDE { return ::getenv(v); }
+  int putenv(const char *v) FL_OVERRIDE {
+#ifdef __MORPHOS__
+    return host_setenv(v);   // (libnix has none)
+#else
+    return ::putenv(const_cast<char *>(v));
+#endif
+  }
+  int chmod(const char *f, int mode) FL_OVERRIDE { return ::chmod(in_order(f).c_str(), mode); }
   int system(const char *c) FL_OVERRIDE { return ::system(c); }
+  void newUUID(char *to) FL_OVERRIDE {   // (one made of random numbers: version 4)
+    static bool first = true;
+    struct timeval t;
+    gettimeofday(&t, 0);
+    if (first) srand((unsigned)(t.tv_sec ^ t.tv_usec << 10 ^ (long)(fl_uintptr_t)this));
+    first = false;
+    uchar b[16];
+    for (int i = 0; i < 16; ++i) b[i] = (uchar)(rand() >> 7 ^ t.tv_usec >> (i & 7));
+    b[6] = (uchar)((b[6] & 15) | 64);
+    b[8] = (uchar)((b[8] & 63) | 128);
+    snprintf(to, 37, "%02X%02X%02X%02X-%02X%02X-%02X%02X-%02X%02X-%02X%02X%02X%02X%02X%02X", b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9], b[10], b[11],
+             b[12], b[13], b[14], b[15]);
+  }
   int access(const char *f, int m) FL_OVERRIDE { return ::access(in_order(f).c_str(), m); }
   int flstat(const char *f, struct stat *b) FL_OVERRIDE { return ::stat(in_order(f).c_str(), b); }
   char *getcwd(char *b, int l) FL_OVERRIDE { return ::getcwd(b, l); }
@@ -581,6 +621,34 @@ public:
   int close_fd(int fd) FL_OVERRIDE { return ::close(fd); }
   const char *home_directory_name() FL_OVERRIDE { const char *h = ::getenv("HOME"); return h ? h : ""; }
   int dot_file_hidden() FL_OVERRIDE { return 1; }
+  // numbers with a point, whatever the language of the system
+  struct Point {
+    std::string was;
+    Point() { const char *l = setlocale(LC_NUMERIC, 0); was = l ? l : "C"; if (was != "C") setlocale(LC_NUMERIC, "C"); }
+    ~Point() { if (was != "C") setlocale(LC_NUMERIC, was.c_str()); }
+  };
+  int clocale_vprintf(FILE *f, const char *format, va_list a) FL_OVERRIDE { Point p; return vfprintf(f, format, a); }
+  int clocale_vsnprintf(char *to, size_t n, const char *format, va_list a) FL_OVERRIDE { Point p; return ::vsnprintf(to, n, format, a); }
+  int clocale_vsscanf(const char *from, const char *format, va_list a) FL_OVERRIDE { Point p; return ::vsscanf(from, format, a); }
+  // ENVARC:FLTK/<vendor>/<program>.prefs; elsewhere ~/.fltk/...
+  char *preference_rootnode(Fl_Preferences *, Fl_Preferences::Root root, const char *vendor, const char *application) FL_OVERRIDE {
+    static char path[FL_PATH_MAX];
+    path[0] = 0;
+    const int kind = root & Fl_Preferences::ROOT_MASK;
+    if (kind != Fl_Preferences::USER && kind != Fl_Preferences::SYSTEM) return path;
+#ifdef AMIGA_PATHS
+    const std::string base = kind == Fl_Preferences::USER ? "ENVARC:FLTK/" : "ENVARC:FLTK/System/";
+#else
+    const std::string base = kind == Fl_Preferences::USER ? std::string(home_directory_name()) + "/.fltk/" : "/etc/fltk/";
+#endif
+    snprintf(path, sizeof path, "%s%s/%s.prefs", base.c_str(), vendor && *vendor ? vendor : "unknown", application && *application ? application : "unknown");
+    return path;
+  }
+  int open_uri(const char *uri, char *msg, int n) FL_OVERRIDE {
+    const bool done = host_open_uri(uri);
+    if (msg && n > 0) snprintf(msg, n, done ? "open %s" : "Nothing here opens %s", uri);
+    return done;
+  }
   int file_type(const char *f) FL_OVERRIDE { return filename_isdir(f) ? 5 /* Fl_File_Icon::DIRECTORY */ : 1; }
   void gettime(time_t *sec, int *usec) FL_OVERRIDE { struct timeval t; gettimeofday(&t, 0); *sec = t.tv_sec; *usec = (int)t.tv_usec; }
 #ifdef AMIGA_PATHS
@@ -654,7 +722,19 @@ public:
     strlcpy_(to, (b + from).c_str(), size);
     return 1;
   }
-  int filename_relative(char *to, int size, const char *from, const char *) FL_OVERRIDE { strlcpy_(to, from, size); return 0; }
+  // on the same volume: without the drawers both have, and "../" for each other one of the base
+  int filename_relative(char *to, int size, const char *from, const char *base) FL_OVERRIDE {
+    const std::string f = in_order(from);
+    std::string b = in_order(base);
+    if (!b.empty() && b[b.size() - 1] != '/' && b[b.size() - 1] != ':') b += '/';
+    size_t same = 0;
+    for (size_t i = 0; i < f.size() && i < b.size() && tolower((uchar)f[i]) == tolower((uchar)b[i]); ++i) if (f[i] == '/' || f[i] == ':') same = i + 1;
+    if (!same || f.find(':') == std::string::npos) { strlcpy_(to, from, size); return 0; }
+    std::string r;
+    for (size_t i = same; i < b.size(); ++i) if (b[i] == '/') r += "../";
+    strlcpy_(to, (r + f.substr(same)).c_str(), size);
+    return 1;
+  }
   static void strlcpy_(char *to, const char *from, int size) { const std::string f = from; snprintf(to, size, "%s", f.c_str()); }
   const char *next_dir_sep(const char *s) FL_OVERRIDE { const char *a = strchr(s, ':'), *b = strchr(s, '/'); return a && (!b || a < b) ? a : b; }
 #endif
@@ -669,12 +749,12 @@ public:
     return (int)v.size();
   }
 
-  // threads: Fl::awake() from any of them; nothing of FLTK itself is used outside the first
+  // threads: Fl::awake() from any of them; between Fl::lock() and Fl::unlock() they can use the rest too
   void lock_ring() FL_OVERRIDE { host_ring(true); }
   void unlock_ring() FL_OVERRIDE { host_ring(false); }
   void awake(void *m) FL_OVERRIDE { if (m) message_ = m; host_awake(); }
-  int lock() FL_OVERRIDE { return 0; }
-  void unlock() FL_OVERRIDE {}
+  int lock() FL_OVERRIDE { host_lock(true); return 0; }
+  void unlock() FL_OVERRIDE { host_lock(false); }
   void *thread_message() FL_OVERRIDE { void *r = message_; message_ = 0; return r; }
   static void asked() { Fl_Awake_Handler f; void *d; while (Fl::get_awake_handler_(f, d) == 0) f(d); }
 

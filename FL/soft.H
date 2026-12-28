@@ -22,7 +22,8 @@ typedef fl_uintptr_t Window;             // a HostWindow*
 extern FL_EXPORT Window fl_window;
 extern FL_EXPORT Window fl_xid_(const Fl_Window *w);
 // The drawer with the fonts (Sans.ttf, SansBold.ttf...; Fallback*.ttf for signs that these do not have). Before the first window.
-extern FL_EXPORT void fl_soft_fonts(const char *folder);
+extern FL_EXPORT void fl_soft_fonts(const char *folder);    // where Sans.ttf and the others are; before the first window
+extern FL_EXPORT void fl_soft_screen(const char *name);     // Amiga: the public screen for the windows; before the first window
 // The files that were dropped on a window come as FL_DND_ENTER, FL_DND_RELEASE and FL_PASTE, as elsewhere.
 // The window comes to the front again when one of another program lies over it: to be called now and then ("always on top")
 extern FL_EXPORT void fl_soft_uncover(Fl_Window *w);

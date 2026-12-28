@@ -62,7 +62,7 @@ if(LIB_fontconfig)
 endif(LIB_fontconfig)
 
 # add "-ldl" or whatever is necessary according to CMake (CMAKE_DL_LIBS)
-if(HAVE_DLSYM)
+if(HAVE_DLSYM AND NOT FLTK_SOFT_LIBS)
   foreach(LIB ${CMAKE_DL_LIBS})
     list(APPEND FLTK_LDLIBS "-l${LIB}")
   endforeach()

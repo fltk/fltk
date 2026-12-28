@@ -28,16 +28,24 @@
 #include <graphics/layers.h>
 #include <intuition/intuition.h>
 #include <intuition/intuitionbase.h>
+#include <intuition/pointerclass.h>
 #include <libraries/iffparse.h>
+#include <libraries/locale.h>
+#include <workbench/icon.h>
 #include <workbench/startup.h>
 #include <workbench/workbench.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 #include <proto/graphics.h>
+#include <proto/icon.h>
 #include <proto/iffparse.h>
 #include <proto/intuition.h>
 #include <proto/keymap.h>
 #include <proto/layers.h>
+#include <proto/locale.h>
+#ifndef __amigaos4__
+#include <proto/openurl.h>
+#endif
 #include <proto/wb.h>
 #ifndef __amigaos4__
 #include <cybergraphx/cybergraphics.h>
@@ -58,12 +66,65 @@
 typedef ULONG IPTR;
 #endif
 
+#ifdef __amigaos4__
+#define GetProgramName GetCliProgramName
+#endif
+
+// ---- a large stack for every program with FLTK
+#define FLTK_STACK 1048576
+#if defined(__amigaos4__)
+static const char __attribute__((used)) stack_cookie[] = "$STACK: 1048576";
+#elif defined(__MORPHOS__)
+extern "C" { ULONG __attribute__((weak)) __stack = FLTK_STACK; }   // (weak: the program may have its own)
+#elif defined(__AROS__)
+// AROS gives 40 KB and stops no program that needs more. So the start-up code, with everything after it, runs on another stack, if this one is too small.
+extern "C" void ___startup_entries_next(struct ExecBase *SysBase);
+#include <aros/startup.h>
+#include <aros/symbolsets.h>
+extern "C" {
+static void stack_entry(struct ExecBase *SysBase) { ___startup_entries_next(SysBase); }
+static void stack_startup(struct ExecBase *SysBase) {
+  struct Task *t = FindTask(0);
+  APTR p = (IPTR)t->tc_SPUpper - (IPTR)t->tc_SPLower >= FLTK_STACK ? 0 : AllocMem(FLTK_STACK, MEMF_ANY);
+  if (!p) { ___startup_entries_next(SysBase); return; }
+  struct StackSwapStruct s;
+  struct StackSwapArgs a;
+  s.stk_Lower = p;
+  s.stk_Upper = (__typeof__(s.stk_Upper))((IPTR)p + FLTK_STACK);
+  s.stk_Pointer = (APTR)s.stk_Upper;
+  a.Args[0] = (IPTR)SysBase;
+  NewStackSwap(&s, (APTR)stack_entry, &a);
+  FreeMem(p, FLTK_STACK);
+}
+ADD2SET(stack_startup, PROGRAM_ENTRIES, -60);
+}
+#endif
+
+// ---- letters: ISO 8859-1, or 8859-2 when the language of the system has it. A program can put functions of its own here.
+static const unsigned short LATIN2[96] = {
+  0xA0, 0x104, 0x2D8, 0x141, 0xA4, 0x13D, 0x15A, 0xA7, 0xA8, 0x160, 0x15E, 0x164, 0x179, 0xAD, 0x17D, 0x17B,
+  0xB0, 0x105, 0x2DB, 0x142, 0xB4, 0x13E, 0x15B, 0x2C7, 0xB8, 0x161, 0x15F, 0x165, 0x17A, 0x2DD, 0x17E, 0x17C,
+  0x154, 0xC1, 0xC2, 0x102, 0xC4, 0x139, 0x106, 0xC7, 0x10C, 0xC9, 0x118, 0xCB, 0x11A, 0xCD, 0xCE, 0x10E,
+  0x110, 0x143, 0x147, 0xD3, 0xD4, 0x150, 0xD6, 0xD7, 0x158, 0x16E, 0xDA, 0x170, 0xDC, 0xDD, 0x162, 0xDF,
+  0x155, 0xE1, 0xE2, 0x103, 0xE4, 0x13A, 0x107, 0xE7, 0x10D, 0xE9, 0x119, 0xEB, 0x11B, 0xED, 0xEE, 0x10F,
+  0x111, 0x144, 0x148, 0xF3, 0xF4, 0x151, 0xF6, 0xF7, 0x159, 0x16F, 0xFA, 0x171, 0xFC, 0xFD, 0x163, 0x2D9};
+static unsigned latin2_unicode(unsigned char c) { return c < 0xA0 ? c : LATIN2[c - 0xA0]; }
+static int latin2_byte(unsigned u) {
+  if (u < 0x80) return (int)u;
+  for (int i = 0; i < 96; ++i) if (LATIN2[i] == u) return 0xA0 + i;
+  return -1;
+}
 unsigned (*host_unicode)(unsigned char) = 0;
 int (*host_byte)(unsigned) = 0;
+std::string host_pubscreen;
 
 struct HostWindow {
-  struct Window *win;
+  struct Window *win;      // 0 while it is an icon
   struct AppWindow *app;
+  struct AppIcon *icon;
+  int x, y, cw, ch;        // where it was before that: the outside corner, the inside
+  int bl, bt, br, bb;      // its border
+  int cursor;
   void *owner;
   bool border, popup, resizable, changed;
   std::string title;
@@ -87,6 +148,7 @@ BYTE g_awake = -1;
 std::vector<HostWindow *> W;
 HostWindow *g_active = 0;       // the last one that was active, no popup
 bool g_lost = false;            // it is not any more
+struct DiskObject *g_picture = 0;   // of the icons: that of the program
 struct Ring { struct SignalSemaphore s; Ring() { memset(&s, 0, sizeof s); InitSemaphore(&s); } } g_ring;
 
 HostWindow *find(struct Window *w) { for (size_t i = 0; i < W.size(); ++i) if (W[i]->win == w) return W[i]; return 0; }
@@ -160,6 +222,7 @@ int typed(ULONG code, ULONG qualifier, APTR dead, char *to, int size) {
 }
 
 void limits(HostWindow *w) {
+  if (!w->win) return;
   const int bw = w->win->BorderLeft + w->win->BorderRight, bh = w->win->BorderTop + w->win->BorderBottom;
   if (w->resizable) WindowLimits(w->win, w->minw + bw, w->minh + bh, w->maxw ? w->maxw + bw : ~0, w->maxh ? w->maxh + bh : ~0);
   else WindowLimits(w->win, 1, 1, ~0, ~0);   // (it has no gadget for that; the program itself may change its size)
@@ -222,6 +285,7 @@ void message(struct IntuiMessage *im, HostWindow *w, bool &moved, int &mx, int &
   }
 }
 
+void from_icon(HostWindow *w);
 bool all_messages() {
   bool any = false, moved = false;
   int mx = 0, my = 0;
@@ -241,7 +305,7 @@ bool all_messages() {
   if (moved) { HostWindow *o = at(mx, my); E->move(o ? o->owner : 0, mx, my, ms); }
   for (size_t i = 0; i < W.size(); ++i) {
     HostWindow *w = W[i];
-    if (!w->changed) continue;
+    if (!w->changed || !w->win) continue;
     w->changed = false;
     struct Window *v = w->win;
     if (w->late > 0) {   // the program has moved it since: only the newest place counts
@@ -271,14 +335,20 @@ bool all_messages() {
       char b[1024];
       if (!m->am_ArgList[i].wa_Lock || !NameFromLock(m->am_ArgList[i].wa_Lock, (STRPTR)b, sizeof b)) continue;
       AddPart((STRPTR)b, (STRPTR)m->am_ArgList[i].wa_Name, sizeof b);
-      files += utf8(b, strlen(b)) + "\n";
+      files += std::string(b) + "\n";   // a name stays as the system has it: it is to be opened
     }
     void *o = (void *)m->am_UserData;
     const int x = m->am_MouseX, y = m->am_MouseY;
     ReplyMsg((struct Message *)m);
     any = true;
-    for (size_t i = 0; i < W.size(); ++i)
-      if (W[i]->owner == o) { if (!files.empty()) E->dropped(o, W[i]->win->LeftEdge + x, W[i]->win->TopEdge + y, files.c_str()); break; }
+    for (size_t i = 0; i < W.size(); ++i) {
+      HostWindow *w = W[i];
+      if (w->owner != o) continue;
+      const bool icon = w->icon != 0;
+      if (icon) from_icon(w);   // a double click on it, or something dropped on it
+      if (!files.empty() && w->win) E->dropped(o, w->win->LeftEdge + (icon ? w->win->Width / 2 : x), w->win->TopEdge + (icon ? w->win->Height / 2 : y), files.c_str());
+      break;
+    }
   }
   return any;
 }
@@ -287,7 +357,13 @@ bool all_messages() {
 bool host_open(HostEvents *to) {
   E = to;
   g_task = FindTask(0);
-  S = LockPubScreen(0);
+  S = host_pubscreen.empty() ? 0 : LockPubScreen((STRPTR)host_pubscreen.c_str());
+  if (!S) S = LockPubScreen(0);
+  if (!host_unicode && !host_byte)
+    if (struct Locale *l = OpenLocale(0)) {
+      if (l->loc_CodeSet == 5) { host_unicode = latin2_unicode; host_byte = latin2_byte; }
+      CloseLocale(l);
+    }
   g_port = CreateMsgPort();
   g_app = CreateMsgPort();
   g_timerPort = CreateMsgPort();
@@ -301,6 +377,9 @@ bool host_open(HostEvents *to) {
   g_awake = AllocSignal(-1);
   return g_timerOpen && g_awake != -1;
 }
+#ifdef __AROS__
+static void free_shapes();
+#endif
 void host_close() {
   while (!W.empty()) host_destroy(W.back());
   if (g_timerOpen) CloseDevice((struct IORequest *)g_timer);
@@ -311,7 +390,12 @@ void host_close() {
   const BYTE a = g_awake;
   g_awake = -1;
   if (a != -1) FreeSignal(a);
+  if (g_picture) FreeDiskObject(g_picture);
+  g_picture = 0;
   if (S) UnlockPubScreen(0, S);
+#ifdef __AROS__
+  free_shapes();
+#endif
   g_timerOpen = false; g_timer = 0; g_timerPort = g_app = g_port = 0; S = 0;
 }
 void host_screen(HostScreen &s) {
@@ -320,31 +404,28 @@ void host_screen(HostScreen &s) {
   s.work_w = s.w; s.work_h = s.h - s.work_y;
 }
 
-HostWindow *host_create(const HostLook &l) {
-  HostWindow *w = new HostWindow;
-  w->app = 0;
-  w->owner = l.owner; w->border = l.border; w->popup = l.popup; w->resizable = l.resizable; w->changed = false; w->late = 0;
-  w->minw = l.minw; w->minh = l.minh; w->maxw = l.maxw; w->maxh = l.maxh;
-  w->title = local(l.title, strlen(l.title));
-  const bool size = l.border && l.resizable;
-  const int left = l.border ? S->WBorLeft : 0, top = l.border ? S->WBorTop + S->Font->ta_YSize + 1 : 0;
-  w->win = OpenWindowTags(0, WA_PubScreen, (IPTR)S, WA_Left, l.x - left, WA_Top, l.y - top < 0 ? 0 : l.y - top, WA_InnerWidth, l.w, WA_InnerHeight, l.h,
-                          l.border ? WA_Title : TAG_IGNORE, (IPTR)w->title.c_str(), WA_DragBar, l.border, WA_DepthGadget, l.border, WA_CloseGadget, l.border,
-                          WA_SizeGadget, size, size ? WA_SizeBBottom : TAG_IGNORE, TRUE, WA_Borderless, !l.border, WA_Activate, !l.popup, WA_SimpleRefresh, TRUE,
-                          WA_BackFill, (IPTR)LAYERS_NOBACKFILL, WA_ReportMouse, TRUE, WA_RMBTrap, TRUE, WA_AutoAdjust, FALSE, WA_IDCMP, 0, TAG_DONE);
-  if (!w->win) { delete w; return 0; }
+namespace {
+bool open_window(HostWindow *w, int left, int top, int iw, int ih, bool activate) {
+  const bool size = w->border && w->resizable;
+  // A window that does not fit is refused by some systems: the second time it is moved, and made smaller if it has to be
+  for (int fit = 0; fit < 2 && !w->win; ++fit)
+    w->win = OpenWindowTags(0, WA_PubScreen, (IPTR)S, WA_Left, left, WA_Top, top < 0 ? 0 : top, WA_InnerWidth, iw, WA_InnerHeight, ih,
+                          w->border ? WA_Title : TAG_IGNORE, (IPTR)w->title.c_str(), WA_DragBar, w->border, WA_DepthGadget, w->border, WA_CloseGadget, w->border,
+                          WA_SizeGadget, size, size ? WA_SizeBBottom : TAG_IGNORE, TRUE, WA_Borderless, !w->border, WA_Activate, activate, WA_SimpleRefresh, TRUE,
+                          WA_BackFill, (IPTR)LAYERS_NOBACKFILL, WA_ReportMouse, TRUE, WA_RMBTrap, TRUE, WA_AutoAdjust, fit, WA_IDCMP, 0, TAG_DONE);
+  if (!w->win) return false;
+  w->bl = w->win->BorderLeft; w->bt = w->win->BorderTop; w->br = w->win->BorderRight; w->bb = w->win->BorderBottom;
   w->win->UserPort = g_port;
   ModifyIDCMP(w->win, IDCMP_CLOSEWINDOW | IDCMP_MOUSEBUTTONS | IDCMP_MOUSEMOVE | IDCMP_RAWKEY | IDCMP_ACTIVEWINDOW | IDCMP_INACTIVEWINDOW | IDCMP_NEWSIZE | IDCMP_CHANGEWINDOW |
                           IDCMP_REFRESHWINDOW);
   limits(w);
-  if (!l.popup && g_app) w->app = AddAppWindowA(0, (IPTR)l.owner, w->win, g_app, 0);
-  if (!l.popup && !g_active) g_active = w;
-  W.push_back(w);
-  return w;
+  if (!w->popup && g_app) w->app = AddAppWindowA(0, (IPTR)w->owner, w->win, g_app, 0);
+  return true;
 }
-void host_destroy(HostWindow *w) {
-  for (size_t i = 0; i < W.size(); ++i) if (W[i] == w) { W.erase(W.begin() + i); break; }
+void close_window(HostWindow *w) {
+  if (!w->win) return;
   if (w->app) RemoveAppWindow(w->app);
+  w->app = 0;
   // the port belongs to all the windows: the messages of this one are taken out, and it is given back without one
   Forbid();
   for (struct Node *n = g_port->mp_MsgList.lh_Head, *next; (next = n->ln_Succ) != 0; n = next)
@@ -352,16 +433,73 @@ void host_destroy(HostWindow *w) {
   w->win->UserPort = 0;
   ModifyIDCMP(w->win, 0);
   Permit();
+  CloseWindow(w->win);
+  w->win = 0;
+}
+
+void remove_icon(HostWindow *w) { if (w->icon) RemoveAppIcon(w->icon); w->icon = 0; }
+bool add_icon(HostWindow *w) {
+  if (!g_app) return false;
+  if (!g_picture) {
+    char name[128];
+    const char *p = 0;
+    if (Cli() && GetProgramName((STRPTR)name, sizeof name)) p = (const char *)FilePart((STRPTR)name); else p = ((struct Task *)FindTask(0))->tc_Node.ln_Name;
+    if (p && *p) g_picture = GetDiskObject((STRPTR)(std::string("PROGDIR:") + p).c_str());
+    if (!g_picture) g_picture = GetDefDiskObject(WBTOOL);
+    if (!g_picture) return false;
+    g_picture->do_Type = 0;
+    g_picture->do_CurrentX = g_picture->do_CurrentY = NO_ICON_POSITION;
+  }
+#ifdef __amigaos4__
+  w->icon = AddAppIcon(0, (ULONG)w->owner, w->title.c_str(), g_app, 0, g_picture, TAG_DONE);
+#elif defined(__MORPHOS__)
+  w->icon = AddAppIconA(0, (ULONG)w->owner, (UBYTE *)w->title.c_str(), g_app, 0, g_picture, 0);
+#else
+  w->icon = AddAppIconA(0, (IPTR)w->owner, (STRPTR)w->title.c_str(), g_app, 0, g_picture, 0);
+#endif
+  return w->icon != 0;
+}
+void from_icon(HostWindow *w) {
+  if (!w->icon) return;
+  Delay(15);   // the button of the double click goes up first: a window that opens before that gets no clicks on AROS until one outside it
+  if (!open_window(w, w->x, w->y, w->cw, w->ch, true)) { DisplayBeep(S); return; }   // (it stays an icon: too little memory now)
+  remove_icon(w);
+  g_active = w;
+  const int c = w->cursor;
+  w->cursor = 0;
+  host_cursor(w, c);
+  E->iconified(w->owner, false);
+  E->expose(w->owner, 0, 0, w->cw, w->ch);
+  E->focus(w->owner, true);
+}
+}  // namespace
+
+HostWindow *host_create(const HostLook &l) {
+  HostWindow *w = new HostWindow;
+  w->win = 0; w->app = 0; w->icon = 0; w->cursor = 0;
+  w->owner = l.owner; w->border = l.border; w->popup = l.popup; w->resizable = l.resizable; w->changed = false; w->late = 0;
+  w->minw = l.minw; w->minh = l.minh; w->maxw = l.maxw; w->maxh = l.maxh;
+  w->title = local(l.title, strlen(l.title));
+  const int left = l.border ? S->WBorLeft : 0, top = l.border ? S->WBorTop + S->Font->ta_YSize + 1 : 0;
+  if (!open_window(w, l.x - left, l.y - top, l.w, l.h, !l.popup)) { delete w; return 0; }
+  if (!l.popup && !g_active) g_active = w;
+  W.push_back(w);
+  return w;
+}
+void host_destroy(HostWindow *w) {
+  for (size_t i = 0; i < W.size(); ++i) if (W[i] == w) { W.erase(W.begin() + i); break; }
   const bool active = g_active == w, popup = w->popup;
   if (active) g_active = 0;
-  CloseWindow(w->win);
+  remove_icon(w);
+  close_window(w);
   delete w;
-  if (popup && g_active) ActivateWindow(g_active->win);
-  else if (active) for (size_t i = W.size(); i-- > 0;) if (!W[i]->popup) { ActivateWindow(W[i]->win); break; }
+  if (popup && g_active && g_active->win) ActivateWindow(g_active->win);
+  else if (active) for (size_t i = W.size(); i-- > 0;) if (!W[i]->popup && W[i]->win) { ActivateWindow(W[i]->win); break; }
 }
-void host_frame(HostWindow *w, int &l, int &t, int &r, int &b) { l = w->win->BorderLeft; t = w->win->BorderTop; r = w->win->BorderRight; b = w->win->BorderBottom; }
+void host_frame(HostWindow *w, int &l, int &t, int &r, int &b) { l = w->bl; t = w->bt; r = w->br; b = w->bb; }
 void host_place(HostWindow *w, int x, int y, int cw, int ch) {
   struct Window *v = w->win;
+  if (!v) { w->x = x - w->bl; w->y = y - w->bt; w->cw = cw < 1 ? 1 : cw; w->ch = ch < 1 ? 1 : ch; return; }   // an icon: for later
   w->ww = (cw < 1 ? 1 : cw) + v->BorderLeft + v->BorderRight;
   w->wh = (ch < 1 ? 1 : ch) + v->BorderTop + v->BorderBottom;
   if (w->ww > S->Width) w->ww = S->Width;
@@ -379,14 +517,28 @@ void host_limits(HostWindow *w, bool resizable, int a, int b, int c, int d) { w-
 void host_title(HostWindow *w, const char *t) {
   std::string n = local(t, strlen(t));
   if (n == w->title) return;
+  if (!w->win) { w->title.swap(n); return; }
   if (w->border) SetWindowTitles(w->win, (STRPTR)n.c_str(), (STRPTR)~0UL);
   w->title.swap(n);   // (the window points to the text: swapped, both stay where they are)
   if (w->border) SetWindowTitles(w->win, (STRPTR)w->title.c_str(), (STRPTR)~0UL);
 }
-void host_raise(HostWindow *w, bool activate) { WindowToFront(w->win); if (activate) ActivateWindow(w->win); }
-void host_iconify(HostWindow *w) { WindowToBack(w->win); }
+void host_raise(HostWindow *w, bool activate) {
+  if (w->icon) from_icon(w);
+  if (!w->win) return;
+  WindowToFront(w->win);
+  if (activate) ActivateWindow(w->win);
+}
+void host_iconify(HostWindow *w) {   // to an icon on the Workbench; without a Workbench behind the other windows
+  if (!w->win) return;
+  if (w->popup || !add_icon(w)) { WindowToBack(w->win); return; }
+  w->x = w->win->LeftEdge; w->y = w->win->TopEdge;
+  w->cw = w->win->Width - w->bl - w->br; w->ch = w->win->Height - w->bt - w->bb;
+  if (g_active == w) { g_active = 0; E->focus(w->owner, false); }
+  close_window(w);
+  E->iconified(w->owner, true);
+}
 void host_uncover(HostWindow *w) {
-  if (!w->win->WLayer) return;
+  if (!w->win || !w->win->WLayer) return;
   bool covered = false;
   LockLayerInfo(&S->LayerInfo);
   for (struct Layer *l = w->win->WLayer->front; l; l = l->front) {
@@ -402,6 +554,7 @@ void host_uncover(HostWindow *w) {
 
 void host_blit(HostWindow *w, const uint32_t *p, int stride, int x, int y, int cw, int ch) {
   struct Window *v = w->win;
+  if (!v) return;
   const int iw = v->Width - v->BorderLeft - v->BorderRight, ih = v->Height - v->BorderTop - v->BorderBottom;
   if (x + cw > iw) cw = iw - x;   // the window may be smaller by now
   if (y + ch > ih) ch = ih - y;
@@ -426,7 +579,111 @@ void host_blit(HostWindow *w, const uint32_t *p, int stride, int x, int y, int c
   WritePixelArray((APTR)(p + (long)y * stride + x), 0, 0, stride * 4, v->RPort, v->BorderLeft + x, v->BorderTop + y, cw, ch, RECTFMT_ARGB);
 #endif
 }
-void host_cursor(HostWindow *, int) {}
+
+// ---- the pointer. The numbers are those of Fl_Cursor
+#if defined(__amigaos4__) || defined(__MORPHOS__)
+static int pointer_of(int c) {   // the system has them all
+  switch (c) {
+#ifdef __amigaos4__
+    case 31: return POINTERTYPE_LINK;
+    case 66: return POINTERTYPE_CROSS;
+    case 76: return POINTERTYPE_BUSY;
+    case 77: return POINTERTYPE_TEXT;
+    case 47: return POINTERTYPE_HELP;
+    case 27: return POINTERTYPE_HAND;
+    case 78: return POINTERTYPE_NORTHSOUTHRESIZE;
+    case 79: return POINTERTYPE_EASTWESTRESIZE;
+    case 80: return POINTERTYPE_NORTHWESTSOUTHEASTRESIZE;
+    case 81: return POINTERTYPE_NORTHEASTSOUTHWESTRESIZE;
+    case 70: return POINTERTYPE_NORTHRESIZE;
+    case 69: return POINTERTYPE_NORTHEASTRESIZE;
+    case 49: return POINTERTYPE_EASTRESIZE;
+    case 8: return POINTERTYPE_SOUTHEASTRESIZE;
+    case 9: return POINTERTYPE_SOUTHRESIZE;
+    case 7: return POINTERTYPE_SOUTHWESTRESIZE;
+    case 36: return POINTERTYPE_WESTRESIZE;
+    case 68: return POINTERTYPE_NORTHWESTRESIZE;
+    case 255: return POINTERTYPE_NONE;
+#else
+    case 31: return POINTERTYPE_SELECTLINK;
+    case 66: return POINTERTYPE_AIMING;
+    case 76: return POINTERTYPE_BUSY;
+    case 77: return POINTERTYPE_SELECTTEXT;
+    case 47: return POINTERTYPE_HELP;
+    case 27: return POINTERTYPE_MOVE;
+    case 78: case 70: case 9: return POINTERTYPE_VERTICALRESIZE;
+    case 79: case 49: case 36: return POINTERTYPE_HORIZONTALRESIZE;
+    case 80: case 8: case 68: return POINTERTYPE_DIAGONALRESIZE1;
+    case 81: case 69: case 7: return POINTERTYPE_DIAGONALRESIZE2;
+    case 255: return POINTERTYPE_INVISIBLE;
+#endif
+    default: return POINTERTYPE_NORMAL;
+  }
+}
+void host_cursor(HostWindow *w, int c) {
+  if (c == w->cursor) return;
+  w->cursor = c;
+  if (w->win) SetWindowPointer(w->win, WA_PointerType, pointer_of(c), TAG_DONE);
+}
+#else
+// AROS: drawn here. '#' is black, 'o' white; x, y is the spot that points
+struct Drawn { int cursor, x, y; const char *rows; };
+static const Drawn DRAWN[] = {
+  {77, 3, 7, "ooo.ooo|o##o##o|oo#o#oo|..o#o..|..o#o..|..o#o..|..o#o..|..o#o..|..o#o..|..o#o..|..o#o..|..o#o..|oo#o#oo|o##o##o|ooo.ooo"},
+  {66, 7, 7, "......ooo|......o#o|......o#o|......o#o|......o#o|......o#o|oooooooooooooo|o#####.#####o.|oooooooooooooo|......o#o|......o#o|......o#o|......o#o|......o#o|......ooo"},
+  {31, 4, 0, "...oo.......|..o##o......|..o##o......|..o##o......|..o##ooo....|..o##o##ooo.|..o##o##o##o|oo.o########|o##o########|o###########|.o##########|.o#########o|..o########o|..o########o|...oooooooo."},
+  {78, 4, 7, "....o....|...o#o...|..o###o..|.o#####o.|o###.###o|oo.o#o.oo|...o#o...|...o#o...|...o#o...|oo.o#o.oo|o###.###o|.o#####o.|..o###o..|...o#o...|....o...."},
+  {79, 7, 4, "....oo...oo....|...o#o...o#o...|..o##o...o##o..|.o###ooooo###o.|o####.....####o|.o###ooooo###o.|..o##o...o##o..|...o#o...o#o...|....oo...oo...."},
+  {80, 6, 6, "ooooooo......|o#####o......|o####o.......|o####oo......|o##o#o#o.....|o#o.o###o....|oo...o###o.oo|....o###o.o#o|.....o#o#o##o|......oo####o|.......o####o|......o#####o|......ooooooo"},
+  {81, 6, 6, "......ooooooo|......o#####o|.......o####o|......oo####o|.....o#o#o##o|....o###o.o#o|oo.o###o...oo|o#o.###o.....|o##o#o#o.....|o####oo......|o####o.......|o#####o......|ooooooo......"},
+  {27, 7, 7, ".......o.......|......o#o......|.....o###o.....|......o#o......|......o#o......|..o...o#o...o..|.o#oooo#oooo#o.|o#############o|.o#oooo#oooo#o.|..o...o#o...o..|......o#o......|......o#o......|.....o###o.....|......o#o......|.......o......."},
+  {47, 0, 0, "oo......ooooo.|o#o....o#####o|o##o..o##ooo##o|o###o.o##o.o##o|o####oooooo##o|o#####o.o###o|o######o##oo|o#######ooo|o#####ooo##o|o##o##oo##o|o#o.o##oooo|oo..o##o|.....ooo"},
+  {76, 6, 7, "ooooooooooooo|o###########o|oo#ooooooo#oo|.o#ooooooo#o.|.oo#ooooo#oo.|..oo#ooo#oo..|...oo#o#oo...|....o#o#o....|...oo#o#oo...|..oo#oo#o#o..|.oo#ooo#oo#o.|.o#oo###oo#o.|oo#o#####o#oo|o###########o|ooooooooooooo"},
+  {255, 0, 0, "."},
+};
+static struct { Object *o; struct BitMap *b; } g_shape[sizeof DRAWN / sizeof DRAWN[0]];
+static void free_shapes() {
+  for (size_t i = 0; i < sizeof DRAWN / sizeof DRAWN[0]; ++i) {
+    if (g_shape[i].o) DisposeObject(g_shape[i].o);
+    if (g_shape[i].b) FreeBitMap(g_shape[i].b);
+    g_shape[i].o = 0;
+    g_shape[i].b = 0;
+  }
+}
+static Object *shape(size_t i) {
+  if (g_shape[i].o) return g_shape[i].o;
+  const Drawn &d = DRAWN[i];
+  ULONG a[16 * 16] = {0};
+  int row = 0, col = 0;
+  for (const char *p = d.rows; *p; ++p) {
+    if (*p == '|') { ++row; col = 0; continue; }
+    a[row * 16 + col++] = *p == 'o' ? 0xffffffff : *p == '#' ? AROS_LONG2BE(0xff000000) : 0;
+  }
+  struct BitMap *b = AllocBitMap(16, 16, 32, BMF_CLEAR | BMF_SPECIALFMT | SHIFT_PIXFMT(PIXFMT_ARGB32), 0);
+  if (!b) return 0;
+  struct RastPort r;
+  InitRastPort(&r);
+  r.BitMap = b;
+  WritePixelArray(a, 0, 0, 16 * 4, &r, 0, 0, 16, 16, RECTFMT_RAW);   // A, R, G, B in memory
+  struct TagItem tags[] = {{POINTERA_BitMap, (IPTR)b}, {POINTERA_XOffset, (IPTR)-d.x}, {POINTERA_YOffset, (IPTR)-d.y}, {POINTERA_WordWidth, 1},
+                           {POINTERA_XResolution, POINTERXRESN_SCREENRES}, {POINTERA_YResolution, POINTERYRESN_SCREENRES}, {TAG_DONE, 0}};
+  Object *o = (Object *)NewObjectA(0, (UBYTE *)"pointerclass", tags);
+  if (!o) { FreeBitMap(b); return 0; }
+  g_shape[i].o = o;
+  g_shape[i].b = b;
+  return o;
+}
+void host_cursor(HostWindow *w, int c) {
+  if (c == w->cursor) return;
+  w->cursor = c;
+  if (!w->win) return;
+  switch (c) { case 70: case 9: c = 78; break; case 49: case 36: c = 79; break; case 8: case 68: c = 80; break; case 69: case 7: c = 81; break; }
+  Object *o = 0;
+  for (size_t i = 0; i < sizeof DRAWN / sizeof DRAWN[0]; ++i) if (DRAWN[i].cursor == c) o = shape(i);
+  struct TagItem tags[] = {{WA_Pointer, (IPTR)o}, {TAG_DONE, 0}};   // 0: the normal one
+  SetWindowPointerA(w->win, tags);
+}
+#endif
 bool host_mouse(int &x, int &y) { x = S->MouseX; y = S->MouseY; return true; }
 void host_beep() { DisplayBeep(S); }
 
@@ -469,6 +726,10 @@ char *host_paste(int &n) {
   if (r) memcpy(r, t.c_str(), n + 1);
   return r;
 }
+static Ring g_all;
+static bool g_shared = false;   // the program uses Fl::lock()
+void host_lock(bool lock) { if (lock) { ObtainSemaphore(&g_all.s); g_shared = true; } else ReleaseSemaphore(&g_all.s); }
+static void others(bool now) { if (g_shared) { if (now) ReleaseSemaphore(&g_all.s); else ObtainSemaphore(&g_all.s); } }
 void host_ring(bool lock) { if (lock) ObtainSemaphore(&g_ring.s); else ReleaseSemaphore(&g_ring.s); }
 void host_awake() { if (g_task && g_awake != -1) Signal(g_task, 1UL << g_awake); }
 void host_volumes(std::vector<std::string> &v) {
@@ -490,7 +751,7 @@ bool host_pending() { return g_port && !IsListEmpty(&g_port->mp_MsgList); }
 
 bool host_wait(double t) {
   bool any = all_messages();
-  if (any || t <= 0) return any;
+  if (any || t <= 0) { others(true); others(false); return any; }   // (semaphores go to who waited first)
   const ULONG timer = 1UL << g_timerPort->mp_SigBit, wake = 1UL << g_awake;
   const bool limited = t < 1e6;
   if (limited) {
@@ -506,7 +767,9 @@ bool host_wait(double t) {
 #endif
     SendIO((struct IORequest *)g_timer);
   }
+  others(true);
   const ULONG got = Wait(1UL << g_port->mp_SigBit | (g_app ? 1UL << g_app->mp_SigBit : 0) | wake | SIGBREAKF_CTRL_C | (limited ? timer : 0));
+  others(false);
   if (limited) {
     if (!CheckIO((struct IORequest *)g_timer)) AbortIO((struct IORequest *)g_timer);
     WaitIO((struct IORequest *)g_timer);
@@ -516,3 +779,28 @@ bool host_wait(double t) {
   any = all_messages();
   return any || (got & (wake | SIGBREAKF_CTRL_C));
 }
+
+#ifndef __amigaos4__
+struct Library *OpenURLBase = 0;
+#endif
+bool host_open_uri(const char *uri) {
+#ifdef __amigaos4__
+  BPTR f = Open((std::string("URL:") + uri).c_str(), MODE_OLDFILE);   // AmigaOS has a handler for it, with settings in Prefs
+  if (f) Close(f);
+  return f != 0;
+#else
+  if (!(OpenURLBase = OpenLibrary((STRPTR)"openurl.library", 1))) return false;
+  struct TagItem tags[] = {{TAG_DONE, 0}};
+  const bool done = URL_OpenA((STRPTR)uri, tags);
+  CloseLibrary(OpenURLBase);
+  OpenURLBase = 0;
+  return done;
+#endif
+}
+
+#ifdef __MORPHOS__
+int host_setenv(const char *setting) {
+  const char *e = strchr(setting, '=');
+  return e && SetVar((STRPTR)std::string(setting, e).c_str(), (STRPTR)e + 1, -1, GVF_LOCAL_ONLY | LV_VAR) ? 0 : -1;
+}
+#endif

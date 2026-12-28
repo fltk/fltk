@@ -59,6 +59,7 @@ struct HostEvents {
 extern unsigned (*host_unicode)(unsigned char c);
 extern int (*host_byte)(unsigned unicode);           // -1: there is no such letter
 
+extern std::string host_pubscreen;                   // Amiga: the windows open there; empty, or not there: the default public screen
 bool host_open(HostEvents *to);                      // false: no display
 void host_close();
 void host_screen(HostScreen &s);
@@ -79,8 +80,11 @@ void host_beep();
 void host_copy(const char *utf8, int size);          // to the clipboard
 char *host_paste(int &size);                         // malloc()ed UTF-8, or 0
 bool host_wait(double seconds);                      // sleeps until something happens, tells it; true: there was something
+void host_lock(bool lock);                           // Fl::lock(): the first caller is the main thread, which has it except while host_wait() waits
 void host_ring(bool lock);                           // a lock for FLTK's list of what other threads want done
 void host_awake();                                   // ends host_wait; from any thread
+int host_setenv(const char *setting);                // "NAME=value", on MorphOS only
+bool host_open_uri(const char *uri);                 // an address or a file, with the program the system has for it
 void host_volumes(std::vector<std::string> &v);       // "Work:/" ... (Amiga)
 bool host_pending();                                 // there is something to tell
 #endif

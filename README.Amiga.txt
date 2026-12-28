@@ -19,45 +19,38 @@ CONTENTS
   or Picasso96). Letters come from FreeType.
 
   It was made for vUADEk (https://gitlab.com/konrad.kostecki/vuadek), with
-  the help of an AI (Claude). State in December 2026: it is built with the
-  cross compilers for all three systems; what draws and handles events has
-  been tested with FLTK's test programs on X11. Reports from real Amigas are
-  welcome.
+  the help of an AI (Claude). State in December 2026: FLUID and FLTK's test
+  programs run on AROS (x86_64) and MorphOS 3.18, both in an emulator. For
+  AmigaOS 4 it is built, but nobody has reported yet how it runs there.
+  Reports from real Amigas are welcome.
 
 
 2  BUILDING
 
-  FLTK is cross compiled with CMake. A toolchain file for MorphOS:
+  FLTK is cross compiled with CMake. misc/amiga has the toolchain files and a
+  script that builds all of it and packs it for programmers:
 
-    set(CMAKE_SYSTEM_NAME Generic)
-    set(CMAKE_C_COMPILER ppc-morphos-gcc)
-    set(CMAKE_CXX_COMPILER ppc-morphos-g++)
-    set(CMAKE_AR /opt/ppc-morphos/bin/ppc-morphos-ar)
-    set(CMAKE_RANLIB /opt/ppc-morphos/bin/ppc-morphos-ranlib)
-    set(CMAKE_C_FLAGS_INIT "-noixemul")
-    set(CMAKE_CXX_FLAGS_INIT "-noixemul")
-    set(CMAKE_FIND_ROOT_PATH /path/to/sdk)
-    set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
-    set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
-    set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
+    FREETYPE=/path/to/freetype DEJAVU=/path/to/dejavu-fonts-ttf-2.37 \
+      sh misc/amiga/build-sdk.sh aros        (or: morphos, amigaos4)
 
-  AmigaOS 4: ppc-amigaos-*, "-athread=native". AROS: x86_64-aros-*, no flags.
+  A "fluid" for the computer that builds has to be in PATH: build this FLTK
+  for that computer first.
 
-  First FreeType (tested: its commit 37515cf5), into /path/to/sdk:
+  By hand, first FreeType (tested: its commit 37515cf5), into $SDK:
 
-    cmake -S freetype -B ft -DCMAKE_TOOLCHAIN_FILE=morphos.cmake \
-      -DCMAKE_INSTALL_PREFIX=/path/to/sdk -DFT_DISABLE_ZLIB=ON \
+    export SDK=/path/to/sdk
+    cmake -S freetype -B ft -DCMAKE_TOOLCHAIN_FILE=misc/amiga/morphos.cmake \
+      -DCMAKE_INSTALL_PREFIX=$SDK -DFT_DISABLE_ZLIB=ON \
       -DFT_DISABLE_PNG=ON -DFT_DISABLE_BZIP2=ON -DFT_DISABLE_BROTLI=ON \
       -DFT_DISABLE_HARFBUZZ=ON
     cmake --build ft && cmake --install ft
 
   Then FLTK:
 
-    cmake -B build -DCMAKE_TOOLCHAIN_FILE=morphos.cmake \
-      -DCMAKE_PREFIX_PATH=/path/to/sdk -DFLTK_BUILD_FLUID=OFF \
-      -DFLTK_BUILD_FLTK_OPTIONS=OFF -DFLTK_BUILD_TEST=OFF \
-      -DFLTK_BUILD_FORMS=OFF -DFLTK_USE_SYSTEM_LIBJPEG=OFF \
-      -DFLTK_USE_SYSTEM_LIBPNG=OFF -DFLTK_USE_SYSTEM_ZLIB=OFF
+    cmake -B build -DCMAKE_TOOLCHAIN_FILE=misc/amiga/morphos.cmake \
+      -DCMAKE_PREFIX_PATH=$SDK -DFLTK_BUILD_FLTK_OPTIONS=OFF \
+      -DFLTK_USE_SYSTEM_LIBJPEG=OFF -DFLTK_USE_SYSTEM_LIBPNG=OFF \
+      -DFLTK_USE_SYSTEM_ZLIB=OFF
     cmake --build build
 
   On Linux, -DFLTK_BACKEND_SOFT=ON builds the same drawing code with X11 for
@@ -67,23 +60,49 @@ CONTENTS
 
 3  USING IT
 
-  A program needs a drawer "fonts" beside it with TrueType files:
+  Letters. A program looks for TrueType files in the drawer "fonts" beside it:
 
     Sans.ttf SansBold.ttf SansItalic.ttf Mono.ttf MonoBold.ttf ...
 
-  The DejaVu fonts do well. What is missing is replaced (bold and slanted
-  letters are then made from the plain ones). Fallback*.ttf is used for
-  signs that the others do not have. Another place: the environment variable
-  FLTK_FONTS or fl_soft_fonts() from <FL/platform.H>, before the first window.
+  What is not there is taken from the DejaVu fonts of the system
+  (FONTS:_ttf, FONTS:TrueType, FONTS:_TRUETYPE), or made from the plain
+  letters. Fallback*.ttf is used for signs that the others do not have.
+  Another place: the environment variable FLTK_FONTS, or fl_soft_fonts() from
+  <FL/platform.H> before the first window. Fl::set_font() also takes the name
+  of a file.
 
-  Programs should ask for a large stack, e.g. 512 KB.
+  Screen. fl_soft_screen("NAME") opens the windows on that public screen.
+
+  Icons. A window that is iconified is closed and becomes an icon on the
+  Workbench, with the picture of the program's own icon. A double click, or
+  files dropped on it, bring it back.
+
+  Pointers. All of FL_CURSOR_*. As usual here, the pointer is that of the
+  active window. Pointers made from pictures are not there.
+
+  Threads. Fl::lock(), Fl::unlock() and Fl::awake() work as elsewhere.
+
+  Settings. Fl_Preferences are in ENVARC:FLTK/<vendor>/<program>.prefs.
+
+  Addresses. fl_open_uri() uses openurl.library, on AmigaOS 4 the URL: device.
+
+  Stack. The library sees to 1 MB: the program needs nothing for it.
+
+  Names. Text in the clipboard and in window titles is ISO 8859-1, or 8859-2
+  if the language of the system has that. Other alphabets: a program can set
+  host_unicode and host_byte (src/drivers/Soft/host.h). Files dropped on a
+  window come with their names as the system has them.
+
+  FLUID. Shell commands and the external editor work; what a command writes is
+  shown when it has ended. The editor must stay until its window is closed.
 
 
 4  WHAT IS MISSING
 
-  OpenGL, printing, images in the clipboard, other mouse pointers, windows
-  that are not rectangles, scaling, writing from right to left. Wide lines
-  drawn with fl_xyline() and fl_yxline() lack a pixel at some corners.
+  OpenGL, printing, images in the clipboard, windows that are not rectangles,
+  pointers from pictures, scaling, writing from right to left, Fl::add_fd().
+  Wide lines drawn with fl_xyline() and fl_yxline() lack a pixel at some
+  corners.
 
 
 5  HOW IT WORKS

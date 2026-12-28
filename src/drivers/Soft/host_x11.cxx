@@ -35,6 +35,7 @@
 struct HostWindow { Window id; void *owner; GC gc; int x, y, w, h; bool border, popup, resizable; };
 unsigned (*host_unicode)(unsigned char) = 0;
 int (*host_byte)(unsigned) = 0;
+std::string host_pubscreen;
 static Display *D = 0;
 static HostEvents *E = 0;
 static std::vector<HostWindow *> W;
@@ -43,6 +44,8 @@ static Atom aDelete, aProtocols, aClip, aUtf8, aProp;
 static std::string g_clip;
 static Window g_helper = 0;
 static pthread_mutex_t g_ring = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t g_all = PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP;
+static bool g_shared = false;
 
 static HostWindow *find(Window id) { for (size_t i = 0; i < W.size(); ++i) if (W[i]->id == id) return W[i]; return 0; }
 static unsigned state(unsigned s) { return (s & 0xFF) << 16; }
@@ -130,6 +133,7 @@ char *host_paste(int &n) {
   }
   return 0;
 }
+void host_lock(bool lock) { if (lock) { pthread_mutex_lock(&g_all); g_shared = true; } else pthread_mutex_unlock(&g_all); }
 void host_ring(bool lock) { if (lock) pthread_mutex_lock(&g_ring); else pthread_mutex_unlock(&g_ring); }
 void host_awake() { if (P[1] >= 0 && write(P[1], "", 1) < 0) {} }
 bool host_pending() { return XPending(D) > 0; }
@@ -187,10 +191,15 @@ bool host_wait(double t) {
   XFlush(D);
   if (!XPending(D)) {
     struct pollfd p[2] = {{ConnectionNumber(D), POLLIN, 0}, {P[0], POLLIN, 0}};
+    const bool shared = g_shared;
+    if (shared) pthread_mutex_unlock(&g_all);
     any = poll(p, 2, t > 1e6 ? -1 : (int)(t * 1000 + 0.5)) > 0;
+    if (shared) pthread_mutex_lock(&g_all);
   }
   char b[64];
   while (read(P[0], b, sizeof b) > 0) any = true;
   while (XPending(D)) { XEvent e; XNextEvent(D, &e); one(e); any = true; }
   return any;
 }
+
+bool host_open_uri(const char *) { return false; }   // (these windows are for tests)
