@@ -20,6 +20,9 @@
 #define FLTK_SOFT_HOST_H
 #include <stdint.h>
 
+#include <string>
+#include <vector>
+
 struct HostWindow;
 
 struct HostLook {
@@ -78,5 +81,6 @@ char *host_paste(int &size);                         // malloc()ed UTF-8, or 0
 bool host_wait(double seconds);                      // sleeps until something happens, tells it; true: there was something
 void host_ring(bool lock);                           // a lock for FLTK's list of what other threads want done
 void host_awake();                                   // ends host_wait; from any thread
+void host_volumes(std::vector<std::string> &v);       // "Work:/" ... (Amiga)
 bool host_pending();                                 // there is something to tell
 #endif

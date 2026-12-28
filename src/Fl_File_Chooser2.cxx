@@ -352,6 +352,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "flstring.h"
+#ifdef FLTK_USE_SOFT
+extern void fl_soft_path(char *path); // puts a path in order for the system
+extern bool fl_soft_typed(char *path, int size);
+#endif
 #include <errno.h>
 #include <sys/stat.h>
 
@@ -830,6 +834,12 @@ Fl_File_Chooser::fileNameCB()
   else if (Fl::event_key() != FL_Delete &&
            Fl::event_key() != FL_BackSpace) {
     // Check to see if the user has entered a directory...
+#ifdef FLTK_USE_SOFT
+    if (fl_soft_typed(pathname, sizeof(pathname))) {
+      fileName->value(pathname);
+      fileName->insert_position((int)strlen(pathname));
+    }
+#endif
     if ((slash = strrchr(pathname, '/')) == NULL)
       slash = strrchr(pathname, '\\');
 
@@ -1431,14 +1441,23 @@ Fl_File_Chooser::value(int f)   // I - File number
   int           fcount;         // Number of selected files
   const char    *name;          // Current filename
   static char   pathname[FL_PATH_MAX + 4]; // Filename + directory
+  struct S { static const char *path(char *to, const char *from) {
+    if (!from || !from[0]) return NULL;
+#ifdef FLTK_USE_SOFT
+    if (to != from) strlcpy(to, from, FL_PATH_MAX + 4);
+    fl_soft_path(to); // "Work:/x" is "Work:x" for the program
+    return to;
+#else
+    return from;
+#endif
+  } };
 
 
   name = fileName->value();
 
   if (!(type_ & MULTI)) {
     // Return the filename in the filename field...
-    if (!name || !name[0]) return NULL;
-    else return name;
+    return S::path(pathname, name);
   }
 
   // Return a filename from the list...
@@ -1456,13 +1475,12 @@ Fl_File_Chooser::value(int f)   // I - File number
           strlcpy(pathname, name, sizeof(pathname));
         }
 
-        return pathname;
+        return S::path(pathname, pathname);
       }
     }
 
   // If nothing is selected, use the filename field...
-  if (!name || !name[0]) return NULL;
-  else return name;
+  return S::path(pathname, name);
 }
 
 

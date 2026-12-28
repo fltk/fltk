@@ -19,6 +19,7 @@
 
 #include <FL/Fl.H>
 #include <FL/Fl_Copy_Surface.H>
+#include <FL/Fl_File_Browser.H>
 #include <FL/Fl_Image_Surface.H>
 #include <FL/Fl_Native_File_Chooser.H>
 #include <FL/Fl_Tooltip.H>
@@ -49,6 +50,7 @@
 
 extern Fl_Window *fl_xfocus, *fl_xmousewin;
 extern void fl_fix_focus();
+void fl_soft_end();
 Window fl_window = 0;
 
 #if defined(__amigaos4__) || defined(__MORPHOS__) || defined(__AROS__)
@@ -294,7 +296,12 @@ static std::vector<int> g_down;                    // the keys that are held
 class Fl_Soft_Screen_Driver : public Fl_Screen_Driver, public HostEvents {
 public:
   Fl_Soft_Screen_Driver() : open_(false), in_(0), px_(0), py_(0), when_(0), pushed_(0) {}
-  void open_display_platform() FL_OVERRIDE { if (!open_) { open_ = true; if (!host_open(this)) Fl::fatal("There is no display"); } }
+  void open_display_platform() FL_OVERRIDE {
+    if (open_) return;
+    open_ = true;
+    if (!host_open(this)) Fl::fatal("There is no display");
+    atexit(fl_soft_end);
+  }
   void close_display() FL_OVERRIDE { if (open_) host_close(); open_ = false; }
   HostScreen now() { HostScreen s; open_display(); host_screen(s); return s; }
   int w() FL_OVERRIDE { const HostScreen s = now(); return s.work_w; }
@@ -499,7 +506,58 @@ void Fl_Soft_Screen_Driver::dropped(void *o, int x, int y, const char *files) {
 
 Fl_Screen_Driver *Fl_Screen_Driver::newScreenDriver() { return new Fl_Soft_Screen_Driver; }
 
+// Not every system closes the windows of a program that has ended
+void fl_soft_end() {
+  while (Fl_Window *w = Fl::first_window()) w->hide();
+  Fl::screen_driver()->close_display();
+}
+
 // ---------------------------------------------------------------- the system
+// FLTK joins a folder and a name with a "/" and goes up with "..". Here "Work:" needs no "/" after it, and "Work:/x" and "a//b" mean the drawer above.
+// So each path is put in order before the system sees it. Above a volume is "", the list of all volumes.
+static std::string in_order(const char *f) {
+#ifdef AMIGA_PATHS
+  const char *colon = f ? strchr(f, ':') : 0;
+  if (!colon) return f ? f : "";
+  std::vector<std::string> v;
+  std::string part, o(f, colon + 1);
+  for (const char *p = colon + 1;; ++p) {
+    if (*p && *p != '/') { part += *p; continue; }
+    if (part == "..") { if (v.empty()) return ""; v.pop_back(); }
+    else if (!part.empty() && part != ".") v.push_back(part);
+    part.clear();
+    if (!*p) break;
+  }
+  for (size_t i = 0; i < v.size(); ++i) o += (i ? "/" : "") + v[i];
+  if (!v.empty() && f[strlen(f) - 1] == '/') o += '/';
+  return o;
+#else
+  return f ? f : "";
+#endif
+}
+// for the few places in FLTK that hand a path to the program
+void fl_soft_path(char *path) { const std::string o = in_order(path); if (o.size() <= strlen(path)) strcpy(path, o.c_str()); }
+// What is typed into the file chooser. FLTK puts the folder before what does not begin with "/": "Work:x/dh0:" is "dh0:". It also looks for the "/" before a name: "dh0:/name".
+bool fl_soft_typed(char *path, int size) {
+#ifdef AMIGA_PATHS
+  const std::string was = path;
+  std::string s = was;
+  const size_t last = s.rfind(':');
+  if (last == std::string::npos) return false;
+  if (s.find(':') != last) {
+    const size_t cut = s.rfind('/', last);
+    const size_t before = s.rfind(':', last - 1);
+    s.erase(0, (cut == std::string::npos || cut < before ? before : cut) + 1);
+  }
+  if (s.find('/') == std::string::npos) s.insert(s.find(':') + 1, "/");
+  if (s == was || (int)s.size() >= size) return false;
+  strcpy(path, s.c_str());
+  return true;
+#else
+  return path && size < 0;
+#endif
+}
+
 class Fl_Soft_System_Driver : public Fl_System_Driver {
   void *message_;
 public:
@@ -508,24 +566,34 @@ public:
     command_key = FL_CTRL;
 #endif
   }
-  int mkdir(const char *f, int mode) FL_OVERRIDE { return ::mkdir(f, mode); }
-  int open(const char *f, int flags, int mode) FL_OVERRIDE { return mode == -1 ? ::open(f, flags) : ::open(f, flags, mode); }
+  int mkdir(const char *f, int mode) FL_OVERRIDE { return ::mkdir(in_order(f).c_str(), mode); }
+  int open(const char *f, int flags, int mode) FL_OVERRIDE { const std::string o = in_order(f); return mode == -1 ? ::open(o.c_str(), flags) : ::open(o.c_str(), flags, mode); }
   char *getenv(const char *v) FL_OVERRIDE { return ::getenv(v); }
   int system(const char *c) FL_OVERRIDE { return ::system(c); }
-  int access(const char *f, int m) FL_OVERRIDE { return ::access(f, m); }
-  int flstat(const char *f, struct stat *b) FL_OVERRIDE { return ::stat(f, b); }
+  int access(const char *f, int m) FL_OVERRIDE { return ::access(in_order(f).c_str(), m); }
+  int flstat(const char *f, struct stat *b) FL_OVERRIDE { return ::stat(in_order(f).c_str(), b); }
   char *getcwd(char *b, int l) FL_OVERRIDE { return ::getcwd(b, l); }
-  int chdir(const char *p) FL_OVERRIDE { return ::chdir(p); }
-  int unlink(const char *f) FL_OVERRIDE { return ::unlink(f); }
-  int rmdir(const char *f) FL_OVERRIDE { return ::rmdir(f); }
-  int rename(const char *f, const char *n) FL_OVERRIDE { return ::rename(f, n); }
+  int chdir(const char *p) FL_OVERRIDE { return ::chdir(in_order(p).c_str()); }
+  int unlink(const char *f) FL_OVERRIDE { return ::unlink(in_order(f).c_str()); }
+  int rmdir(const char *f) FL_OVERRIDE { return ::rmdir(in_order(f).c_str()); }
+  int rename(const char *f, const char *n) FL_OVERRIDE { return ::rename(in_order(f).c_str(), in_order(n).c_str()); }
   char *strdup(const char *s) FL_OVERRIDE { return ::strdup(s); }
   int close_fd(int fd) FL_OVERRIDE { return ::close(fd); }
   const char *home_directory_name() FL_OVERRIDE { const char *h = ::getenv("HOME"); return h ? h : ""; }
   int dot_file_hidden() FL_OVERRIDE { return 1; }
-  int file_type(const char *f) FL_OVERRIDE { struct stat s; return ::stat(f, &s) == 0 && (s.st_mode & S_IFMT) == S_IFDIR ? 5 /* Fl_File_Icon::DIRECTORY */ : 1; }
+  int file_type(const char *f) FL_OVERRIDE { return filename_isdir(f) ? 5 /* Fl_File_Icon::DIRECTORY */ : 1; }
   void gettime(time_t *sec, int *usec) FL_OVERRIDE { struct timeval t; gettimeofday(&t, 0); *sec = t.tv_sec; *usec = (int)t.tv_usec; }
-  int filename_isdir(const char *n) FL_OVERRIDE { struct stat s; return *n && ::stat(n, &s) == 0 && (s.st_mode & S_IFMT) == S_IFDIR; }
+#ifdef AMIGA_PATHS
+  int case_insensitive_filenames() FL_OVERRIDE { return 1; }
+#endif
+  int filename_isdir(const char *n) FL_OVERRIDE {
+    const std::string o = in_order(n);
+#ifdef AMIGA_PATHS
+    if (o.empty()) return n && *n;   // the list of volumes
+#endif
+    struct stat s;
+    return !o.empty() && ::stat(o.c_str(), &s) == 0 && (s.st_mode & S_IFMT) == S_IFDIR;
+  }
   const char *filename_name(const char *b) FL_OVERRIDE {
     const char *q = b;
     for (const char *p = b; p && *p; ++p) {
@@ -539,14 +607,13 @@ public:
   // sorted, drawers with a "/" at the end
   int filename_list(const char *d, dirent ***list, int (*sort)(struct dirent **, struct dirent **), char *msg = 0, int msize = 0) FL_OVERRIDE {
     *list = 0;
-    DIR *dir = opendir(*d ? d : ".");
+    std::string base = in_order(d);
+    DIR *dir = opendir(base.empty() ? "." : base.c_str());
     if (!dir) { if (msg) snprintf(msg, msize, "%s", strerror(errno)); return -1; }
     std::vector<dirent *> v;
-    std::string base = d;
     if (!base.empty() && base[base.size() - 1] != '/' && base[base.size() - 1] != ':') base += '/';
 #ifdef AMIGA_PATHS
-    const bool up = !base.empty() && base[base.size() - 1] != ':';
-    if (up) { dirent *e = (dirent *)calloc(1, sizeof(dirent) + 8); strcpy(e->d_name, "../"); v.push_back(e); }
+    if (!base.empty()) { dirent *e = (dirent *)calloc(1, sizeof(dirent) + 8); strcpy(e->d_name, "../"); v.push_back(e); }
 #endif
     while (dirent *e = readdir(dir)) {
 #ifdef AMIGA_PATHS
@@ -566,7 +633,12 @@ public:
   }
 #ifdef AMIGA_PATHS
   int filename_absolute(char *to, int size, const char *from, const char *base) FL_OVERRIDE {
-    if (strchr(from, ':') || !*from) { strlcpy_(to, from, size); return 0; }
+    if (strchr(from, ':') || !*from) {
+      const std::string o = in_order(from);
+      const bool same = o == from;
+      strlcpy_(to, o.c_str(), size);
+      return !same;
+    }
     std::string b = base ? base : "";
     while (!strncmp(from, "../", 3) || !strcmp(from, "..") || !strncmp(from, "./", 2) || !strcmp(from, ".")) {
       const bool two = from[1] == '.';
@@ -586,7 +658,16 @@ public:
   static void strlcpy_(char *to, const char *from, int size) { const std::string f = from; snprintf(to, size, "%s", f.c_str()); }
   const char *next_dir_sep(const char *s) FL_OVERRIDE { const char *a = strchr(s, ':'), *b = strchr(s, '/'); return a && (!b || a < b) ? a : b; }
 #endif
-  int file_browser_load_filesystem(Fl_File_Browser *, char *, int, Fl_File_Icon *) FL_OVERRIDE { return 0; }
+  int file_browser_load_filesystem(Fl_File_Browser *b, char *, int, Fl_File_Icon *icon) FL_OVERRIDE {
+#ifdef AMIGA_PATHS
+    std::vector<std::string> v;
+    host_volumes(v);
+#else
+    std::vector<std::string> v(1, "/");
+#endif
+    for (size_t i = 0; i < v.size(); ++i) b->add(v[i].c_str(), icon);
+    return (int)v.size();
+  }
 
   // threads: Fl::awake() from any of them; nothing of FLTK itself is used outside the first
   void lock_ring() FL_OVERRIDE { host_ring(true); }

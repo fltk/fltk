@@ -48,6 +48,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -470,6 +471,21 @@ char *host_paste(int &n) {
 }
 void host_ring(bool lock) { if (lock) ObtainSemaphore(&g_ring.s); else ReleaseSemaphore(&g_ring.s); }
 void host_awake() { if (g_task && g_awake != -1) Signal(g_task, 1UL << g_awake); }
+void host_volumes(std::vector<std::string> &v) {
+  struct DosList *l = LockDosList(LDF_VOLUMES | LDF_READ);
+  while ((l = NextDosEntry(l, LDF_VOLUMES)) != 0) {
+#ifdef __AROS__
+    const char *s = (const char *)AROS_BSTR_ADDR(l->dol_Name);
+    const size_t n = AROS_BSTR_strlen(l->dol_Name);
+#else
+    const char *s = (const char *)BADDR(l->dol_Name) + 1;
+    const size_t n = (unsigned char)s[-1];
+#endif
+    v.push_back(utf8(s, n) + ":/");
+  }
+  UnLockDosList(LDF_VOLUMES | LDF_READ);
+  std::sort(v.begin(), v.end());
+}
 bool host_pending() { return g_port && !IsListEmpty(&g_port->mp_MsgList); }
 
 bool host_wait(double t) {
