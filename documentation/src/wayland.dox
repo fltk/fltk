@@ -1521,8 +1521,8 @@ struct Fl_Wayland_Screen_Driver::seat {
     <a href=https://wayland-book.com/>The Wayland book</a>
   </td>
   <td>Extensive introduction to Wayland programming written by the author of the <i>sway</i>
-  compositor, unfortunately unachieved.
-  <td>
+  compositor, unfortunately online HTML only, no downloadable PDF version.
+  </td>
 </tr>
 
 <tr>
@@ -1530,7 +1530,7 @@ struct Fl_Wayland_Screen_Driver::seat {
     <a href=https://wayland.app/protocols/>Wayland Explorer</a>
   </td>
   <td>Documentation of all Wayland protocols (stable, staging and unstable).
-  <td>
+  </td>
 </tr>
 
 <tr>
@@ -1538,7 +1538,7 @@ struct Fl_Wayland_Screen_Driver::seat {
     <a href=https://wayland.freedesktop.org/docs/html/apa.html>Wayland Protocol Specification</a>
   </td>
   <td>Documentation for all functions of the Wayland core protocol.
-  <td>
+  </td>
 </tr>
 
 <tr>
@@ -1546,7 +1546,7 @@ struct Fl_Wayland_Screen_Driver::seat {
     <a href=https://emersion.fr/blog/2020/wayland-clipboard-drag-and-drop/>Wayland clipboard and drag & drop</a>
   </td>
   <td>Detailed explanation of how clipboard and drag-and-drop work under Wayland.
-  <td>
+  </td>
 </tr>
 
 <tr>
@@ -1554,7 +1554,7 @@ struct Fl_Wayland_Screen_Driver::seat {
     <a href=https://dcz_self.gitlab.io/posts/input_method/>Wayland and input methods</a>
   </td>
   <td>Blog article introducing to the issue of text input methods under Wayland.
-  <td>
+  </td>
 </tr>
 
 <tr>
@@ -1563,11 +1563,9 @@ struct Fl_Wayland_Screen_Driver::seat {
   </td>
   <td>Entry page for input method support giving newcomers a first understanding of what input
   methods are and how they are implemented in Wayland.
-  <td>
+  </td>
 </tr>
 
 </table>
 
-
 */
-

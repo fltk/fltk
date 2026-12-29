@@ -238,7 +238,7 @@
  and the methods that control them:
  \par
  \image html tree-elements.png
- \image latex tree-elements.png "Fl_Tree elements" width=6cm
+ \image latex tree-elements.png "Fl_Tree elements" width=12cm
  \par
  The following shows the protected dimension variables 'tree inner' (tix..)
  and 'tree outer' (tox..):

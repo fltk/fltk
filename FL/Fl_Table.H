@@ -49,10 +49,10 @@
     See examples/table-as-container.cxx. \em Not recommended for large tables.
 
   \image html table-simple.png
-  \image latex table-simple.png "table-simple example" width=6cm
+  \image latex table-simple.png "table-simple example" width=8cm
 
   \image html table-as-container.png
-  \image latex table-as-container.png "table-as-container example" width=6cm
+  \image latex table-as-container.png "table-as-container example" width=8cm
 
   When acting as part of a custom widget, events on the cells and/or headings
   generate callbacks when they are clicked by the user. You control when events

@@ -291,7 +291,7 @@ inline bool driver_traits(Trait bits) {
  \brief Query traits of the current pen or stylus.
  The value returned by this function may change when pens change or when more
  information becomes known about the currently used pen.
- \param[in] pen_id a know pen ID as returned from event_pen_id(),
+ \param[in] pen_id a known pen ID as returned from event_pen_id(),
     or 0 for the current pen
  \return a bitfield of supported traits
  */
@@ -300,7 +300,7 @@ FL_EXPORT extern Trait pen_traits(int pen_id = 0);
 /**
  \brief Return true if the corresponding bit is set in the pen traits.
  \param[in] bits check for one or more trait bits
- \param[in] pen_id a know pen ID as returned from event_pen_id(),
+ \param[in] pen_id a known pen ID as returned from event_pen_id(),
   or 0 for the current pen
  \return true if any bit is set
  */

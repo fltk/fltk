@@ -144,8 +144,9 @@ public:
 
   /**
     Returns the current down box type, which is drawn when value() is non-zero.
-    \retval Fl_Boxtype
-   */
+    \return Fl_Boxtype of the box that's drawn when the button is pressed
+            or non-zero (button state = \c ON).
+  */
   Fl_Boxtype down_box() const {return (Fl_Boxtype)down_box_;}
 
   /**
@@ -156,7 +157,7 @@ public:
     down_box() for special purposes. See docs of these classes.
 
     \param[in] b down box type
-   */
+  */
   void down_box(Fl_Boxtype b) {down_box_ = (uchar)b;}
 
   void shortcut(const char *s);
