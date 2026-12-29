@@ -26,9 +26,13 @@
 #include <exec/memory.h>
 #include <exec/semaphores.h>
 #include <graphics/layers.h>
+#include <graphics/regions.h>
 #include <intuition/intuition.h>
 #include <intuition/intuitionbase.h>
 #include <intuition/pointerclass.h>
+#ifdef __MORPHOS__
+#include <intuition/extensions.h>
+#endif
 #include <libraries/gadtools.h>
 #include <libraries/iffparse.h>
 #include <libraries/locale.h>
@@ -133,6 +137,9 @@ struct HostWindow {
   int wx, wy, ww, wh;      // where the program wants it (outside); until it is there, what the system says about it is old
   int late;                // how often that was not so
   int minw, minh, maxw, maxh;
+  int round;               // the radius of its corners
+  struct Region *shape;    // for these, made for a window of the size sw, sh
+  int sw, sh;
 };
 
 namespace {
@@ -151,6 +158,24 @@ std::vector<HostWindow *> W;
 HostWindow *g_active = 0;       // the last one that was active, no popup
 bool g_lost = false;            // it is not any more
 struct Menu *g_menu = 0;        // of all windows but popups
+std::vector<std::string> g_texts;   // that these menus use
+// MorphOS has a process of its own that reads the menus of the windows, and was seen to crash in an entry whose memory had been used again: so menus
+// that no window has any more are kept for a while.
+struct OldMenu { struct Menu *m; std::vector<std::string> texts; ULONG since; };
+std::vector<OldMenu> g_old;
+ULONG seconds() { struct DateStamp d; DateStamp(&d); return (ULONG)d.ds_Days * 86400 + d.ds_Minute * 60 + d.ds_Tick / 50; }
+void free_old_menus(ULONG age) {
+  for (size_t i = 0; i < g_old.size();)
+    if (seconds() - g_old[i].since >= age) { FreeMenus(g_old[i].m); g_old.erase(g_old.begin() + i); } else ++i;
+}
+void retire_menu() {
+  if (!g_menu) return;
+  OldMenu o;
+  o.m = g_menu; o.since = seconds();
+  g_old.push_back(o);
+  g_old.back().texts.swap(g_texts);
+  g_menu = 0;
+}
 struct DiskObject *g_picture = 0;   // of the icons: that of the program
 struct Ring { struct SignalSemaphore s; Ring() { memset(&s, 0, sizeof s); InitSemaphore(&s); } } g_ring;
 
@@ -318,6 +343,7 @@ void message(struct IntuiMessage *im, HostWindow *w, bool &moved, int &mx, int &
 }
 
 void from_icon(HostWindow *w);
+bool make_round(HostWindow *w);
 bool all_messages() {
   bool any = false, moved = false;
   int mx = 0, my = 0;
@@ -340,6 +366,7 @@ bool all_messages() {
     if (!w->changed || !w->win) continue;
     w->changed = false;
     struct Window *v = w->win;
+    if (w->round && make_round(w)) E->expose(w->owner, 0, 0, v->Width, v->Height);
     if (w->late > 0) {   // the program has moved it since: only the newest place counts
       if (v->LeftEdge != w->wx || v->TopEdge != w->wy || v->Width != w->ww || v->Height != w->wh) { if (--w->late > 0) continue; }
       w->late = 0;
@@ -413,9 +440,11 @@ bool host_open(HostEvents *to) {
 static void free_shapes();
 #endif
 void host_close() {
+  const bool menus = g_menu || !g_old.empty();
   while (!W.empty()) host_destroy(W.back());
-  if (g_menu) FreeMenus(g_menu);
-  g_menu = 0;
+  retire_menu();
+  if (menus) Delay(10);   // (see OldMenu)
+  free_old_menus(0);
   if (g_timerOpen) CloseDevice((struct IORequest *)g_timer);
   if (g_timer) DeleteIORequest((struct IORequest *)g_timer);
   if (g_timerPort) DeleteMsgPort(g_timerPort);
@@ -490,11 +519,11 @@ bool host_menu(const std::vector<HostMenuItem> &m) {
     if (!ok) { if (now) FreeMenus(now); return false; }
   }
   for (size_t i = 0; i < W.size(); ++i) if (W[i]->win && !W[i]->popup && was) ClearMenuStrip(W[i]->win);
+  retire_menu();
   g_menu = now;
+  g_texts.swap(t);
   for (size_t i = 0; i < W.size(); ++i) if (W[i]->win && !W[i]->popup && now) SetMenuStrip(W[i]->win, now);
-  if (was) FreeMenus(was);   // (it has copies of nothing: the texts of "now" are needed as long as it is shown)
-  static std::vector<std::string> keep;
-  keep.swap(t);
+  free_old_menus(60);
   int x, y;
   if (now && g_active && g_active->win && host_mouse(x, y)) right_button(x, y);
   return true;
@@ -506,6 +535,61 @@ float host_scale() {
   if (f < 19) return 1;
   const float s = (int)(f / 15.f * 4 + 0.5f) / 4.f;
   return s > 4 ? 4 : s;
+}
+
+// ---- round corners: each system has a call of its own for that. The region stays ours, and is freed when the window has it no more.
+namespace {
+void set_shape(HostWindow *w, struct Region *r) {
+  struct Region *was = w->shape;
+#if defined(__amigaos4__)
+  SetWindowAttrs(w->win, WA_ShapeRegion, (ULONG)r, TAG_DONE);
+#elif defined(__MORPHOS__)
+  struct TagItem tags[] = {{TRANSPCONTROL_REGION, (ULONG)r}, {TAG_DONE, 0}};
+  TransparencyControl(w->win, TRANSPCONTROLMETHOD_INSTALLREGION, tags);
+#else
+  ChangeWindowShape(w->win, r, 0);
+#endif
+  w->shape = r;
+  if (was) DisposeRegion(was);
+}
+void add_rect(struct Region *r, int x, int y, int x2, int y2) {
+  struct Rectangle q;
+  q.MinX = x; q.MinY = y; q.MaxX = x2; q.MaxY = y2;
+  if (x2 >= x && y2 >= y) OrRectRegion(r, &q);
+}
+// true: it is another shape now, and what was covered before has to be drawn
+bool make_round(HostWindow *w) {
+  if (!w->win) return false;
+  const int W1 = w->win->Width, H1 = w->win->Height, r = W1 >= 2 * w->round && H1 >= 2 * w->round ? w->round : 0;
+  if (!r) { if (!w->shape) return false; set_shape(w, 0); return true; }
+  if (w->shape && w->sw == W1 && w->sh == H1) return false;
+  struct Region *g = NewRegion();
+  if (!g) return false;
+#ifndef __MORPHOS__   // (there it is what is left out)
+  add_rect(g, 0, r, W1 - 1, H1 - 1 - r);
+#endif
+  for (int i = 0; i < r; ++i) {
+    const double t = r - i - 0.5;
+    int in = 0;
+    while (in < r && (r - in - 0.5) * (r - in - 0.5) + t * t > (double)r * r) ++in;
+    const int low = H1 - 1 - i;
+#ifdef __MORPHOS__
+    add_rect(g, 0, i, in - 1, i); add_rect(g, W1 - in, i, W1 - 1, i);
+    add_rect(g, 0, low, in - 1, low); add_rect(g, W1 - in, low, W1 - 1, low);
+#else
+    add_rect(g, in, i, W1 - 1 - in, i); add_rect(g, in, low, W1 - 1 - in, low);
+#endif
+  }
+  w->sw = W1; w->sh = H1;
+  set_shape(w, g);
+  return true;
+}
+}  // namespace
+bool host_round(HostWindow *w, int radius) {
+  const bool other = w->round != radius;
+  w->round = radius;
+  if (other && w->shape) w->sw = -1;
+  return make_round(w);
 }
 
 namespace {
@@ -525,6 +609,7 @@ bool open_window(HostWindow *w, int left, int top, int iw, int ih, bool activate
   if (g_menu && !w->popup) SetMenuStrip(w->win, g_menu);
   limits(w);
   if (!w->popup && g_app) w->app = AddAppWindowA(0, (IPTR)w->owner, w->win, g_app, 0);
+  make_round(w);   // (it was an icon)
   return true;
 }
 void close_window(HostWindow *w) {
@@ -532,6 +617,7 @@ void close_window(HostWindow *w) {
   if (w->app) RemoveAppWindow(w->app);
   w->app = 0;
   if (g_menu && !w->popup) ClearMenuStrip(w->win);
+  if (w->shape) set_shape(w, 0);
   // the port belongs to all the windows: the messages of this one are taken out, and it is given back without one
   Forbid();
   for (struct Node *n = g_port->mp_MsgList.lh_Head, *next; (next = n->ln_Succ) != 0; n = next)
@@ -582,7 +668,7 @@ void from_icon(HostWindow *w) {
 
 HostWindow *host_create(const HostLook &l) {
   HostWindow *w = new HostWindow;
-  w->win = 0; w->app = 0; w->icon = 0; w->cursor = 0;
+  w->win = 0; w->app = 0; w->icon = 0; w->cursor = 0; w->round = w->sw = w->sh = 0; w->shape = 0;
   w->owner = l.owner; w->border = l.border; w->popup = l.popup; w->resizable = l.resizable; w->changed = false; w->late = 0;
   w->minw = l.minw; w->minh = l.minh; w->maxw = l.maxw; w->maxh = l.maxh;
   w->title = local(l.title, strlen(l.title));

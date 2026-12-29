@@ -32,6 +32,8 @@ extern FL_EXPORT bool fl_soft_screen_menu_shown();
 // The right button opens these menus beside the windows of the program. Over a window it is an event for FLTK, unless this function says "false" for the place.
 extern FL_EXPORT bool (*fl_soft_right_button)(Fl_Window *w, int x, int y);
 // The files that were dropped on a window come as FL_DND_ENTER, FL_DND_RELEASE and FL_PASTE, as elsewhere.
+// Round corners for a window without a border; 0: square ones. The radius is kept when the window gets another size. After show()
+extern FL_EXPORT void fl_soft_round(Fl_Window *w, int radius);
 // The window comes to the front again when one of another program lies over it: to be called now and then ("always on top")
 extern FL_EXPORT void fl_soft_uncover(Fl_Window *w);
 // For the letters of the keyboard, the clipboard and the window titles on systems with one byte for each: code to Unicode and back (-1: none)

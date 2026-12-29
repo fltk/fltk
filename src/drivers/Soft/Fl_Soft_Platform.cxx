@@ -429,12 +429,29 @@ public:
     }
     return m;
   }
-  void update() FL_OVERRIDE {
+  // A program adds its entries one by one: the system gets the menus when it is done with that
+  std::vector<HostMenuItem> given;            // what the system has
+  bool waiting;
+  Fl_Soft_Sys_Menu_Bar_Driver() : waiting(false) {}
+  static bool same(const HostMenuItem &a, const HostMenuItem &b) {
+    return a.level == b.level && a.line == b.line && a.enabled == b.enabled && a.check == b.check && a.ticked == b.ticked && a.text == b.text && a.key == b.key;
+  }
+  static void later(void *d) { ((Fl_Soft_Sys_Menu_Bar_Driver *)d)->give(false); }
+  void give(bool always) {
+    if (waiting) Fl::remove_timeout(later, this);
+    waiting = false;
     std::vector<HostMenuItem> v;
     items.clear();
     fl_open_display();
     if (bar && bar->menu()) level(bar->menu(), 0, "", true, v);
+    if (!always && g_sysmenu_shown && v.size() == given.size() && std::equal(v.begin(), v.end(), given.begin(), same)) return;
     g_sysmenu_shown = host_menu(v) && !v.empty();
+    given.swap(v);
+  }
+  void update() FL_OVERRIDE {
+    if (!g_sysmenu_shown) { give(true); return; }   // (the program wants to know at once whether they are shown)
+    if (!waiting) Fl::add_timeout(0, later, this);
+    waiting = true;
   }
   void draw() FL_OVERRIDE {}
   int add(const char *l, int s, Fl_Callback *cb, void *u, int f) FL_OVERRIDE { const int i = Fl_Sys_Menu_Bar_Driver::add(l, s, cb, u, f); update(); return i; }
@@ -449,10 +466,10 @@ public:
   void replace(int i, const char *n) FL_OVERRIDE { Fl_Sys_Menu_Bar_Driver::replace(i, n); update(); }
   void mode(int i, int f) FL_OVERRIDE { Fl_Sys_Menu_Bar_Driver::mode(i, f); update(); }
   void picked(int i) {
-    if (!bar || i < 0 || i >= (int)items.size() || Fl::modal()) { update(); return; }
+    if (waiting || !bar || i < 0 || i >= (int)items.size() || Fl::modal()) { give(true); return; }   // (waiting: the entries are others by now)
     const Fl_Menu_Item *m = items[i];
     if (!(m->flags & (FL_SUBMENU | FL_SUBMENU_POINTER))) bar->picked(m);
-    if (fl_sys_menu_bar) update();   // the system has ticked it by itself
+    if (fl_sys_menu_bar) give(true);   // the system has ticked it by itself
   }
 };
 static Fl_Soft_Sys_Menu_Bar_Driver *sys_menu() {
@@ -463,6 +480,11 @@ static Fl_Soft_Sys_Menu_Bar_Driver *sys_menu() {
 void fl_soft_screen_menu(bool on) { g_sysmenu = on; }
 bool fl_soft_screen_menu_shown() { return g_sysmenu_shown; }
 
+void fl_soft_round(Fl_Window *w, int r) {
+  if (!w->shown() || w->parent()) return;
+  Fl_Soft_Window_Driver *d = Fl_Soft_Window_Driver::of(w);
+  if (host_round(d->host(), r > 0 ? px(r) : 0) && !(w->damage() & FL_DAMAGE_ALL)) { const SoftRect all = {0, 0, d->canvas->w, d->canvas->h}; d->present(all); }
+}
 void fl_soft_uncover(Fl_Window *w) { if (w->shown() && !w->parent()) host_uncover(Fl_Soft_Window_Driver::of(w)->host()); }
 
 // ---------------------------------------------------------------- the screen, the clipboard, the events

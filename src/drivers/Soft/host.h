@@ -80,6 +80,7 @@ void host_limits(HostWindow *w, bool resizable, int minw, int minh, int maxw, in
 void host_title(HostWindow *w, const char *utf8);
 void host_raise(HostWindow *w, bool activate);
 void host_iconify(HostWindow *w);
+bool host_round(HostWindow *w, int radius);          // round corners; true: the window has another shape than before, all of it has to be copied
 void host_uncover(HostWindow *w);                    // to the front, when a window of another program lies over it (nothing else of ours)
 // Copies a part of the picture (0x00RRGGBB, 'stride' pixels to a line) to the same place in the window
 void host_blit(HostWindow *w, const uint32_t *pixels, int stride, int x, int y, int width, int height);

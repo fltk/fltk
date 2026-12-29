@@ -101,6 +101,9 @@ CONTENTS
   windows and fl_read_image() know about it. A window that would be higher or
   wider than the screen opens smaller, if it can be resized.
 
+  Round corners. fl_soft_round(window, radius) gives them to a window without
+  a border (also to a menu); they stay when it gets another size.
+
   Pointers. All of FL_CURSOR_*. As usual here, the pointer is that of the
   active window. Pointers made from pictures are not there.
 

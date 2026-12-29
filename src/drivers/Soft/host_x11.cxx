@@ -102,6 +102,7 @@ void host_place(HostWindow *w, int x, int y, int W_, int H) { w->x = x; w->y = y
 void host_title(HostWindow *w, const char *t) { XStoreName(D, w->id, t); XChangeProperty(D, w->id, XInternAtom(D, "_NET_WM_NAME", False), aUtf8, 8, PropModeReplace, (const unsigned char *)t, strlen(t)); }
 void host_raise(HostWindow *w, bool) { XMapRaised(D, w->id); }
 void host_uncover(HostWindow *w) { XRaiseWindow(D, w->id); }
+bool host_round(HostWindow *, int) { return false; }   // (this one is only to try things out)
 void host_iconify(HostWindow *w) { XIconifyWindow(D, w->id, DefaultScreen(D)); }
 void host_blit(HostWindow *w, const uint32_t *p, int stride, int x, int y, int cw, int ch) {
   XImage *i = XCreateImage(D, DefaultVisual(D, DefaultScreen(D)), DefaultDepth(D, DefaultScreen(D)), ZPixmap, 0, (char *)(p + (long)y * stride + x), cw, ch, 32, stride * 4);
