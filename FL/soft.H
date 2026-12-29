@@ -25,6 +25,12 @@ extern FL_EXPORT Window fl_xid_(const Fl_Window *w);
 extern FL_EXPORT void fl_soft_fonts(const char *folder);    // where Sans.ttf and the others are; before the first window
 extern FL_EXPORT void fl_soft_args(int &argc, char **&argv);  // first in main(): a program started from the Workbench gets its name and files as elsewhere
 extern FL_EXPORT void fl_soft_screen(const char *name);     // Amiga: the public screen for the windows; before the first window
+// The menus in the title bar of the screen, as usual on an Amiga: with "true", before it is made, an Fl_Sys_Menu_Bar has its entries there and not in the window.
+// fl_soft_screen_menu_shown() tells whether the system took them. What lies deeper than two menus stands in the second one.
+extern FL_EXPORT void fl_soft_screen_menu(bool on);
+extern FL_EXPORT bool fl_soft_screen_menu_shown();
+// The right button opens these menus beside the windows of the program. Over a window it is an event for FLTK, unless this function says "false" for the place.
+extern FL_EXPORT bool (*fl_soft_right_button)(Fl_Window *w, int x, int y);
 // The files that were dropped on a window come as FL_DND_ENTER, FL_DND_RELEASE and FL_PASTE, as elsewhere.
 // The window comes to the front again when one of another program lies over it: to be called now and then ("always on top")
 extern FL_EXPORT void fl_soft_uncover(Fl_Window *w);

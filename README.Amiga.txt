@@ -73,6 +73,18 @@ CONTENTS
 
   Screen. fl_soft_screen("NAME") opens the windows on that public screen.
 
+  Menus. After fl_soft_screen_menu(true) from <FL/platform.H> an
+  Fl_Sys_Menu_Bar made by the program has its entries in the title bar of the
+  screen, as is usual here, and takes no room in the window. Without that call
+  it is a menu bar in the window, as an Fl_Menu_Bar always is.
+  fl_soft_screen_menu_shown() tells whether the system took the menus. Below
+  the bar there are two levels; what lies deeper stands in the second one, with
+  the name of its own menu before it. The right button opens the menus outside
+  of the windows. Over a window it is an event for FLTK, unless the function
+  that fl_soft_right_button points to says "false" for that place (MorphOS does
+  not take that into account). What is chosen while a modal window is open is
+  ignored.
+
   Icons. A window that is iconified is closed and becomes an icon on the
   Workbench, with the picture of the program's own icon. A double click, or
   files dropped on it, bring it back.

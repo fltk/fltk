@@ -22,6 +22,7 @@
 #include <FL/Fl_File_Browser.H>
 #include <FL/Fl_Image_Surface.H>
 #include <FL/Fl_Native_File_Chooser.H>
+#include <FL/Fl_Sys_Menu_Bar.H>
 #include <FL/Fl_Tooltip.H>
 #include <FL/Fl_Window.H>
 #include <FL/filename.H>
@@ -46,6 +47,7 @@
 
 #undef getpwnam   // (MorphOS: a macro)
 #include "../../Fl_Screen_Driver.H"
+#include "../../Fl_Sys_Menu_Bar_Driver.H"
 #include "../../Fl_System_Driver.H"
 #include "../../Fl_Timeout.h"
 #include "../../Fl_Window_Driver.H"
@@ -389,6 +391,78 @@ void fl_soft_args(int &argc, char **&argv) {
   argv = &a[0];
 }
 void fl_soft_screen(const char *name) { host_pubscreen = name ? name : ""; }
+
+// ---- the menus in the title bar of the screen, for a program that wants them there: its Fl_Sys_Menu_Bar
+static bool g_sysmenu = false, g_sysmenu_shown = false;
+bool (*fl_soft_right_button)(Fl_Window *, int, int) = 0;
+class Fl_Soft_Sys_Menu_Bar_Driver : public Fl_Sys_Menu_Bar_Driver {
+public:
+  std::vector<const Fl_Menu_Item *> items;    // as given to the system, by number
+  std::vector<std::string> ways;              // the texts above each open level
+  static std::string plain(const Fl_Menu_Item *m) {
+    std::string t;
+    for (const char *p = m->text; p && *p; ++p) { if (*p == '&' && !*++p) break; if (*p != '\n') t += *p; }
+    return t;
+  }
+  // Intuition has two levels below the bar: what lies deeper stands in the second one, with the name of its own menu before it
+  const Fl_Menu_Item *level(const Fl_Menu_Item *m, int depth, const std::string &before, bool enabled, std::vector<HostMenuItem> &out) {
+    for (; m->text; ++m) {
+      const bool sub = m->flags & (FL_SUBMENU | FL_SUBMENU_POINTER), seen = m->visible();
+      HostMenuItem h;
+      h.level = depth < 2 ? depth : 2;
+      h.text = before + plain(m);
+      h.line = (m->flags & FL_MENU_DIVIDER) != 0;
+      h.enabled = enabled && m->active();
+      h.check = m->checkbox() || m->radio();
+      h.ticked = m->value() != 0;
+      if (m->shortcut()) h.key = fl_shortcut_label(m->shortcut());
+      const bool list = sub && depth >= 2;
+      if (seen && !list) { out.push_back(h); items.push_back(m); }
+      if (!sub) continue;
+      std::vector<HostMenuItem> none;
+      std::vector<const Fl_Menu_Item *> was = items;
+      const Fl_Menu_Item *first = m->flags & FL_SUBMENU ? m + 1 : (const Fl_Menu_Item *)m->user_data();
+      const Fl_Menu_Item *end = level(first, depth + 1, list ? h.text + ": " : std::string(), h.enabled, seen ? out : none);
+      if (!seen) items.swap(was);
+      if (list && h.line && seen && !out.empty()) out.back().line = true;
+      if (m->flags & FL_SUBMENU) m = end;
+    }
+    return m;
+  }
+  void update() FL_OVERRIDE {
+    std::vector<HostMenuItem> v;
+    items.clear();
+    fl_open_display();
+    if (bar && bar->menu()) level(bar->menu(), 0, "", true, v);
+    g_sysmenu_shown = host_menu(v) && !v.empty();
+  }
+  void draw() FL_OVERRIDE {}
+  int add(const char *l, int s, Fl_Callback *cb, void *u, int f) FL_OVERRIDE { const int i = Fl_Sys_Menu_Bar_Driver::add(l, s, cb, u, f); update(); return i; }
+  int add(const char *s) FL_OVERRIDE { const int i = Fl_Sys_Menu_Bar_Driver::add(s); update(); return i; }
+  int insert(int n, const char *l, int s, Fl_Callback *cb, void *u, int f) FL_OVERRIDE { const int i = Fl_Sys_Menu_Bar_Driver::insert(n, l, s, cb, u, f); update(); return i; }
+  void menu(const Fl_Menu_Item *m) FL_OVERRIDE { Fl_Sys_Menu_Bar_Driver::menu(m); update(); }
+  void shortcut(int i, int s) FL_OVERRIDE { Fl_Sys_Menu_Bar_Driver::shortcut(i, s); update(); }
+  void setonly(Fl_Menu_Item *i) FL_OVERRIDE { Fl_Sys_Menu_Bar_Driver::setonly(i); update(); }
+  void clear() FL_OVERRIDE { Fl_Sys_Menu_Bar_Driver::clear(); update(); }
+  int clear_submenu(int i) FL_OVERRIDE { const int r = Fl_Sys_Menu_Bar_Driver::clear_submenu(i); update(); return r; }
+  void remove(int i) FL_OVERRIDE { Fl_Sys_Menu_Bar_Driver::remove(i); update(); }
+  void replace(int i, const char *n) FL_OVERRIDE { Fl_Sys_Menu_Bar_Driver::replace(i, n); update(); }
+  void mode(int i, int f) FL_OVERRIDE { Fl_Sys_Menu_Bar_Driver::mode(i, f); update(); }
+  void picked(int i) {
+    if (!bar || i < 0 || i >= (int)items.size() || Fl::modal()) { update(); return; }
+    const Fl_Menu_Item *m = items[i];
+    if (!(m->flags & (FL_SUBMENU | FL_SUBMENU_POINTER))) bar->picked(m);
+    if (fl_sys_menu_bar) update();   // the system has ticked it by itself
+  }
+};
+static Fl_Soft_Sys_Menu_Bar_Driver *sys_menu() {
+  static Fl_Soft_Sys_Menu_Bar_Driver *d = 0;
+  if (!d && g_sysmenu) d = new Fl_Soft_Sys_Menu_Bar_Driver;
+  return d;
+}
+void fl_soft_screen_menu(bool on) { g_sysmenu = on; }
+bool fl_soft_screen_menu_shown() { return g_sysmenu_shown; }
+
 void fl_soft_uncover(Fl_Window *w) { if (w->shown() && !w->parent()) host_uncover(Fl_Soft_Window_Driver::of(w)->host()); }
 
 // ---------------------------------------------------------------- the screen, the clipboard, the events
@@ -481,6 +555,14 @@ public:
   void expose(void *o, int x, int y, int w, int h) FL_OVERRIDE;
   void close(void *o) FL_OVERRIDE;
   void iconified(void *o, bool yes) FL_OVERRIDE;
+  void menu(int item) FL_OVERRIDE { if (sys_menu()) sys_menu()->picked(item); }
+  bool wants_right(void *o, int x, int y) FL_OVERRIDE {
+    if (Fl::grab() || Fl::modal()) return true;
+    if (!alive(o)) return false;
+    Fl_Window *w = (Fl_Window *)o;
+    const Fl_Soft_Window_Driver *d = Fl_Soft_Window_Driver::of(w);
+    return !fl_soft_right_button || fl_soft_right_button(w, un(x - d->hx), un(y - d->hy));
+  }
   void dropped(void *o, int x, int y, const char *files) FL_OVERRIDE;
 
 private:
@@ -697,6 +779,7 @@ public:
     command_key = FL_CTRL;
 #endif
   }
+  Fl_Sys_Menu_Bar_Driver *sys_menu_bar_driver() FL_OVERRIDE { return g_sysmenu ? sys_menu() : 0; }
   int mkdir(const char *f, int mode) FL_OVERRIDE { return ::mkdir(in_order(f).c_str(), mode); }
   int open(const char *f, int flags, int mode) FL_OVERRIDE { const std::string o = in_order(f); return mode == -1 ? ::open(o.c_str(), flags) : ::open(o.c_str(), flags, mode); }
   FILE *fopen(const char *f, const char *mode) FL_OVERRIDE { return ::fopen(in_order(f).c_str(), mode); }

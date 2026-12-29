@@ -29,6 +29,7 @@
 #include <intuition/intuition.h>
 #include <intuition/intuitionbase.h>
 #include <intuition/pointerclass.h>
+#include <libraries/gadtools.h>
 #include <libraries/iffparse.h>
 #include <libraries/locale.h>
 #include <workbench/icon.h>
@@ -36,6 +37,7 @@
 #include <workbench/workbench.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
+#include <proto/gadtools.h>
 #include <proto/graphics.h>
 #include <proto/icon.h>
 #include <proto/iffparse.h>
@@ -148,6 +150,7 @@ BYTE g_awake = -1;
 std::vector<HostWindow *> W;
 HostWindow *g_active = 0;       // the last one that was active, no popup
 bool g_lost = false;            // it is not any more
+struct Menu *g_menu = 0;        // of all windows but popups
 struct DiskObject *g_picture = 0;   // of the icons: that of the program
 struct Ring { struct SignalSemaphore s; Ring() { memset(&s, 0, sizeof s); InitSemaphore(&s); } } g_ring;
 
@@ -228,6 +231,23 @@ void limits(HostWindow *w) {
   else WindowLimits(w->win, 1, 1, ~0, ~0);   // (it has no gadget for that; the program itself may change its size)
 }
 
+// The right button: over a window it is the program's, elsewhere the active window's menus open with it. Intuition decides when the button goes down,
+// so this is set while the mouse moves.
+void right_button(int x, int y) {
+  struct Window *a = g_active ? g_active->win : 0;
+  if (!g_menu || !a) return;
+  HostWindow *o = at(x, y);
+  const bool ours = E->wants_right(o ? o->owner : 0, x, y);
+  if (ours == ((a->Flags & WFLG_RMBTRAP) != 0)) return;
+#ifdef __amigaos4__
+  SetWindowAttrs(a, WA_RMBTrap, ours, TAG_DONE);
+#else
+  Forbid();
+  if (ours) a->Flags |= WFLG_RMBTRAP; else a->Flags &= ~WFLG_RMBTRAP;
+  Permit();
+#endif
+}
+
 void message(struct IntuiMessage *im, HostWindow *w, bool &moved, int &mx, int &my, unsigned &ms) {
   const int x = w->win->LeftEdge + im->MouseX, y = w->win->TopEdge + im->MouseY;
   const unsigned s = state(im->Qualifier);
@@ -273,7 +293,19 @@ void message(struct IntuiMessage *im, HostWindow *w, bool &moved, int &mx, int &
       g_active = w;
       g_lost = false;
       E->focus(w->owner, true);
+      right_button(x, y);
       break;
+    case IDCMP_MENUPICK: {   // several can be chosen at once, with the left button
+      std::vector<int> chosen;
+      for (UWORD n = im->Code; n != MENUNULL && g_menu && chosen.size() < 100;) {
+        struct MenuItem *i = ItemAddress(g_menu, n);
+        if (!i) break;
+        chosen.push_back((int)(IPTR)GTMENUITEM_USERDATA(i) - 1);
+        n = i->NextSelect;
+      }
+      for (size_t i = 0; i < chosen.size(); ++i) if (chosen[i] >= 0) { E->menu(chosen[i]); if (i + 1 < chosen.size() && !g_menu) break; }
+      break;
+    }
     case IDCMP_INACTIVEWINDOW: if (w == g_active || w->popup) g_lost = true; break;
     case IDCMP_NEWSIZE:
     case IDCMP_CHANGEWINDOW: w->changed = true; break;
@@ -302,7 +334,7 @@ bool all_messages() {
     if (!find(c.IDCMPWindow)) continue;
     message(&c, w, moved, mx, my, ms);
   }
-  if (moved) { HostWindow *o = at(mx, my); E->move(o ? o->owner : 0, mx, my, ms); }
+  if (moved) { HostWindow *o = at(mx, my); E->move(o ? o->owner : 0, mx, my, ms); right_button(mx, my); }
   for (size_t i = 0; i < W.size(); ++i) {
     HostWindow *w = W[i];
     if (!w->changed || !w->win) continue;
@@ -382,6 +414,8 @@ static void free_shapes();
 #endif
 void host_close() {
   while (!W.empty()) host_destroy(W.back());
+  if (g_menu) FreeMenus(g_menu);
+  g_menu = 0;
   if (g_timerOpen) CloseDevice((struct IORequest *)g_timer);
   if (g_timer) DeleteIORequest((struct IORequest *)g_timer);
   if (g_timerPort) DeleteMsgPort(g_timerPort);
@@ -402,6 +436,68 @@ void host_screen(HostScreen &s) {
   s.w = S->Width; s.h = S->Height;
   s.work_x = 0; s.work_y = S->BarHeight + 1;   // below the title bar of the screen
   s.work_w = s.w; s.work_h = s.h - s.work_y;
+}
+
+bool host_menu(const std::vector<HostMenuItem> &m) {
+  static const struct { const char *utf8, *plain; } SIGNS[] = {{"\xE2\x80\xA6", "..."}, {"\xE2\x86\x92", "->"}, {"\xE2\x80\x99", "'"}, {"\xE2\x80\x9C", "\""}, {"\xE2\x80\x9D", "\""}, {"\xE2\x80\xBA", ">"}, {"\xE2\x80\xA2", "*"}};
+  std::vector<std::string> t(m.size() * 2);
+  for (size_t i = 0; i < m.size(); ++i) {
+    std::string s = m[i].text;
+    for (size_t k = 0; k < sizeof SIGNS / sizeof SIGNS[0]; ++k)
+      for (size_t p; (p = s.find(SIGNS[k].utf8)) != std::string::npos;) s.replace(p, strlen(SIGNS[k].utf8), SIGNS[k].plain);
+    t[2 * i] = local(s.c_str(), s.size());
+    t[2 * i + 1] = local(m[i].key.c_str(), m[i].key.size());
+  }
+  std::vector<struct NewMenu> n;
+  struct NewMenu e;
+  int menus = 0, items = 0, subs = 0;
+  for (size_t i = 0; i < m.size(); ++i) {   // Intuition's numbers hold 31 menus, 63 entries (lines too) and 31 beside each
+    const int l = m[i].level;
+    if (l == 0) { if (++menus > 31) break; items = 0; }
+    if (l == 1) { if (++items > 63) continue; subs = 0; }
+    if (l == 2 && (items > 63 || ++subs > 31)) continue;
+    memset(&e, 0, sizeof e);
+    e.nm_Type = l == 0 ? NM_TITLE : l == 1 ? NM_ITEM : NM_SUB;
+    e.nm_Label = (__typeof__(e.nm_Label))t[2 * i].c_str();
+    if (l && !t[2 * i + 1].empty() && !(i + 1 < m.size() && m[i + 1].level > l)) { e.nm_CommKey = (__typeof__(e.nm_CommKey))t[2 * i + 1].c_str(); e.nm_Flags |= NM_COMMANDSTRING; }
+    if (!m[i].enabled) e.nm_Flags |= l ? NM_ITEMDISABLED : NM_MENUDISABLED;
+    if (l && m[i].check) e.nm_Flags |= CHECKIT | (m[i].ticked ? CHECKED : 0);
+    e.nm_UserData = (APTR)(IPTR)(i + 1);
+    n.push_back(e);
+    // the line comes after everything that belongs to this entry
+    size_t after = i + 1;
+    while (after < m.size() && m[after].level > l) ++after;
+    if (l && after < m.size() && m[after].level == l) {
+      bool line = m[i].line;
+      if (line && after == i + 1) { e.nm_Label = NM_BARLABEL; e.nm_CommKey = 0; e.nm_Flags = 0; e.nm_UserData = 0; n.push_back(e); if (l == 1) ++items; else ++subs; }
+    }
+    if (l == 2 && i + 1 < m.size() && m[i + 1].level == 1) {   // the end of what stands beside an entry
+      size_t p = i;
+      while (p > 0 && m[p].level == 2) --p;
+      if (m[p].line) { e.nm_Type = NM_ITEM; e.nm_Label = NM_BARLABEL; e.nm_CommKey = 0; e.nm_Flags = 0; e.nm_UserData = 0; n.push_back(e); ++items; }
+    }
+  }
+  memset(&e, 0, sizeof e);
+  e.nm_Type = NM_END;
+  n.push_back(e);
+
+  struct Menu *was = g_menu, *now = 0;
+  if (!m.empty()) {
+    now = CreateMenus(&n[0], TAG_DONE);
+    APTR look = now ? GetVisualInfo(S, TAG_DONE) : 0;
+    const bool ok = look && LayoutMenus(now, look, GTMN_NewLookMenus, TRUE, TAG_DONE);
+    if (look) FreeVisualInfo(look);
+    if (!ok) { if (now) FreeMenus(now); return false; }
+  }
+  for (size_t i = 0; i < W.size(); ++i) if (W[i]->win && !W[i]->popup && was) ClearMenuStrip(W[i]->win);
+  g_menu = now;
+  for (size_t i = 0; i < W.size(); ++i) if (W[i]->win && !W[i]->popup && now) SetMenuStrip(W[i]->win, now);
+  if (was) FreeMenus(was);   // (it has copies of nothing: the texts of "now" are needed as long as it is shown)
+  static std::vector<std::string> keep;
+  keep.swap(t);
+  int x, y;
+  if (now && g_active && g_active->win && host_mouse(x, y)) right_button(x, y);
+  return true;
 }
 
 // Who has a screen with small pixels has chosen a large font for it. In steps of a quarter; the environment variable FLTK_SCALING_FACTOR multiplies this
@@ -425,7 +521,8 @@ bool open_window(HostWindow *w, int left, int top, int iw, int ih, bool activate
   w->bl = w->win->BorderLeft; w->bt = w->win->BorderTop; w->br = w->win->BorderRight; w->bb = w->win->BorderBottom;
   w->win->UserPort = g_port;
   ModifyIDCMP(w->win, IDCMP_CLOSEWINDOW | IDCMP_MOUSEBUTTONS | IDCMP_MOUSEMOVE | IDCMP_RAWKEY | IDCMP_ACTIVEWINDOW | IDCMP_INACTIVEWINDOW | IDCMP_NEWSIZE | IDCMP_CHANGEWINDOW |
-                          IDCMP_REFRESHWINDOW);
+                          IDCMP_REFRESHWINDOW | IDCMP_MENUPICK);
+  if (g_menu && !w->popup) SetMenuStrip(w->win, g_menu);
   limits(w);
   if (!w->popup && g_app) w->app = AddAppWindowA(0, (IPTR)w->owner, w->win, g_app, 0);
   return true;
@@ -434,6 +531,7 @@ void close_window(HostWindow *w) {
   if (!w->win) return;
   if (w->app) RemoveAppWindow(w->app);
   w->app = 0;
+  if (g_menu && !w->popup) ClearMenuStrip(w->win);
   // the port belongs to all the windows: the messages of this one are taken out, and it is given back without one
   Forbid();
   for (struct Node *n = g_port->mp_MsgList.lh_Head, *next; (next = n->ln_Succ) != 0; n = next)

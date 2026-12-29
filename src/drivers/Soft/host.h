@@ -35,6 +35,12 @@ struct HostLook {
   void *owner;                           // given back in the events
 };
 
+struct HostMenuItem {
+  std::string text, key;                 // UTF-8; key: how its shortcut is shown
+  int level;                             // 0: on the bar, 1: below it, 2: beside that (Intuition has no more)
+  bool line, enabled, check, ticked;     // line: a separating line comes after it
+};
+
 struct HostScreen { int w, h, work_x, work_y, work_w, work_h; };
 
 // The mouse buttons and the state of the keys, with the values of FLTK's FL_SHIFT and so on
@@ -53,6 +59,8 @@ struct HostEvents {
   virtual void expose(void *owner, int x, int y, int w, int h) = 0;             // to be copied again
   virtual void close(void *owner) = 0;
   virtual void iconified(void *owner, bool yes) = 0;
+  virtual void menu(int item) = 0;                                              // an entry of host_menu() was chosen
+  virtual bool wants_right(void *owner, int x, int y) = 0;                      // false: the right button opens the menus of the screen here
   virtual void dropped(void *owner, int x, int y, const char *files) = 0;       // one path per line
 };
 
@@ -77,6 +85,7 @@ void host_uncover(HostWindow *w);                    // to the front, when a win
 void host_blit(HostWindow *w, const uint32_t *pixels, int stride, int x, int y, int width, int height);
 void host_cursor(HostWindow *w, int fltk_cursor);
 bool host_mouse(int &x, int &y);
+bool host_menu(const std::vector<HostMenuItem> &m);   // the menus in the title bar of the screen, for all windows; empty: none. false: the system has no such thing
 void host_beep();
 void host_copy(const char *utf8, int size);          // to the clipboard
 char *host_paste(int &size);                         // malloc()ed UTF-8, or 0
