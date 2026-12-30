@@ -113,7 +113,8 @@ CONTENTS
 
   Addresses. fl_open_uri() uses openurl.library, on AmigaOS 4 the URL: device.
 
-  Stack. The library sees to 1 MB: the program needs nothing for it.
+  Stack. The library sees to 1 MB: the program needs nothing for it. On MorphOS
+  it must not define __stack itself ("multiple definition" when it is linked).
 
   Names. Text in the clipboard and in window titles is ISO 8859-1, or 8859-2
   if the language of the system has that. Other alphabets: a program can set

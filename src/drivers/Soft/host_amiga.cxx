@@ -81,7 +81,9 @@ typedef ULONG IPTR;
 #if defined(__amigaos4__)
 static const char __attribute__((used)) stack_cookie[] = "$STACK: 1048576";
 #elif defined(__MORPHOS__)
-extern "C" { ULONG __attribute__((weak)) __stack = FLTK_STACK; }   // (weak: the program may have its own)
+// Not a weak symbol: that of the start-up code is one too, and the linker takes the one it meets first. The program would run on the 32 KB
+// of the Shell and write over the memory of others.
+extern "C" { ULONG __stack = FLTK_STACK; }
 #elif defined(__AROS__)
 // AROS gives 40 KB and stops no program that needs more. So the start-up code, with everything after it, runs on another stack, if this one is too small.
 extern "C" void ___startup_entries_next(struct ExecBase *SysBase);
