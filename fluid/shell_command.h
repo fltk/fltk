@@ -24,6 +24,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef FLUID_AMIGA
+#  include "ExternalCodeEditor_AMIGA.h"
+#endif
 #if defined(_WIN32) && !defined(__CYGWIN__)
 #  include <direct.h>
 #  include <windows.h>
@@ -58,6 +61,10 @@ public:
   char * get_line(char * line, size_t s) const;
 
   int get_fileno() const;
+#ifdef FLUID_AMIGA
+  bool running();             // the command has not ended yet; what it wrote can be read after that
+  Amiga_Job job_;
+#endif
 
 #if defined(_WIN32) && !defined(__CYGWIN__)
 protected:

@@ -92,6 +92,9 @@ extern Fl_Widget* fl_oldfocus; // set by Fl::focus
 // For back-compatibility, we must adjust all events sent to child
 // windows so they are relative to that window.
 
+#ifdef send // a macro in the network headers of MorphOS
+#undef send
+#endif
 static int send(Fl_Widget* o, int event) {
   if (!o->as_window()) return o->handle(event);
   switch ( event )

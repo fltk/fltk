@@ -213,6 +213,11 @@ FILE * Fl_Process::popen(const char *cmd, const char *mode) {
 
   if (!_fpt)  freeHandles();
   return _fpt;
+#elif defined(FLUID_AMIGA)
+  if (_fpt || !job_.start(cmd)) return NULL;
+  _fpt = fopen(job_.output(), "r");   // empty until the command ends
+  if (!_fpt) _fpt = fopen("NIL:", "r");
+  return _fpt;
 #else
   _fpt=::popen(cmd,mode);
   return _fpt;
@@ -233,6 +238,11 @@ int Fl_Process::close() {
     return 0;
   }
   return -1;
+#elif defined(FLUID_AMIGA)
+  if (_fpt) fclose(_fpt);
+  _fpt = NULL;
+  job_.clear();
+  return 0;
 #else
   int ret = ::pclose(_fpt);
   _fpt=NULL;
@@ -331,7 +341,24 @@ void shell_proc_done() {
   fl_beep();
 }
 
+#ifdef FLUID_AMIGA
+bool Fl_Process::running() {
+  if (!job_.done()) return true;
+  if (_fpt) fclose(_fpt);     // now all of it is there
+  _fpt = fopen(job_.output(), "r");
+  return false;
+}
+#endif
+
 void shell_timer_cb(void*) {
+#ifdef FLUID_AMIGA
+  // there are no pipes to wait for: the output is shown when the command has ended
+  if (s_proc.desc() && !s_proc.running()) {
+    char line[1024];
+    while (s_proc.get_line(line, sizeof(line)) != NULL) shell_run_terminal->append(line);
+    s_proc.close();
+  }
+#endif
   if (!s_proc.desc()) {
     shell_proc_done();
   } else {
@@ -448,8 +475,10 @@ void run_shell_command(const Fl_String &cmd, int flags) {
   // if the function below does not for some reason, we will check periodically
   // to see if the command is done
   Fl::add_timeout(0.25, shell_timer_cb);
+#ifndef FLUID_AMIGA
   // this will tell us when the shell command is done
   Fl::add_fd(s_proc.get_fileno(), shell_pipe_cb);
+#endif
 }
 
 /**

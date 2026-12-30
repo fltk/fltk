@@ -1386,6 +1386,12 @@ for ( int t=0; t<count; t++ )
 \#define READ(a,b,c) _read(a,b,c)
 \#define FILENO(a)   _fileno(a)
 \#define SSIZE_T     int
+\#elif defined(__MORPHOS__) || defined(__AROS__) || defined(__amigaos4__)
+\#define POPEN(a,b)  ((FILE *)0)   // no pipes
+\#define PCLOSE(a)   0
+\#define READ(a,b,c) read(a,b,c)
+\#define FILENO(a)   fileno(a)
+\#define SSIZE_T     ssize_t
 \#else
 \#define POPEN(a,b)  popen(a,b)
 \#define PCLOSE(a)   pclose(a)

@@ -285,6 +285,8 @@ check_symbol_exists(setenv       "stdlib.h"      HAVE_SETENV)
 # Windows doesn't require '-lm' for trunc(), other platforms do
 if(LIB_m AND NOT WIN32)
   set(CMAKE_REQUIRED_LIBRARIES ${LIB_m})
+elseif(NOT WIN32 AND NOT UNIX) # AmigaOS 4, MorphOS, AROS: cross compiled, the library is not found by its path
+  set(CMAKE_REQUIRED_LIBRARIES m)
 endif()
 
 check_symbol_exists(trunc        "math.h"        HAVE_TRUNC)

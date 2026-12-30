@@ -205,18 +205,39 @@ list(APPEND HEADER_FILES
 
 set(GL_HEADER_FILES)  # FIXME: not (yet?) defined
 
-if(FLTK_USE_X11 AND NOT FLTK_OPTION_PRINT_SUPPORT)
+if((FLTK_USE_X11 OR FLTK_BACKEND_SOFT) AND NOT FLTK_OPTION_PRINT_SUPPORT)
   set(PSFILES)
 else()
   set(PSFILES
     drivers/PostScript/Fl_PostScript.cxx
     drivers/PostScript/Fl_PostScript_image.cxx
   )
-endif(FLTK_USE_X11 AND NOT FLTK_OPTION_PRINT_SUPPORT)
+endif((FLTK_USE_X11 OR FLTK_BACKEND_SOFT) AND NOT FLTK_OPTION_PRINT_SUPPORT)
 
 set(DRIVER_FILES)
 
-if(FLTK_USE_X11 AND NOT FLTK_BACKEND_WAYLAND)
+if(FLTK_BACKEND_SOFT)
+
+  # FLTK draws everything by itself (AmigaOS 4, MorphOS, AROS; on X11 for tests)
+
+  set(DRIVER_FILES
+    drivers/Soft/Fl_Soft_Graphics_Driver.cxx
+    drivers/Soft/Fl_Soft_Platform.cxx
+    drivers/Soft/canvas.cxx
+    Fl_Native_File_Chooser_FLTK.cxx
+  )
+  if(UNIX)
+    list(APPEND DRIVER_FILES drivers/Soft/host_x11.cxx)
+  else()
+    list(APPEND DRIVER_FILES drivers/Soft/host_amiga.cxx)
+  endif()
+  set(DRIVER_HEADER_FILES
+    drivers/Soft/Fl_Soft_Graphics_Driver.H
+    drivers/Soft/canvas.h
+    drivers/Soft/host.h
+  )
+
+elseif(FLTK_USE_X11 AND NOT FLTK_BACKEND_WAYLAND)
 
   # X11 (including APPLE with X11)
 
@@ -408,7 +429,7 @@ else()
     drivers/GDI/Fl_GDI_Image_Surface_Driver.H
   )
 
-endif(FLTK_USE_X11 AND NOT FLTK_BACKEND_WAYLAND)
+endif(FLTK_BACKEND_SOFT)
 
 source_group("Header Files" FILES ${HEADER_FILES})
 source_group("Driver Source Files" FILES ${DRIVER_FILES})
@@ -690,6 +711,15 @@ endif(LIB_dl)
 if(USE_THREADS)
   list(APPEND OPTIONAL_LIBS ${CMAKE_THREAD_LIBS_INIT})
 endif(USE_THREADS)
+
+if(FLTK_BACKEND_SOFT)
+  list(APPEND OPTIONAL_LIBS ${FREETYPE_LIBRARIES} ${FLTK_SOFT_LIBS})
+  list(APPEND FLTK_BUILD_INCLUDE_DIRECTORIES ${FREETYPE_INCLUDE_DIRS})
+  if(UNIX)
+    find_package(X11 REQUIRED)
+    list(APPEND OPTIONAL_LIBS ${X11_LIBRARIES})
+  endif()
+endif(FLTK_BACKEND_SOFT)
 
 if(FLTK_USE_X11)
   list(APPEND OPTIONAL_LIBS ${X11_LIBRARIES})

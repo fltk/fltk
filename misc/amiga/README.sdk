@@ -1,0 +1,78 @@
+FLTK @VERSION@ for @NAME@
+=========================================
+
+FLTK (https://www.fltk.org) is a small C++ toolkit for windows, buttons, text,
+tables, pictures and more. Programs written with it run on Windows, macOS, Unix
+and, with this port, on AmigaOS 4, MorphOS and AROS.
+
+This is what a programmer needs. Users of a program made with FLTK need nothing
+of it: FLTK is linked into the program. There is no fltk.library on purpose: the
+interface of FLTK is C++ classes, which a shared library with a jump table can
+not offer, and every program has to have its own state.
+
+
+WHAT IS IN IT
+
+  include/      the headers
+  lib/          the static libraries; libfreetype.a is needed too
+  bin/fluid     FLUID, the user interface designer, for this system
+  bin/fltk-config   compiler and linker flags; a shell script for the computer
+                with the cross compiler (or an sh on the Amiga)
+  share/fltk/   for CMake: find_package(FLTK), and toolchain.cmake
+  fonts/        DejaVu fonts with the names FLTK looks for
+  examples/     sources of small programs, and a Makefile
+  Demos/        programs ready to be started
+  licences/
+  README.Amiga.txt   how the port works, what it lacks and how to build it
+
+
+HOW TO USE IT
+
+Compiler: @CC@-g++ @GCC@ was used here. Take the same version or a newer one,
+because the libraries use the C++ library of the compiler.
+
+One file:
+
+  @CC@-g++ @FLAGS@-O2 -Iinclude -o hello examples/hello.cxx \
+    -Llib -lfltk -lfreetype -lm @LIBS@
+
+With pictures (PNG, JPEG, GIF, SVG) put before -lfltk: -lfltk_images, and after
+it: -lfltk_png -lfltk_jpeg -lfltk_z. Or ask fltk-config:
+
+  bin/fltk-config --use-images --cxxflags --ldstaticflags
+
+CMake:
+
+  cmake -B build -DCMAKE_TOOLCHAIN_FILE=/this/drawer/share/fltk/toolchain.cmake \
+    -DFLTK_DIR=/this/drawer/share/fltk
+
+  find_package(FLTK CONFIG REQUIRED)
+  target_link_libraries(program PRIVATE fltk::fltk)     # or fltk::images
+
+  include(${FLTK_DIR}/FLTK-Functions.cmake)   # for files of FLUID; "fluid" of the
+  fltk_run_fluid(SOURCES window.fl)           # building computer has to be in PATH
+
+Files from FLUID (.fl): "fluid -c name.fl" makes name.cxx and name.h.
+
+
+GOOD TO KNOW
+
+* Letters: a program looks for the drawer "fonts" beside it. Without one it uses
+  the DejaVu fonts of the system. So a program can be a single file, but one with
+  its own fonts looks the same everywhere.
+* The stack is seen to by the library: 1 MB.
+* Started from the Workbench, a program gets argc 0, as every C program here.
+  fl_soft_args(argc, argv) from <FL/platform.H>, first in main(), gives it its
+  name and the files that were chosen with it.
+* On screens with small pixels everything can be larger: Ctrl and "+", or
+  FLTK_SCALING_FACTOR=1.5 in the environment. Programs need nothing for it.
+* Settings (Fl_Preferences) go to ENVARC:FLTK/.
+* A window that is iconified becomes an icon on the Workbench.
+* MorphOS: its headers make select(), send() and other names macros. Include the
+  headers of FLTK before those of the system.
+
+
+The port: https://github.com/kokosowy/fltk (branch amiga-1.4). It was made with
+the help of an AI (Claude). Problems with it belong there, not to the authors of
+FLTK. Licence: LGPL 2 with exceptions that allow static linking in programs of
+any kind, see licences/FLTK.txt.

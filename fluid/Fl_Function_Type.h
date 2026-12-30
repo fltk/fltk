@@ -22,6 +22,8 @@
 #include "Fluid_Image.h"
 #ifdef _WIN32
 #include "ExternalCodeEditor_WIN32.h"
+#elif defined(FLUID_AMIGA)
+#include "ExternalCodeEditor_AMIGA.h"
 #else
 #include "ExternalCodeEditor_UNIX.h"
 #endif

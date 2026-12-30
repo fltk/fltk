@@ -76,6 +76,14 @@
 
 
 /*
+ * FLTK_USE_SOFT
+ *
+ * Do we use the platform "Soft" (AmigaOS 4, MorphOS, AROS), where FLTK draws everything by itself?
+ */
+
+#cmakedefine FLTK_USE_SOFT 1
+
+/*
  * FLTK_USE_WAYLAND
  *
  * Do we use Wayland for the current platform?

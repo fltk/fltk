@@ -35,6 +35,8 @@ class Fl_Window;
 
 #  ifdef _WIN32
 #    include "win32.H"
+#  elif defined(FLTK_USE_SOFT)
+#    include "soft.H"
 #  elif defined(FLTK_USE_WAYLAND)
 #    include "wayland.H"
 #  elif defined(FLTK_USE_X11)
