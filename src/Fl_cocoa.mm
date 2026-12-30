@@ -2320,7 +2320,8 @@ static void cocoaKeyboardHandler(NSEvent *theEvent)
    may contain subviews inside their contentView. When such subview has focus, the condition
    below becomes true.
    */
-  if ([[self window] firstResponder] != self) {
+  NSResponder *first = [[self window] firstResponder];
+  if (first != self && first != [self window]) {
     return NO;
   }
   NSUInteger mods = [theEvent modifierFlags];
