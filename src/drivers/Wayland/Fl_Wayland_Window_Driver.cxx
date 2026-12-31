@@ -1343,6 +1343,7 @@ static void preferred_scale(void *data, struct wp_fractional_scale_v1 *wp_fracti
   xid->fractional_gui_scale = (scale / 120.f);
   wl_fixed_t minus_one = wl_fixed_from_double(-1.);
   float f = Fl::screen_scale(xid->fl_win->screen_num());
+  wl_surface_set_buffer_scale(xid->wl_surface, 1); // necessary with sway
   wp_viewport_set_source(xid->viewport, minus_one, minus_one, minus_one, minus_one);
   wp_viewport_set_destination(xid->viewport, xid->fl_win->w() * f + 0.5f, xid->fl_win->h() * f + 0.5f);
   if (old_fractional || xid->fl_win->parent()) {
