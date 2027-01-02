@@ -1,7 +1,7 @@
 //
 // Implementation of Wayland Screen interface
 //
-// Copyright 1998-2026 by Bill Spitzak and others.
+// Copyright 1998-2027 by Bill Spitzak and others.
 //
 // This library is free software. Distribution and use rights are outlined in
 // the file "COPYING" which should have been included with this file.  If this
@@ -1702,16 +1702,7 @@ void Fl_Wayland_Screen_Driver::close_display() {
   }
   wl_compositor_destroy(wl_compositor); wl_compositor = NULL;
   // wl_shm-related data
-  if (Fl_Wayland_Graphics_Driver::current_pool) {
-    struct Fl_Wayland_Graphics_Driver::wld_shm_pool_data *pool_data =
-    (struct Fl_Wayland_Graphics_Driver::wld_shm_pool_data*)
-    wl_shm_pool_get_user_data(Fl_Wayland_Graphics_Driver::current_pool);
-    wl_shm_pool_destroy(Fl_Wayland_Graphics_Driver::current_pool);
-    Fl_Wayland_Graphics_Driver::current_pool = NULL;
-    /*int err = */munmap(pool_data->pool_memory, pool_data->pool_size);
-    //printf("close_display munmap(%p)->%d\n", pool_data->pool_memory, err);
-    free(pool_data);
-  }
+  Fl_Wayland_Graphics_Driver::dispose_shm_pools();
   wl_shm_destroy(wl_shm); wl_shm = NULL;
   if (seat->wl_keyboard) {
     if (seat->xkb_state) {

@@ -1,7 +1,7 @@
 //
 // Implementation of the Wayland graphics driver.
 //
-// Copyright 2021-2023 by Bill Spitzak and others.
+// Copyright 2021-2027 by Bill Spitzak and others.
 //
 // This library is free software. Distribution and use rights are outlined in
 // the file "COPYING" which should have been included with this file.  If this
@@ -29,7 +29,10 @@ extern "C" {
 }
 
 // used by create_shm_buffer and do_buffer_release
-struct wl_shm_pool *Fl_Wayland_Graphics_Driver::current_pool = NULL;
+static struct wl_shm_pool *current_pool = NULL;
+
+// Memorize one empty shm pool for re-use if large enough. Useful when resizing window under KWin
+static struct wl_shm_pool *available_pool = NULL;
 
 
 static void do_buffer_release(struct Fl_Wayland_Graphics_Driver::wld_buffer *);
@@ -65,12 +68,29 @@ void Fl_Wayland_Graphics_Driver::create_shm_buffer(Fl_Wayland_Graphics_Driver::w
                    record->draw_buffer.data_size;
   }
   if (!current_pool || chunk_offset + buffer->draw_buffer.data_size > pool_size) {
-    // if true, a new pool is needed
-    if (current_pool && wl_list_empty(&pool_data->buffers)) {
+    // another pool than current_pool is needed
+    if (current_pool && wl_list_empty(&pool_data->buffers)) { // current pool is empty but too small
       wl_shm_pool_destroy(current_pool);
       /*int err = */munmap(pool_data->pool_memory, pool_data->pool_size);
 //      printf("create_shm_buffer munmap(%p)->%d\n", pool_data->pool_memory, err);
       free(pool_data);
+    }
+    if (available_pool) {
+      pool_data = (struct wld_shm_pool_data*)wl_shm_pool_get_user_data(available_pool);
+      if (pool_data->pool_size >= buffer->draw_buffer.data_size) {
+        //printf("re-use available_pool=%p\n",available_pool);
+        pool_size = pool_data->pool_size;
+        chunk_offset = 0;
+        current_pool = available_pool;
+        available_pool = NULL;
+        goto create_buffer;
+      } else { // available_pool is too small, discard it
+        wl_shm_pool_destroy(available_pool);
+        /*int err = */munmap(pool_data->pool_memory, pool_data->pool_size);
+        //printf("create_shm_buffer 2 munmap(%p)->%d\n", available_pool, err);
+        free(pool_data);
+        available_pool = NULL;
+      }
     }
     chunk_offset = 0;
     pool_size = default_pool_size;
@@ -95,6 +115,7 @@ void Fl_Wayland_Graphics_Driver::create_shm_buffer(Fl_Wayland_Graphics_Driver::w
     wl_list_init(&pool_data->buffers);
     wl_shm_pool_set_user_data(current_pool, pool_data);
   }
+create_buffer:
   buffer->wl_buffer = wl_shm_pool_create_buffer(current_pool, chunk_offset,
                                                 width, height, stride, wld_format);
   wl_buffer_add_listener(buffer->wl_buffer, &buffer_listener, buffer);
@@ -231,12 +252,17 @@ static void do_buffer_release(struct Fl_Wayland_Graphics_Driver::wld_buffer *buf
     wl_buffer_destroy(buffer->wl_buffer);
     // remove wld_buffer from list of pool's buffers
     wl_list_remove(&buffer->link);
-    if (wl_list_empty(&pool_data->buffers) && my_pool != Fl_Wayland_Graphics_Driver::current_pool) {
+    if (wl_list_empty(&pool_data->buffers) && my_pool != current_pool) {
       // all buffers from pool are gone
-      wl_shm_pool_destroy(my_pool);
-      /*int err = */munmap(pool_data->pool_memory, pool_data->pool_size);
-      //printf("do_buffer_release munmap(%p)->%d\n", pool_data->pool_memory, err);
-      free(pool_data);
+      if (!available_pool) {
+        available_pool = my_pool;
+        //printf("available_pool=%p\n",available_pool);
+      } else {
+        wl_shm_pool_destroy(my_pool);
+        /*int err = */munmap(pool_data->pool_memory, pool_data->pool_size);
+        //printf("do_buffer_release munmap(%p)->%d\n", my_pool, err);
+        free(pool_data);
+      }
     }
   }
   free(buffer);
@@ -308,4 +334,19 @@ void Fl_Wayland_Graphics_Driver::cache_size(Fl_Image *img, int &width, int &heig
   Fl_Graphics_Driver::cache_size(img, width, height);
   width *= wld_scale;
   height *=  wld_scale;
+}
+
+
+void Fl_Wayland_Graphics_Driver::dispose_shm_pools() {
+  struct wl_shm_pool *pool[2] = {current_pool, available_pool};
+  for (int i = 0; i < 2; i++) {
+    if (pool[i]) {
+      struct wld_shm_pool_data *pool_data = (struct wld_shm_pool_data*)wl_shm_pool_get_user_data(pool[i]);
+      wl_shm_pool_destroy(pool[i]);
+      /*int err = */munmap(pool_data->pool_memory, pool_data->pool_size);
+      //printf("dispose_shm_pools munmap(%p)->%d\n", pool[i], err);
+      free(pool_data);
+    }
+  }
+  current_pool = available_pool = NULL;
 }

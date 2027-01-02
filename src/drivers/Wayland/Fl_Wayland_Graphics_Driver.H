@@ -1,7 +1,7 @@
 //
 // Definition of class Fl_Wayland_Graphics_Driver.
 //
-// Copyright 2021-2023 by Bill Spitzak and others.
+// Copyright 2021-2027 by Bill Spitzak and others.
 //
 // This library is free software. Distribution and use rights are outlined in
 // the file "COPYING" which should have been included with this file.  If this
@@ -52,7 +52,6 @@ public:
     struct wl_list buffers; // to list of fl_wld_buffer's from this pool
   };
   static const uint32_t wld_format;
-  static struct wl_shm_pool *current_pool;
   static FL_EXPORT const struct wl_callback_listener *p_surface_frame_listener;
   void copy_offscreen(int x, int y, int w, int h, Fl_Offscreen osrc,
                       int srcx, int srcy) FL_OVERRIDE;
@@ -67,6 +66,7 @@ public:
   static FL_EXPORT struct draw_buffer *offscreen_buffer(Fl_Offscreen);
   static const cairo_user_data_key_t key;
   static Fl_Image_Surface *custom_offscreen(int w, int h, struct wld_buffer **buffer);
+  static void dispose_shm_pools();
 };
 
 #endif // FL_WAYLAND_GRAPHICS_DRIVER_H
