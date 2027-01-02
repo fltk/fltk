@@ -422,6 +422,10 @@ int Fl_Posix_System_Driver::lock() {
       /* this should not happen */
     }
 
+    // Child programs shouldn't inherit the lock pipe.
+    fcntl(thread_filedes[0], F_SETFD, FD_CLOEXEC);
+    fcntl(thread_filedes[1], F_SETFD, FD_CLOEXEC);
+
     // Make the write side of the pipe non-blocking to avoid deadlock
     // conditions (STR #1537)
     fcntl(thread_filedes[1], F_SETFL,
