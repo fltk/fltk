@@ -118,8 +118,27 @@ void Fl_GDI_Graphics_Driver::color(uchar r, uchar g, uchar b) {
   COLORREF c = RGB(r,g,b);
   Fl_Graphics_Driver::color( fl_rgb_color(r, g, b) );
   int tw = line_width_ ? line_width_ : int(scale()); if (!tw) tw = 1;
-  if (!xmap.pen || c != xmap.rgb || tw != xmap.pwidth) {
-    clear_xmap(xmap);
+  if (tw == 1 && is_solid_) {
+    static HPEN dc_pen = (HPEN)GetStockObject(DC_PEN);
+    if (c != xmap.rgb) {
+      xmap.rgb = c;
+      xmap.brush = -1;
+    }
+    if (xmap.pen && xmap.pen != dc_pen) {
+      clear_xmap(xmap);
+    }
+    xmap.pen = dc_pen;
+    xmap.pwidth = 1;
+    fl_current_xmap = &xmap;
+    if (gc_) {
+      SetDCPenColor(gc_, c);
+      SelectObject(gc_, (HGDIOBJ)dc_pen);
+    }
+    return;
+  }
+  if (!xmap.pen || xmap.pen == (HPEN)GetStockObject(DC_PEN) || c != xmap.rgb || tw != xmap.pwidth) {
+    if (xmap.pen && xmap.pen != (HPEN)GetStockObject(DC_PEN))
+      clear_xmap(xmap);
     set_xmap(xmap, c, tw);
   }
   fl_current_xmap = &xmap;

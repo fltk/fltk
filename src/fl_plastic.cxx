@@ -119,6 +119,8 @@ inline Fl_Color shade_color(uchar gc, Fl_Color bc) {
 static void frame_rect(int x, int y, int w, int h, const char *c, Fl_Color bc) {
   const uchar *g = fl_gray_ramp();
   int b = ((int) strlen(c)) / 4 + 1;
+  int prev_aa = fl_antialias();
+  fl_antialias(0);
 
   for (x += b, y += b, w -= 2 * b, h -= 2 * b; b > 1; b --)
   {
@@ -133,6 +135,7 @@ static void frame_rect(int x, int y, int w, int h, const char *c, Fl_Color bc) {
     fl_color(shade_color(g[(int)*c++], bc));
     fl_line(x - b, y, x - b, y + h, x, y + h + b);
   }
+  fl_antialias(prev_aa);
 }
 
 static void frame_round(int x, int y, int w, int h, const char *c, Fl_Color bc) {

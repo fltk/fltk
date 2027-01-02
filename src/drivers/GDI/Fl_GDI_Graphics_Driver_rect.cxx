@@ -61,7 +61,36 @@ void Fl_GDI_Graphics_Driver::focus_rect(int x, int y, int w, int h) {
   for (yy = h; yy > 0; yy--, i++) if (i & 1) SetPixel(gc_, x, y+yy, c);
 }
 
+static inline void gdi_fast_rectf(HDC gc, int left, int top, int right, int bottom, COLORREF c) {
+  RECT rect = { left, top, right, bottom };
+  COLORREF old = SetBkColor(gc, c);
+  ExtTextOut(gc, 0, 0, ETO_OPAQUE, &rect, NULL, 0, NULL);
+  SetBkColor(gc, old);
+}
+
 void Fl_GDI_Graphics_Driver::rect_unscaled(int x, int y, int w, int h) {
+  if (is_solid_ && line_width_ <= 1 && scale() == 1.0f && w >= 0 && h >= 0) {
+    COLORREF old = SetBkColor(gc_, fl_RGB());
+    RECT r;
+    r.left = x; r.right = x + w + 1;
+    r.top = y; r.bottom = y + 1;
+    ExtTextOut(gc_, 0, 0, ETO_OPAQUE, &r, NULL, 0, NULL);
+    if (h > 0) {
+      r.top = y + h; r.bottom = y + h + 1;
+      ExtTextOut(gc_, 0, 0, ETO_OPAQUE, &r, NULL, 0, NULL);
+    }
+    if (h > 1) {
+      r.top = y + 1; r.bottom = y + h;
+      r.left = x; r.right = x + 1;
+      ExtTextOut(gc_, 0, 0, ETO_OPAQUE, &r, NULL, 0, NULL);
+      if (w > 0) {
+        r.left = x + w; r.right = x + w + 1;
+        ExtTextOut(gc_, 0, 0, ETO_OPAQUE, &r, NULL, 0, NULL);
+      }
+    }
+    SetBkColor(gc_, old);
+    return;
+  }
   if (is_solid_ && line_width_ > 1) {
     line_style_unscaled(FL_CAP_SQUARE, line_width_, 0); // see issue #1052
   }
@@ -77,13 +106,14 @@ void Fl_GDI_Graphics_Driver::rect_unscaled(int x, int y, int w, int h) {
 }
 
 void Fl_GDI_Graphics_Driver::rectf_unscaled(int x, int y, int w, int h) {
-  RECT rect;
-  rect.left = x; rect.top = y;
-  rect.right = (x + w); rect.bottom = (y + h);
-  FillRect(gc_, &rect, fl_brush());
+  gdi_fast_rectf(gc_, x, y, x + w, y + h, fl_RGB());
 }
 
 void Fl_GDI_Graphics_Driver::line_unscaled(int x, int y, int x1, int y1) {
+  if (is_solid_ && line_width_ <= 1 && scale() == 1.0f) {
+    if (y == y1) { xyline_unscaled(x, y, x1); return; }
+    if (x == x1) { yxline_unscaled(x, y, y1); return; }
+  }
   MoveToEx(gc_, x, y, 0L);
   LineTo(gc_, x1, y1);
   SetPixel(gc_, x1, y1, fl_RGB());
@@ -107,11 +137,21 @@ void Fl_GDI_Graphics_Driver::reset_pen_width(void *data) {
 }
 
 void Fl_GDI_Graphics_Driver::xyline_unscaled(int x, int y, int x1) {
+  if (is_solid_ && line_width_ <= 1 && scale() == 1.0f) {
+    if (x <= x1) gdi_fast_rectf(gc_, x, y, x1 + 1, y + 1, fl_RGB());
+    else gdi_fast_rectf(gc_, x1, y, x + 1, y + 1, fl_RGB());
+    return;
+  }
   MoveToEx(gc_, x, y, 0L);
   LineTo(gc_, x1+1 , y);
 }
 
 void Fl_GDI_Graphics_Driver::yxline_unscaled(int x, int y, int y1) {
+  if (is_solid_ && line_width_ <= 1 && scale() == 1.0f) {
+    if (y <= y1) gdi_fast_rectf(gc_, x, y, x + 1, y1 + 1, fl_RGB());
+    else gdi_fast_rectf(gc_, x, y1, x + 1, y + 1, fl_RGB());
+    return;
+  }
   MoveToEx(gc_, x, y, 0L);
   LineTo(gc_, x, y1+1);
 }
@@ -229,17 +269,17 @@ void Fl_GDI_Graphics_Driver::restore_clip() {
 #if USE_GDIPLUS
 
 void Fl_GDIplus_Graphics_Driver::line(int x, int y, int x1, int y1) {
-  if (!active) return Fl_Scalable_Graphics_Driver::line(x, y, x1, y1);
-  bool AA = !(x == x1 || y == y1);
+  if (!active || x == x1 || y == y1) return Fl_Scalable_Graphics_Driver::line(x, y, x1, y1);
   Gdiplus::Graphics graphics_(gc_);
   graphics_.ScaleTransform(scale(), scale());
   pen_->SetColor(gdiplus_color_);
-  if (AA) graphics_.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+  graphics_.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
   graphics_.DrawLine(pen_, x, y, x1, y1);
 }
 
 void Fl_GDIplus_Graphics_Driver::line(int x, int y, int x1, int y1, int x2, int y2) {
-  if (!active) return Fl_Scalable_Graphics_Driver::line(x, y, x1, y1, x2, y2);
+  if (!active || ((x == x1 || y == y1) && (x1 == x2 || y1 == y2)))
+    return Fl_Scalable_Graphics_Driver::line(x, y, x1, y1, x2, y2);
   line(x, y, x1, y1);
   line(x1, y1, x2, y2);
 }
